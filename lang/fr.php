@@ -112,7 +112,6 @@ return [
                 ['name' => 'Nathalie Milien', 'role' => 'Coordonnatrice', 'photo' => 'img/nathalie-milien.jpeg'],
                 ['name' => 'Kerline Jean-Paul', 'role' => 'Coordonnatrice adjointe', 'photo' => 'img/kerline-jean-paul.jpeg'],
                 ['name' => 'Lens Gaoudy Joseph', 'role' => 'Responsable de communication', 'photo' => 'img/lens-gaoudy-joseph.jpeg'],
-                ['name' => 'Angie Lourdmia Alcius', 'role' => 'Responsable finance', 'photo' => 'img/angie-lourdmia-alcius.jpeg'],
             ],
         ],
     ],
