@@ -43,12 +43,36 @@ try {
         $skills ?: null, $motivation, $charter, $privacy, current_lang(), client_ip(),
     ]);
     $id = (int) db()->lastInsertId();
+
+    $request = [
+        'first_name' => $first, 'last_name' => $last, 'email' => $email, 'phone' => $phone,
+        'commune' => $commune, 'interest_domain' => $interest, 'skills' => $skills,
+        'motivation' => $motivation, 'charter_accepted' => $charter, 'lang' => current_lang(),
+    ];
+
+    // 1-2. Demande à approuver : contact@, copie à admin@ (Réponse → demandeur)
+    $staff = membership_staff_mail($request, $id);
+    $staffResult = send_mail(
+        [(string) app_config('mail.membership_to')],
+        $staff['subject'], $staff['html'], $staff['text'],
+        ['cc' => [(string) app_config('mail.admin_cc')], 'reply_to' => $email]
+    );
+
+    // 3. Accusé de réception au demandeur (depuis no-reply@)
+    $ack = membership_applicant_mail($request, 'ack');
+    $ackResult = send_mail([$email], $ack['subject'], $ack['html'], $ack['text']);
+
+    if (!$staffResult['ok'] || !$ackResult['ok']) {
+        error_log('[RJE] Courriel adhésion #' . $id . ' — équipe : ' . ($staffResult['error'] ?? 'ok') . ' ; demandeur : ' . ($ackResult['error'] ?? 'ok'));
+    }
+
     create_notification(
         'membership',
         'Nouvelle demande d’adhésion',
-        "$first $last ($email) — $interest",
+        "$first $last ($email) — $interest" . ($ackResult['ok'] ? '' : "\nAccusé de réception non envoyé : " . $ackResult['error']),
         'membership_requests',
-        $id
+        $id,
+        $staffResult
     );
     flash('success', t('join.success'));
 } catch (Throwable $e) {

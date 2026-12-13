@@ -3,6 +3,9 @@
  * Configuration générale — Réseau Jeunesse Engagée (RJE)
  */
 
+require_once __DIR__ . '/load_env.php';
+rje_load_env(dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env');
+
 return [
     'app_name' => 'Réseau Jeunesse Engagée',
     'app_short' => 'RJE',
@@ -10,14 +13,26 @@ return [
     'default_lang' => 'fr',
     'supported_langs' => ['fr', 'ht', 'en'],
     'timezone' => 'America/Port-au-Prince',
+    // Courriels — valeurs dans .env (voir .env.example)
     'mail' => [
-        'from' => 'noreply@rje.local',
+        'enabled' => rje_env('MAIL_ENABLED', '0') === '1',
+        'driver' => rje_env('MAIL_DRIVER', 'smtp'), // smtp | mail | log
+        'host' => rje_env('MAIL_HOST', 'smtp.hostinger.com'),
+        'port' => (int) rje_env('MAIL_PORT', '465'),
+        'encryption' => rje_env('MAIL_ENCRYPTION', 'ssl'), // ssl (465) | tls (587) | none
+        'username' => rje_env('MAIL_USERNAME', 'no-reply@rj-engagee.com'),
+        'password' => rje_env('MAIL_PASSWORD', ''),
+        'from' => rje_env('MAIL_FROM', 'no-reply@rj-engagee.com'),
         'from_name' => 'Réseau Jeunesse Engagée',
-        'notify_to' => 'admin@rje.local', // à configurer avant production
-        'enabled' => false, // true quand le serveur SMTP est prêt
+        // Demandes d'adhésion : approbation par contact@, copie à admin@
+        'membership_to' => rje_env('MAIL_MEMBERSHIP_TO', 'contact@rj-engagee.com'),
+        'admin_cc' => rje_env('MAIL_ADMIN', 'admin@rj-engagee.com'),
+        // Autres notifications (contact, partenariats, formations…)
+        'notify_to' => rje_env('MAIL_ADMIN', 'admin@rj-engagee.com'),
+        'site_url' => rje_env('SITE_URL', ''),
     ],
     'contact' => [
-        'email' => 'contact@rje.local',
+        'email' => 'contact@rj-engagee.com',
         'phone' => '',
         'address' => 'Haïti',
     ],

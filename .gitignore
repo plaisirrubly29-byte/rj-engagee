@@ -7,3 +7,6 @@
 members*.csv
 sql/rje-hostinger.sql
 sql/rje_hostinger.sql
+
+# Journaux locaux (dont mail.log)
+storage/logs/*

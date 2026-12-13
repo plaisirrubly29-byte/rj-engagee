@@ -17,6 +17,8 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/mail_templates.php';
 
 /**
  * Connexion PDO (lazy)
@@ -202,22 +204,23 @@ function client_ip(): string
     return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 }
 
-function create_notification(string $type, string $title, string $body, ?string $table = null, ?int $id = null): void
+/**
+ * Enregistre une notification admin.
+ * $mailResult : résultat d'un envoi déjà fait par l'appelant (ex. adhésion) ;
+ * null = envoi d'un courriel simple à mail.notify_to.
+ */
+function create_notification(string $type, string $title, string $body, ?string $table = null, ?int $id = null, ?array $mailResult = null): void
 {
     $emailSent = 0;
     $emailError = null;
-    $mailCfg = app_config('mail', []);
 
-    if (!empty($mailCfg['enabled'])) {
-        $to = $mailCfg['notify_to'] ?? '';
+    if ($mailResult === null && app_config('mail.enabled')) {
         $subject = '[RJE] ' . $title;
-        $headers = 'From: ' . ($mailCfg['from_name'] ?? 'RJE') . ' <' . ($mailCfg['from'] ?? 'noreply@localhost') . ">\r\n" .
-            "Content-Type: text/plain; charset=UTF-8\r\n";
-        if ($to && @mail($to, $subject, $body, $headers)) {
-            $emailSent = 1;
-        } else {
-            $emailError = 'Échec envoi courriel (demande conservée).';
-        }
+        $mailResult = send_mail([(string) app_config('mail.notify_to', '')], $subject, mail_layout($subject, nl2br(e($body))), $body);
+    }
+    if ($mailResult !== null) {
+        $emailSent = !empty($mailResult['ok']) ? 1 : 0;
+        $emailError = $emailSent ? null : mb_substr((string) ($mailResult['error'] ?? 'Échec envoi courriel'), 0, 255);
     }
 
     $stmt = db()->prepare(

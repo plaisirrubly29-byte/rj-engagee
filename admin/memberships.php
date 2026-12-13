@@ -12,11 +12,31 @@ if (is_post() && verify_csrf($_POST['_csrf'] ?? null)) {
     $id = (int) post('id');
     $status = (string) post('status');
     $notes = trim((string) post('admin_notes'));
-    if ($id > 0 && in_array($status, $statuses, true)) {
+    $stmt = db()->prepare('SELECT * FROM membership_requests WHERE id = ?');
+    $stmt->execute([$id]);
+    $request = $stmt->fetch();
+
+    if ($request && in_array($status, $statuses, true)) {
         db()->prepare('UPDATE membership_requests SET status = ?, admin_notes = ? WHERE id = ?')
             ->execute([$status, $notes ?: null, $id]);
         audit('membership_status', "ID $id -> $status");
-        flash('success', 'Statut mis à jour.');
+
+        $message = 'Statut mis à jour.';
+        $type = 'success';
+        $decided = in_array($status, ['accepted', 'rejected'], true) && $request['status'] !== $status;
+        if ($decided && post('notify_applicant')) {
+            $mail = membership_applicant_mail($request, $status);
+            $result = send_mail([(string) $request['email']], $mail['subject'], $mail['html'], $mail['text']);
+            if ($result['ok']) {
+                $message .= ' Courriel de ' . ($status === 'accepted' ? 'confirmation' : 'refus') . ' envoyé à ' . $request['email'] . '.';
+                audit('membership_mail', "ID $id -> $status envoyé");
+            } else {
+                $type = 'warning';
+                $message .= ' Le courriel au demandeur n’a pas pu être envoyé : ' . $result['error'];
+                audit('membership_mail', "ID $id -> $status échec : " . $result['error']);
+            }
+        }
+        flash($type, $message);
     }
     redirect('admin/memberships.php');
 }
@@ -34,7 +54,7 @@ require __DIR__ . '/_layout_top.php';
   </thead>
   <tbody>
   <?php foreach ($rows as $r): ?>
-    <tr>
+    <tr id="demande-<?= (int) $r['id'] ?>">
       <td><?= (int) $r['id'] ?></td>
       <td><?= e($r['first_name'] . ' ' . $r['last_name']) ?></td>
       <td><?= e($r['email']) ?></td>
@@ -53,7 +73,11 @@ require __DIR__ . '/_layout_top.php';
               <option value="<?= e($s) ?>" <?= $r['status'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
               <?php endforeach; ?>
             </select>
-            <textarea name="admin_notes" class="form-control form-control-sm" rows="2" placeholder="Notes"><?= e((string) $r['admin_notes']) ?></textarea>
+            <textarea name="admin_notes" class="form-control form-control-sm" rows="2" placeholder="Notes internes (non envoyées)"><?= e((string) $r['admin_notes']) ?></textarea>
+            <div class="form-check small">
+              <input class="form-check-input" type="checkbox" name="notify_applicant" value="1" id="notify-<?= (int) $r['id'] ?>" checked>
+              <label class="form-check-label" for="notify-<?= (int) $r['id'] ?>">Envoyer le courriel de confirmation ou de refus au demandeur (passage à accepted / rejected)</label>
+            </div>
             <button class="btn btn-sm btn-primary" type="submit">Enregistrer</button>
           </form>
         </details>
