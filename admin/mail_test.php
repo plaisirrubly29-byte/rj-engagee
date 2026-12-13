@@ -29,7 +29,7 @@ $checks = [
     'Compte (MAIL_USERNAME)' => (string) ($cfg['username'] ?? ''),
     'Mot de passe (MAIL_PASSWORD)' => ($cfg['password'] ?? '') === ''
         ? 'Vide'
-        : (($cfg['password'] ?? '') === 'le_mot_de_passe_de_no-reply' ? 'Texte d’exemple — à remplacer' : 'Défini'),
+        : (($cfg['password'] ?? '') === 'le_mot_de_passe_de_no-reply' || ($cfg['username'] ?? '') === 'no-reply@rj-engagee.com' ? 'Texte d’exemple ou compte no-reply — à remplacer' : 'Défini'),
     'Expéditeur (MAIL_FROM)' => (string) ($cfg['from'] ?? ''),
     'Demandes d’adhésion vers' => (string) ($cfg['membership_to'] ?? ''),
     'Copie administration' => (string) ($cfg['admin_cc'] ?? ''),

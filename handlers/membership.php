@@ -58,7 +58,7 @@ try {
         ['cc' => [(string) app_config('mail.admin_cc')], 'reply_to' => $email]
     );
 
-    // 3. Accusé de réception au demandeur (depuis no-reply@)
+    // 3. Accusé de réception au demandeur (depuis contact@)
     $ack = membership_applicant_mail($request, 'ack');
     $ackResult = send_mail([$email], $ack['subject'], $ack['html'], $ack['text']);
 

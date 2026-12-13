@@ -20,9 +20,9 @@ return [
         'host' => rje_env('MAIL_HOST', 'smtp.hostinger.com'),
         'port' => (int) rje_env('MAIL_PORT', '465'),
         'encryption' => rje_env('MAIL_ENCRYPTION', 'ssl'), // ssl (465) | tls (587) | none
-        'username' => rje_env('MAIL_USERNAME', 'no-reply@rj-engagee.com'),
+        'username' => rje_env('MAIL_USERNAME', 'contact@rj-engagee.com'),
         'password' => rje_env('MAIL_PASSWORD', ''),
-        'from' => rje_env('MAIL_FROM', 'no-reply@rj-engagee.com'),
+        'from' => rje_env('MAIL_FROM', 'contact@rj-engagee.com'),
         'from_name' => 'Réseau Jeunesse Engagée',
         // Demandes d'adhésion : approbation par contact@, copie à admin@
         'membership_to' => rje_env('MAIL_MEMBERSHIP_TO', 'contact@rj-engagee.com'),

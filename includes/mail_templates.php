@@ -12,7 +12,7 @@ function mail_texts(string $lang): array
     $texts = [
         'fr' => [
             'hello' => 'Bonjour :name,',
-            'auto' => 'Ceci est un message automatique, merci de ne pas y répondre. Pour toute question : ' . $contact,
+            'auto' => 'Pour toute question, répondez simplement à ce courriel ou écrivez à ' . $contact,
             'sign' => 'L’équipe du Réseau Jeunesse Engagée (RJE)',
             'interest' => 'Domaine d’intérêt',
             'ack_subject' => 'Nous avons bien reçu votre demande d’adhésion — RJE',
@@ -33,7 +33,7 @@ function mail_texts(string $lang): array
         ],
         'ht' => [
             'hello' => 'Bonjou :name,',
-            'auto' => 'Sa a se yon mesaj otomatik, tanpri pa reponn li. Si w gen kesyon, ekri nou nan ' . $contact,
+            'auto' => 'Si w gen kesyon, reponn imèl sa a oswa ekri nou nan ' . $contact,
             'sign' => 'Ekip Rezo Jèn Angaje a (RJE)',
             'interest' => 'Domèn enterè',
             'ack_subject' => 'Nou resevwa demann adezyon ou — RJE',
@@ -54,7 +54,7 @@ function mail_texts(string $lang): array
         ],
         'en' => [
             'hello' => 'Hello :name,',
-            'auto' => 'This is an automated message, please do not reply. For any question: ' . $contact,
+            'auto' => 'For any question, simply reply to this email or write to ' . $contact,
             'sign' => 'The Réseau Jeunesse Engagée (RJE) team',
             'interest' => 'Area of interest',
             'ack_subject' => 'We have received your membership request — RJE',
