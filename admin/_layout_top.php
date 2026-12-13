@@ -20,6 +20,7 @@ $nav = [
     ['projects', 'projects.php', 'Projets'],
     ['news', 'news.php', 'Actualités'],
     ['notifications', 'notifications.php', 'Notifications' . ($unread ? " ($unread)" : '')],
+    ['mail_test', 'mail_test.php', 'Test courriel'],
 ];
 ?>
 <!DOCTYPE html>
