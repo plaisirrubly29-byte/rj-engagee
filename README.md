@@ -1,2 +1,91 @@
-# rj-engagee
-site web du Reseau Jeunesse Engagee
+# Réseau Jeunesse Engagée (RJE) — Site institutionnel MVP
+
+Site web PHP / HTML / Bootstrap / JavaScript conforme au **Cahier des charges fonctionnel v1.1**.
+
+## Stack
+
+- PHP 8+ (XAMPP)
+- MySQL / MariaDB
+- Bootstrap 5.3
+- JavaScript (validation formulaires)
+- Trilingue : français, kreyòl ayisyen, anglais
+
+## Installation (XAMPP)
+
+1. Démarrer **Apache** et **MySQL** dans XAMPP.
+2. Copier `.env.example` en `.env` et renseigner l’hôte, le nom, l’utilisateur et le mot de passe MySQL (XAMPP ou Hostinger).
+3. Ouvrir : [http://localhost/dashboard/REJ/install.php](http://localhost/dashboard/REJ/install.php)
+4. Cliquer sur **Installer** (mot de passe admin proposé : `RJE-Admin-2026!`).
+5. Site public : [http://localhost/dashboard/REJ/](http://localhost/dashboard/REJ/)
+6. Admin : [http://localhost/dashboard/REJ/admin/login.php](http://localhost/dashboard/REJ/admin/login.php)  
+   - Courriel : `admin@rje.local`  
+   - Mot de passe : celui choisi à l’installation
+7. **Supprimer `install.php`** après installation.
+
+## Mise en ligne Hostinger (unityscgroup.com)
+
+Le site est servi depuis `https://unityscgroup.com/REJ/`. La base doit être créée dans le **hPanel de unityscgroup**, pas dans un autre compte. `DB_HOST` reste `localhost`.
+
+1. La base `u348411838_rej` et l’utilisateur `u348411838_rejuser` sont dans `.env` (`DB_HOST=localhost`).
+2. Envoyer le dossier sur `public_html/REJ/`, **y compris `.env`** (Git ne l’envoie pas).
+3. Ouvrir `https://unityscgroup.com/REJ/install.php` et lancer l’installation.
+4. Supprimer `install.php` ensuite.
+
+## Pages publiques (cahier des charges §5)
+
+| Page | URL |
+|------|-----|
+| Accueil | `index.php?page=home` |
+| À propos | `index.php?page=about` |
+| Charte | `index.php?page=charter` |
+| Formations | `index.php?page=formations` |
+| Projets | `index.php?page=projects` |
+| Actualités | `index.php?page=news` |
+| Devenir membre | `index.php?page=join` |
+| Partenariats | `index.php?page=partnerships` |
+| Contact | `index.php?page=contact` |
+| Confidentialité | `index.php?page=privacy` |
+
+Sélecteur de langue FR / HT / EN dans la navigation.
+
+## Formulaires (§6)
+
+- Adhésion (examen manuel, acceptation Charte)
+- Demande liée à une formation
+- Proposition de partenariat
+- Contact
+
+Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur.
+
+## Administration (§8–10)
+
+- Tableau de bord + notifications
+- Traitement des demandes (statuts)
+- Gestion formations / projets / actualités (traductions FR/HT/EN)
+- Journal d’audit sur actions clés
+- Courriels optionnels via `config/config.php` → `mail.enabled`
+
+## Structure
+
+```
+REJ/
+  admin/          Tableau de bord
+  assets/         CSS & JS
+  config/         Config app + DB
+  handlers/       Traitement formulaires
+  includes/       Bootstrap, auth, layout
+  lang/           fr.php, ht.php, en.php
+  pages/          Pages publiques
+  sql/schema.sql  Schéma + seed
+  install.php     Assistant d’installation
+  index.php       Front controller
+```
+
+## Hors périmètre MVP (§4.2)
+
+Espace membre, LMS, réseau social, app mobile, paiement en ligne — non inclus.
+
+## Notes
+
+- Le dossier `website/` (Vite) est un prototype antérieur ; le MVP actif est ce site PHP.
+- Coordonnées et identité visuelle définitives restent à valider par la Direction (cahier §16).

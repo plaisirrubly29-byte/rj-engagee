@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../includes/bootstrap.php';
+
+$formationId = (int) post('formation_id');
+$back = 'index.php?page=formation&id=' . $formationId;
+
+if (!is_post()) {
+    redirect('index.php?page=formations');
+}
+
+if (!verify_csrf($_POST['_csrf'] ?? null)) {
+    flash('danger', t('common.csrf'));
+    redirect($back);
+}
+
+if (!honeypot_ok() || !rate_limit('formation_req', 5, 600)) {
+    flash('danger', t('common.spam'));
+    redirect($back);
+}
+
+$name = trim((string) post('full_name'));
+$email = mb_strtolower(trim((string) post('email')));
+$phone = trim((string) post('phone'));
+$type = post('request_type') === 'info' ? 'info' : 'interest';
+$message = trim((string) post('message'));
+
+if ($name === '' || !validate_email($email) || $message === '' || $formationId < 1) {
+    flash('danger', t('common.error'));
+    redirect($back);
+}
+
+try {
+    $stmt = db()->prepare('SELECT id, title_fr FROM formations WHERE id = ? AND status = \'published\' LIMIT 1');
+    $stmt->execute([$formationId]);
+    $formation = $stmt->fetch();
+    if (!$formation) {
+        flash('danger', t('common.error'));
+        redirect('index.php?page=formations');
+    }
+
+    $ins = db()->prepare(
+        'INSERT INTO formation_requests
+        (formation_id, formation_title, full_name, email, phone, request_type, message, lang, ip_address)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    );
+    $ins->execute([
+        $formationId, $formation['title_fr'], $name, $email, $phone ?: null,
+        $type, $message, current_lang(), client_ip(),
+    ]);
+    $id = (int) db()->lastInsertId();
+    create_notification(
+        'formation_request',
+        'Demande liée à une formation',
+        "$name ($email) — {$formation['title_fr']}",
+        'formation_requests',
+        $id
+    );
+    flash('success', t('formations.success'));
+} catch (Throwable $e) {
+    flash('danger', t('common.error'));
+}
+
+redirect($back);

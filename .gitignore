@@ -1,0 +1,9 @@
+# Site institutionnel RJE — PHP / Bootstrap / MySQL
+# Le dossier website/ (Vite) est un prototype antérieur non utilisé pour ce MVP.
+
+.env
+
+# Données personnelles des membres — ne jamais publier
+members*.csv
+sql/rje-hostinger.sql
+sql/rje_hostinger.sql

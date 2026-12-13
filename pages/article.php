@@ -1,0 +1,37 @@
+<?php
+$currentPage = 'news';
+$id = (int) ($_GET['id'] ?? 0);
+$n = null;
+try {
+    $stmt = db()->prepare("SELECT * FROM news WHERE id = ? AND status = 'published' LIMIT 1");
+    $stmt->execute([$id]);
+    $n = $stmt->fetch();
+} catch (Throwable $e) {}
+
+if (!$n) {
+    flash('warning', t('news.empty'));
+    redirect('index.php?page=news');
+}
+
+$pageTitle = localized($n, 'title') . ' — ' . t('brand.short');
+require __DIR__ . '/../includes/header.php';
+?>
+
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow"><a href="<?= e(page_url('news')) ?>"><?= e(t('nav.news')) ?></a></p>
+    <?php if (!empty($n['published_at'])): ?>
+    <time datetime="<?= e($n['published_at']) ?>"><?= e(date('d/m/Y', strtotime($n['published_at']))) ?></time>
+    <?php endif; ?>
+    <h1><?= e(localized($n, 'title')) ?></h1>
+    <p class="lead"><?= e(localized($n, 'excerpt')) ?></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container narrow">
+    <div class="prose"><?= nl2br(e(localized($n, 'content'))) ?></div>
+  </div>
+</section>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>

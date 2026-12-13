@@ -1,0 +1,254 @@
+<?php
+/**
+ * Bootstrap application — RJE
+ */
+
+declare(strict_types=1);
+
+$config = require __DIR__ . '/../config/config.php';
+$dbConfig = require __DIR__ . '/../config/database.php';
+
+date_default_timezone_set($config['timezone']);
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_name($config['session_name']);
+    session_start();
+}
+
+require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/auth.php';
+
+/**
+ * Connexion PDO (lazy)
+ */
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo instanceof PDO) {
+        return $pdo;
+    }
+
+    global $dbConfig;
+    $dsn = sprintf(
+        'mysql:host=%s;port=%d;dbname=%s;charset=%s',
+        $dbConfig['host'],
+        $dbConfig['port'],
+        $dbConfig['dbname'],
+        $dbConfig['charset']
+    );
+
+    $pdo = new PDO($dsn, $dbConfig['user'], $dbConfig['pass'], [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ]);
+
+    return $pdo;
+}
+
+function app_config(?string $key = null, mixed $default = null): mixed
+{
+    global $config;
+    if ($key === null) {
+        return $config;
+    }
+    $parts = explode('.', $key);
+    $value = $config;
+    foreach ($parts as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) {
+            return $default;
+        }
+        $value = $value[$part];
+    }
+    return $value;
+}
+
+function base_url(string $path = ''): string
+{
+    $configured = trim((string) app_config('base_url', ''));
+    if ($configured === '') {
+        $script = $_SERVER['SCRIPT_NAME'] ?? '';
+        // /dashboard/REJ/index.php -> /dashboard/REJ
+        $dir = str_replace('\\', '/', dirname($script));
+        if (str_ends_with($dir, '/admin') || str_ends_with($dir, '/handlers')) {
+            $dir = dirname($dir);
+        }
+        $configured = rtrim($dir, '/');
+        if ($configured === '' || $configured === '.') {
+            $configured = '';
+        }
+    }
+    $path = ltrim($path, '/');
+    return $configured . ($path !== '' ? '/' . $path : '');
+}
+
+function asset(string $path): string
+{
+    return base_url('assets/' . ltrim($path, '/'));
+}
+
+function redirect(string $path): void
+{
+    if (preg_match('#^https?://#i', $path)) {
+        header('Location: ' . $path);
+        exit;
+    }
+    header('Location: ' . base_url(ltrim($path, '/')));
+    exit;
+}
+
+function current_lang(): string
+{
+    $supported = app_config('supported_langs', ['fr']);
+    if (isset($_GET['lang']) && in_array($_GET['lang'], $supported, true)) {
+        $_SESSION['lang'] = $_GET['lang'];
+    }
+    $lang = $_SESSION['lang'] ?? app_config('default_lang', 'fr');
+    return in_array($lang, $supported, true) ? $lang : 'fr';
+}
+
+function load_lang(string $lang): array
+{
+    static $cache = [];
+    if (isset($cache[$lang])) {
+        return $cache[$lang];
+    }
+    $file = __DIR__ . '/../lang/' . $lang . '.php';
+    if (!is_file($file)) {
+        $file = __DIR__ . '/../lang/fr.php';
+    }
+    $cache[$lang] = require $file;
+    return $cache[$lang];
+}
+
+function t(string $key, ?array $replace = null): string
+{
+    $dict = load_lang(current_lang());
+    $parts = explode('.', $key);
+    $value = $dict;
+    foreach ($parts as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) {
+            return $key;
+        }
+        $value = $value[$part];
+    }
+    if (!is_string($value)) {
+        return $key;
+    }
+    if ($replace) {
+        foreach ($replace as $k => $v) {
+            $value = str_replace(':' . $k, (string) $v, $value);
+        }
+    }
+    return $value;
+}
+
+function localized(array $row, string $field): string
+{
+    $lang = current_lang();
+    $key = $field . '_' . $lang;
+    if (!empty($row[$key])) {
+        return (string) $row[$key];
+    }
+    if (!empty($row[$field . '_fr'])) {
+        return (string) $row[$field . '_fr'] . (current_lang() !== 'fr' ? ' [' . t('common.translation_missing') . ']' : '');
+    }
+    return '';
+}
+
+function e(?string $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function csrf_token(): string
+{
+    $key = app_config('csrf_key', 'rje_csrf_token');
+    if (empty($_SESSION[$key])) {
+        $_SESSION[$key] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION[$key];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
+}
+
+function verify_csrf(?string $token): bool
+{
+    $key = app_config('csrf_key', 'rje_csrf_token');
+    $session = $_SESSION[$key] ?? '';
+    return is_string($token) && $session !== '' && hash_equals($session, $token);
+}
+
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+}
+
+function get_flash(): ?array
+{
+    if (empty($_SESSION['flash'])) {
+        return null;
+    }
+    $flash = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+    return $flash;
+}
+
+function client_ip(): string
+{
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
+function create_notification(string $type, string $title, string $body, ?string $table = null, ?int $id = null): void
+{
+    $emailSent = 0;
+    $emailError = null;
+    $mailCfg = app_config('mail', []);
+
+    if (!empty($mailCfg['enabled'])) {
+        $to = $mailCfg['notify_to'] ?? '';
+        $subject = '[RJE] ' . $title;
+        $headers = 'From: ' . ($mailCfg['from_name'] ?? 'RJE') . ' <' . ($mailCfg['from'] ?? 'noreply@localhost') . ">\r\n" .
+            "Content-Type: text/plain; charset=UTF-8\r\n";
+        if ($to && @mail($to, $subject, $body, $headers)) {
+            $emailSent = 1;
+        } else {
+            $emailError = 'Échec envoi courriel (demande conservée).';
+        }
+    }
+
+    $stmt = db()->prepare(
+        'INSERT INTO notifications (type, title, body, related_table, related_id, email_sent, email_error)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
+    $stmt->execute([$type, $title, $body, $table, $id, $emailSent, $emailError]);
+}
+
+function audit(string $action, ?string $details = null): void
+{
+    $adminId = $_SESSION['admin']['id'] ?? null;
+    $stmt = db()->prepare(
+        'INSERT INTO audit_log (admin_id, action, details, ip_address) VALUES (?, ?, ?, ?)'
+    );
+    $stmt->execute([$adminId, $action, $details, client_ip()]);
+}
+
+function page_url(string $page, array $query = []): string
+{
+    $query = array_merge(['page' => $page], $query);
+    return base_url('index.php?' . http_build_query($query));
+}
+
+function lang_url(string $lang): string
+{
+    $params = $_GET;
+    $params['lang'] = $lang;
+    $script = basename($_SERVER['SCRIPT_NAME'] ?? 'index.php');
+    if (str_contains(($_SERVER['SCRIPT_NAME'] ?? ''), '/admin/')) {
+        return base_url('admin/' . $script . '?' . http_build_query($params));
+    }
+    return base_url('index.php?' . http_build_query($params));
+}
