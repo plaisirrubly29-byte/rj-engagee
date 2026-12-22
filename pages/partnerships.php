@@ -5,7 +5,7 @@ $dict = load_lang(current_lang());
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="page-hero">
+<section data-cms-section="hero" class="page-hero">
   <div class="container">
     <p class="eyebrow"><?= e(t('partnerships.kicker')) ?></p>
     <h1><?= e(t('partnerships.title')) ?></h1>
@@ -13,7 +13,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section">
+<section data-cms-section="form" class="section">
   <div class="container narrow">
     <div class="form-panel">
       <h2><?= e(t('partnerships.form_title')) ?></h2>

@@ -8,7 +8,7 @@ try {
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="page-hero">
+<section data-cms-section="hero" class="page-hero">
   <div class="container">
     <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><?= e(t('news.kicker')) ?></p>
     <h1><?= e(t('news.title')) ?></h1>
@@ -16,7 +16,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section">
+<section data-cms-section="list" class="section">
   <div class="container">
     <?php if (!$items): ?>
       <p class="text-muted"><?= e(t('news.empty')) ?></p>

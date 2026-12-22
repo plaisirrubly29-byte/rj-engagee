@@ -44,6 +44,27 @@ function rje_split_sql(string $sql): array
     return $statements;
 }
 
+/** Vrai si le site est déjà installé : une réinstallation effacerait tout. */
+$locked = false;
+if (rje_env('ALLOW_REINSTALL', '0') !== '1') {
+    try {
+        $probe = new PDO(
+            sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $dbConfig['host'], $dbConfig['port'], $dbConfig['dbname'], $dbConfig['charset']),
+            $dbConfig['user'],
+            $dbConfig['pass'],
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        );
+        $locked = $probe->query("SELECT setting_value FROM settings WHERE setting_key = 'site_installed'")->fetchColumn() === '1';
+    } catch (Throwable $e) {
+        // Base vide ou absente : première installation.
+    }
+}
+if ($locked) {
+    http_response_code(403);
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("Le site est déjà installé. Supprimez install.php du serveur.\nPour tout effacer et réinstaller : ajoutez ALLOW_REINSTALL=1 dans .env.");
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $sqlFile = __DIR__ . '/sql/schema.sql';

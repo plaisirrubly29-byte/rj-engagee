@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../includes/bootstrap.php';
-require_admin();
+require_permission('settings');
 
 $adminTitle = 'Test courriel';
 $adminActive = 'mail_test';
@@ -44,11 +44,11 @@ require __DIR__ . '/_layout_top.php';
 ?>
 
 <h2 class="h5">Configuration lue par le site</h2>
-<table class="table table-sm w-auto mb-4">
+<div class="table-responsive"><table class="table table-sm mb-4">
   <?php foreach ($checks as $label => $value): ?>
   <tr><th class="fw-normal text-muted pe-4"><?= e($label) ?></th><td><?= e($value) ?></td></tr>
   <?php endforeach; ?>
-</table>
+</table></div>
 
 <h2 class="h5">Envoyer un courriel de test</h2>
 <?php if ($result !== null): ?>
@@ -65,7 +65,7 @@ require __DIR__ . '/_layout_top.php';
 </form>
 
 <h2 class="h5">Dernières notifications</h2>
-<table class="table table-sm">
+<div class="table-responsive"><table class="table table-sm">
   <thead><tr><th>Date</th><th>Notification</th><th>Courriel</th></tr></thead>
   <?php foreach ($recent as $n): ?>
   <tr>
@@ -74,6 +74,6 @@ require __DIR__ . '/_layout_top.php';
     <td><?= $n['email_sent'] ? 'Envoyé' : '<span class="text-danger">' . e((string) ($n['email_error'] ?: 'Non envoyé')) . '</span>' ?></td>
   </tr>
   <?php endforeach; ?>
-</table>
+</table></div>
 
 <?php require __DIR__ . '/_layout_bottom.php'; ?>

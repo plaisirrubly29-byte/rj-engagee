@@ -22,7 +22,7 @@ $values = load_lang(current_lang())['about']['values'];
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="hero-premium">
+<section data-cms-section="hero" class="hero-premium">
   <img
     class="hero-bg"
     src="<?= e(asset('img/hero-bg.jpg')) ?>"
@@ -67,7 +67,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="overlap-row">
+<section data-cms-section="intro" class="overlap-row">
   <div class="container">
     <div class="row g-4 align-items-stretch">
       <div class="col-lg-5">
@@ -99,7 +99,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section about-stages">
+<section data-cms-section="stages" class="section about-stages">
   <div class="container">
     <div class="about-stages-head">
       <div class="about-stages-intro">
@@ -142,7 +142,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section pillars-section">
+<section data-cms-section="pillars" class="section pillars-section">
   <div class="container">
     <div class="text-center services-head">
       <p class="section-kicker"><?= e(t('brand.slogan')) ?></p>
@@ -191,7 +191,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section domains-section">
+<section data-cms-section="domains" class="section domains-section">
   <div class="container">
     <div class="text-center services-head">
       <p class="section-kicker"><?= e(t('about.domains_t')) ?></p>
@@ -249,7 +249,7 @@ $teamX = (string) app_config('social.x', '');
 $teamMail = (string) app_config('contact.email');
 $teamFallback = page_url('contact');
 ?>
-<section class="section team-home" aria-labelledby="team-title">
+<section data-cms-section="team" class="section team-home" aria-labelledby="team-title">
   <div class="container">
     <div class="team-head">
       <div class="team-badge">
@@ -294,7 +294,7 @@ $teamFallback = page_url('contact');
       <article class="team-card tone-<?= $tone ?><?= $clone ? ' team-card--clone' : '' ?>"<?= $clone ? ' aria-hidden="true" inert' : '' ?>>
         <div class="team-photo-wrap">
           <div class="team-photo">
-            <img src="<?= e(asset($photo)) ?>" alt="<?= $clone ? '' : e($member['name'] ?? '') ?>">
+            <img src="<?= e(media_url($photo)) ?>" alt="<?= $clone ? '' : e($member['name'] ?? '') ?>">
           </div>
         </div>
         <div class="team-card-body">
@@ -320,7 +320,7 @@ $teamFallback = page_url('contact');
   </div>
 </section>
 
-<section class="section formations-home">
+<section data-cms-section="formations" class="section formations-home">
   <div class="container">
     <div class="formations-home-head">
       <div>
@@ -381,7 +381,7 @@ $teamFallback = page_url('contact');
   </div>
 </section>
 
-<section class="section section-soft news-home">
+<section data-cms-section="news" class="section section-soft news-home">
   <div class="container">
     <div class="news-home-head">
       <div>
@@ -476,7 +476,7 @@ $teamFallback = page_url('contact');
   </div>
 </section>
 
-<section class="cta-band">
+<section data-cms-section="cta" class="cta-band">
   <div class="container cta-inner">
     <div>
       <h2><?= e(t('home.join_title')) ?></h2>

@@ -12,6 +12,12 @@ date_default_timezone_set($config['timezone']);
 
 if (session_status() === PHP_SESSION_NONE) {
     session_name($config['session_name']);
+    session_set_cookie_params([
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https',
+    ]);
     session_start();
 }
 
@@ -19,6 +25,8 @@ require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/mailer.php';
 require_once __DIR__ . '/mail_templates.php';
+require_once __DIR__ . '/cms.php';
+require_once __DIR__ . '/cms_blocks.php';
 
 /**
  * Connexion PDO (lazy)
@@ -54,6 +62,10 @@ function app_config(?string $key = null, mixed $default = null): mixed
     if ($key === null) {
         return $config;
     }
+    // Coordonnées et réseaux sociaux : modifiables dans Admin → Réglages.
+    if (preg_match('/^(contact|social)\./', $key) && ($custom = cms_setting($key)) !== null) {
+        return $custom;
+    }
     $parts = explode('.', $key);
     $value = $config;
     foreach ($parts as $part) {
@@ -86,7 +98,14 @@ function base_url(string $path = ''): string
 
 function asset(string $path): string
 {
-    return base_url('assets/' . ltrim($path, '/'));
+    $path = ltrim($path, '/');
+    if (!str_starts_with($path, 'img/')) {
+        return base_url('assets/' . $path);
+    }
+    // Images remplacées depuis l'éditeur visuel.
+    $custom = cms_setting_json('images')[$path] ?? '';
+    $url = base_url($custom !== '' ? $custom : 'assets/' . $path);
+    return cms_edit_mode() ? $url . '?cms_img=' . rawurlencode($path) : $url;
 }
 
 function redirect(string $path): void
@@ -115,12 +134,8 @@ function load_lang(string $lang): array
     if (isset($cache[$lang])) {
         return $cache[$lang];
     }
-    $file = __DIR__ . '/../lang/' . $lang . '.php';
-    if (!is_file($file)) {
-        $file = __DIR__ . '/../lang/fr.php';
-    }
-    $cache[$lang] = require $file;
-    return $cache[$lang];
+    $dict = cms_dict($lang);
+    return $cache[$lang] = cms_edit_mode() ? cms_mark_dict($dict) : $dict;
 }
 
 function t(string $key, ?array $replace = null): string
@@ -149,11 +164,14 @@ function localized(array $row, string $field): string
 {
     $lang = current_lang();
     $key = $field . '_' . $lang;
+    // Titres et résumés sont éditables directement ; le contenu long l'est dans sa fiche.
+    $table = cms_edit_mode() && $field !== 'content' ? cms_row_table($row) : null;
+    $mark = static fn (string $value): string => $table ? cms_mark("@$table:" . (int) $row['id'] . ":$field", $value) : $value;
     if (!empty($row[$key])) {
-        return (string) $row[$key];
+        return $mark((string) $row[$key]);
     }
     if (!empty($row[$field . '_fr'])) {
-        return (string) $row[$field . '_fr'] . (current_lang() !== 'fr' ? ' [' . t('common.translation_missing') . ']' : '');
+        return $mark((string) $row[$field . '_fr']) . (current_lang() !== 'fr' ? ' [' . t('common.translation_missing') . ']' : '');
     }
     return '';
 }

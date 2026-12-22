@@ -28,7 +28,7 @@ $icons = [
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="pj-hero">
+<section data-cms-section="hero" class="pj-hero">
   <div class="container pj-hero-inner">
     <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><?= e(t('projects.kicker')) ?></p>
     <h1><?= e(t('projects.title')) ?></h1>
@@ -36,7 +36,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section pj-roadmap">
+<section data-cms-section="list" class="section pj-roadmap">
   <div class="container">
     <?php if (!$items): ?>
       <div class="pj-empty">
@@ -90,8 +90,17 @@ require __DIR__ . '/../includes/header.php';
                 <span class="pj-period"><?= e($p['period']) ?></span>
                 <?php endif; ?>
               </div>
+              <?php if (!empty($p['cover_image'])): ?>
+              <img class="pj-item-cover" src="<?= e(media_url((string) $p['cover_image'])) ?>" alt="" loading="lazy">
+              <?php endif; ?>
               <h3><?= e(localized($p, 'title')) ?></h3>
               <p><?= e(localized($p, 'summary')) ?></p>
+              <?php if (trim((string) ($p['content_fr'] ?? '')) !== ''): ?>
+              <details class="pj-more">
+                <summary class="text-link"><?= e(t('common.learn_more')) ?></summary>
+                <div class="prose cb-prose mt-2"><?= cms_rich(localized($p, 'content')) ?></div>
+              </details>
+              <?php endif; ?>
             </div>
           </article>
           <?php endforeach; ?>
@@ -104,7 +113,7 @@ require __DIR__ . '/../includes/header.php';
 </section>
 
 <?php if ($items): ?>
-<section class="cta-band about-cta">
+<section data-cms-section="cta" class="cta-band about-cta">
   <div class="container cta-inner">
     <div>
       <h2><?= e(t('projects.cta_title')) ?></h2>

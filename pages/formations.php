@@ -8,7 +8,7 @@ try {
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="page-hero">
+<section data-cms-section="hero" class="page-hero">
   <div class="container">
     <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><?= e(t('formations.kicker')) ?></p>
     <h1><?= e(t('formations.title')) ?></h1>
@@ -16,7 +16,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section">
+<section data-cms-section="list" class="section">
   <div class="container">
     <?php if (!$items): ?>
       <p class="text-muted"><?= e(t('formations.empty')) ?></p>
@@ -24,7 +24,7 @@ require __DIR__ . '/../includes/header.php';
     <div class="row g-4">
       <?php foreach ($items as $i => $f):
         $cover = trim((string) ($f['cover_image'] ?? ''));
-        $coverUrl = $cover !== '' ? asset('img/' . ltrim($cover, '/')) : '';
+        $coverUrl = $cover !== '' ? media_url($cover) : '';
       ?>
       <div class="col-md-6">
         <article class="premium-card accent-<?= $i % 3 === 0 ? 'violet' : ($i % 3 === 1 ? 'gold' : 'apricot') ?> h-100">

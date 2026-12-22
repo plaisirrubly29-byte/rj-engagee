@@ -71,7 +71,34 @@ function status_badge(string $status): string
         'draft' => 'secondary',
     ];
     $class = $map[$status] ?? 'secondary';
-    return '<span class="badge text-bg-' . e($class) . '">' . e($status) . '</span>';
+    return '<span class="badge badge-soft badge-soft-' . e($class) . '">' . e(status_label($status)) . '</span>';
+}
+
+function status_label(string $status): string
+{
+    return [
+        'received' => 'Reçue', 'reviewing' => 'En cours d’examen', 'info_requested' => 'Infos demandées',
+        'accepted' => 'Acceptée', 'rejected' => 'Non retenue', 'archived' => 'Archivée', 'answered' => 'Répondue',
+        'published' => 'Publié', 'draft' => 'Brouillon', 'now' => 'En cours', 'next' => 'Planifié', 'done' => 'Terminé',
+        'complete' => 'Complète', 'partial' => 'Partielle', 'missing' => 'À traduire',
+    ][$status] ?? $status;
+}
+
+/** « il y a 5 min », puis la date. */
+function time_ago(?string $datetime): string
+{
+    $ts = $datetime ? strtotime($datetime) : false;
+    if (!$ts) {
+        return '—';
+    }
+    $diff = time() - $ts;
+    return match (true) {
+        $diff < 60 => 'à l’instant',
+        $diff < 3600 => 'il y a ' . intdiv($diff, 60) . ' min',
+        $diff < 86400 => 'il y a ' . intdiv($diff, 3600) . ' h',
+        $diff < 7 * 86400 => 'il y a ' . intdiv($diff, 86400) . ' j',
+        default => date('d/m/Y', $ts),
+    };
 }
 
 function db_available(): bool
@@ -82,4 +109,35 @@ function db_available(): bool
     } catch (Throwable $e) {
         return false;
     }
+}
+
+/** Limite les notifications aux demandes que le rôle peut consulter (données personnelles). */
+function notification_filter(): string
+{
+    $tables = ['memberships' => 'membership_requests', 'formation_requests' => 'formation_requests', 'partnerships' => 'partnership_requests', 'contacts' => 'contact_messages'];
+    $allowed = array_filter($tables, 'admin_can', ARRAY_FILTER_USE_KEY);
+    if (count($allowed) === count($tables)) {
+        return '';
+    }
+    return $allowed ? " AND related_table IN ('" . implode("','", $allowed) . "')" : ' AND 1 = 0';
+}
+
+/** Page admin de traitement correspondant à une notification. */
+function notification_url(array $n): string
+{
+    $page = ['membership_requests' => 'memberships', 'formation_requests' => 'formation_requests', 'partnership_requests' => 'partnerships', 'contact_messages' => 'contacts'][$n['related_table'] ?? ''] ?? null;
+    return $page ? base_url("admin/$page.php?id=" . (int) $n['related_id']) : base_url('admin/notifications.php');
+}
+
+/** Liens de pagination de l'administration. */
+function admin_pagination(int $total, int $perPage, int $page): string
+{
+    $pages = (int) ceil($total / $perPage);
+    if ($pages <= 1) {
+        return '';
+    }
+    $link = static fn (int $p, string $label, bool $on): string => $on
+        ? '<a class="btn btn-outline-secondary btn-sm" href="?' . e(http_build_query(array_merge($_GET, ['p' => $p]))) . '">' . $label . '</a>'
+        : '<span class="btn btn-outline-secondary btn-sm disabled">' . $label . '</span>';
+    return '<nav class="adm-pager" aria-label="Pagination">' . $link($page - 1, 'Précédent', $page > 1) . "<span>Page $page sur $pages</span>" . $link($page + 1, 'Suivant', $page < $pages) . '</nav>';
 }

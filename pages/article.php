@@ -17,7 +17,7 @@ $pageTitle = localized($n, 'title') . ' — ' . t('brand.short');
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="page-hero">
+<section data-cms-section="hero" class="page-hero">
   <div class="container">
     <p class="eyebrow"><a href="<?= e(page_url('news')) ?>"><?= e(t('nav.news')) ?></a></p>
     <?php if (!empty($n['published_at'])): ?>
@@ -28,9 +28,12 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section">
+<section data-cms-section="content" class="section">
   <div class="container narrow">
-    <div class="prose"><?= nl2br(e(localized($n, 'content'))) ?></div>
+    <?php if (!empty($n['cover_image'])): ?>
+    <img class="article-cover" src="<?= e(media_url((string) $n['cover_image'])) ?>" alt="">
+    <?php endif; ?>
+    <div class="prose cb-prose"><?= cms_rich(localized($n, 'content')) ?></div>
   </div>
 </section>
 

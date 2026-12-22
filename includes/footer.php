@@ -69,30 +69,27 @@ $socialFallback = page_url('contact');
         <div class="col-6 col-md-4 col-lg-2">
           <h2 class="footer-title"><?= e(t('footer.col_org')) ?></h2>
           <ul class="list-unstyled footer-links">
-            <li><a href="<?= e(page_url('about')) ?>"><?= e(t('nav.about')) ?></a></li>
-            <li><a href="<?= e(page_url('charter')) ?>"><?= e(t('nav.charter')) ?></a></li>
-            <li><a href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a></li>
-            <li><a href="<?= e(page_url('contact')) ?>"><?= e(t('nav.contact')) ?></a></li>
+            <?php foreach (cms_menu('footer_org') as $item): ?>
+            <li><a href="<?= e($item['href']) ?>"<?= $item['external'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= e($item['label']) ?></a></li>
+            <?php endforeach; ?>
           </ul>
         </div>
 
         <div class="col-6 col-md-4 col-lg-2">
           <h2 class="footer-title"><?= e(t('footer.col_resources')) ?></h2>
           <ul class="list-unstyled footer-links">
-            <li><a href="<?= e(page_url('formations')) ?>"><?= e(t('nav.formations')) ?></a></li>
-            <li><a href="<?= e(page_url('projects')) ?>"><?= e(t('nav.projects')) ?></a></li>
-            <li><a href="<?= e(page_url('news')) ?>"><?= e(t('nav.news')) ?></a></li>
-            <li><a href="<?= e(page_url('partnerships')) ?>"><?= e(t('nav.partnerships')) ?></a></li>
+            <?php foreach (cms_menu('footer_resources') as $item): ?>
+            <li><a href="<?= e($item['href']) ?>"<?= $item['external'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= e($item['label']) ?></a></li>
+            <?php endforeach; ?>
           </ul>
         </div>
 
         <div class="col-6 col-md-4 col-lg-2">
           <h2 class="footer-title"><?= e(t('footer.col_links')) ?></h2>
           <ul class="list-unstyled footer-links">
-            <li><a href="<?= e(page_url('home')) ?>"><?= e(t('nav.home')) ?></a></li>
-            <li><a href="<?= e(page_url('privacy')) ?>"><?= e(t('nav.privacy')) ?></a></li>
-            <li><a href="<?= e(page_url('charter')) ?>"><?= e(t('nav.charter')) ?></a></li>
-            <li><a href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a></li>
+            <?php foreach (cms_menu('footer_links') as $item): ?>
+            <li><a href="<?= e($item['href']) ?>"<?= $item['external'] ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= e($item['label']) ?></a></li>
+            <?php endforeach; ?>
           </ul>
         </div>
 
@@ -139,5 +136,10 @@ $socialFallback = page_url('contact');
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= e(asset('js/main.js')) ?>?v=<?= filemtime(__DIR__ . '/../assets/js/main.js') ?>"></script>
+<?php if (cms_edit_mode()): ?>
+<script src="<?= e(asset('js/cms-bridge.js')) ?>?v=<?= filemtime(__DIR__ . '/../assets/js/cms-bridge.js') ?>"></script>
+<?php elseif (admin_can('pages')): ?>
+<a class="cms-edit-fab" href="<?= e(base_url('admin/editor.php?page=' . rawurlencode($cmsRoute ?? 'home'))) ?>">Modifier cette page</a>
+<?php endif; ?>
 </body>
 </html>

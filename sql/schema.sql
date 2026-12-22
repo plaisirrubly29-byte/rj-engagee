@@ -11,6 +11,12 @@ USE rje_site;
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
+-- Tables du CMS : recréées automatiquement à la première connexion admin (includes/cms.php).
+DROP TABLE IF EXISTS cms_revisions;
+DROP TABLE IF EXISTS cms_media;
+DROP TABLE IF EXISTS cms_blocks;
+DROP TABLE IF EXISTS cms_pages;
+DROP TABLE IF EXISTS cms_texts;
 DROP TABLE IF EXISTS audit_log;
 DROP TABLE IF EXISTS notifications;
 DROP TABLE IF EXISTS contact_messages;

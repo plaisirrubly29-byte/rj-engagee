@@ -6,7 +6,7 @@ $email = (string) app_config('contact.email');
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="intake-hero">
+<section data-cms-section="hero" class="intake-hero">
   <div class="container">
     <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><?= e(t('contact.kicker')) ?></p>
     <h1><?= e(t('contact.title')) ?></h1>
@@ -14,7 +14,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section intake intake--form-first">
+<section data-cms-section="form" class="section intake intake--form-first">
   <div class="container intake-grid">
     <aside class="intake-rail">
       <h2><?= e(t('contact.aside_title')) ?></h2>

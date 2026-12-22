@@ -15,7 +15,7 @@ if (!$f) {
 
 $pageTitle = localized($f, 'title') . ' — ' . t('brand.short');
 $cover = trim((string) ($f['cover_image'] ?? ''));
-$coverUrl = $cover !== '' ? asset('img/' . ltrim($cover, '/')) : '';
+$coverUrl = $cover !== '' ? media_url($cover) : '';
 $rawContent = trim((string) localized($f, 'content'));
 $hasLimitedSeats = ($f['slug'] ?? '') === 'programme-mentorat-developpement';
 
@@ -74,7 +74,7 @@ $dateLabel = $f['start_date'] ? date('d/m/Y', strtotime((string) $f['start_date'
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="fd-hero">
+<section data-cms-section="hero" class="fd-hero">
   <div class="container">
     <nav class="fd-breadcrumb" aria-label="breadcrumb">
       <a href="<?= e(page_url('formations')) ?>"><?= e(t('nav.formations')) ?></a>
@@ -148,7 +148,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section fd-body" id="programme">
+<section data-cms-section="content" class="section fd-body" id="programme">
   <div class="container">
     <div class="fd-layout<?= $coverUrl === '' ? ' fd-layout--solo' : '' ?>">
       <div class="fd-main">

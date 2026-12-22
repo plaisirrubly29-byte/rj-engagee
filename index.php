@@ -14,17 +14,21 @@ $allowed = [
     'join', 'partnerships', 'contact', 'privacy',
 ];
 
-if (!in_array($page, $allowed, true)) {
+// Pages créées dans l'admin, et pages d'origine passées en brouillon.
+$cmsPage = cms_page($page);
+$canPreview = (cms_edit_mode() || isset($_GET['preview'])) && admin_can('pages');
+$isCustom = $cmsPage && !$cmsPage['is_system'] && !in_array($page, $allowed, true);
+$known = $isCustom || in_array($page, $allowed, true);
+
+if (!$known || (!cms_page_visible($page) && !$canPreview && $page !== 'home')) {
     http_response_code(404);
     $page = 'home';
+    $isCustom = false;
     flash('warning', t('common.error'));
 }
 
-$file = __DIR__ . '/pages/' . $page . '.php';
-if (!is_file($file)) {
-    http_response_code(404);
-    $file = __DIR__ . '/pages/home.php';
-}
-
+$cmsRoute = $page;
 $currentPage = $page;
-require $file;
+ob_start();
+require __DIR__ . '/pages/' . ($isCustom ? 'custom' : $page) . '.php';
+echo cms_compose($cmsRoute, (string) ob_get_clean());

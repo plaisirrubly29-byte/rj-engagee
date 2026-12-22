@@ -20,7 +20,7 @@ Site web PHP / HTML / Bootstrap / JavaScript conforme au **Cahier des charges fo
 6. Admin : [http://localhost/dashboard/REJ/admin/login.php](http://localhost/dashboard/REJ/admin/login.php)  
    - Courriel : `admin@rje.local`  
    - Mot de passe : celui choisi à l’installation
-7. **Supprimer `install.php`** après installation.
+7. **Supprimer `install.php`** après installation. S’il reste en place, il refuse de réinstaller un site existant, sauf avec `ALLOW_REINSTALL=1` dans `.env` (**efface tout**).
 
 ## Mise en ligne Hostinger (unityscgroup.com)
 
@@ -59,11 +59,30 @@ Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur
 
 ## Administration (§8–10)
 
-- Tableau de bord + notifications
-- Traitement des demandes (statuts)
-- Gestion formations / projets / actualités (traductions FR/HT/EN)
-- Journal d’audit sur actions clés
-- Courriels optionnels via `config/config.php` → `mail.enabled`
+`admin/login.php`. Utilisable sur téléphone, tablette et ordinateur, en thème clair ou sombre.
+
+| Rubrique | Ce qu’on y fait |
+|---|---|
+| Éditeur visuel | Cliquer sur un texte ou une image du site pour le changer ; déplacer, masquer ou ajouter des sections ; annuler |
+| Pages | Créer une page depuis un modèle, la publier ou la passer en brouillon, régler titre et description Google |
+| Textes / Équipe et listes | Tous les textes FR / HT / EN, membres de l’équipe, valeurs, articles de la Charte… |
+| Menus | Liens du menu principal (avec sous-menus) et du pied de page |
+| Médias | Photos et PDF ; les grandes photos sont réduites automatiquement |
+| Apparence | Couleurs, police, logo, avec aperçu |
+| Actualités, Formations, Projets | Rédaction, brouillons, duplication, suivi des traductions |
+| Demandes | Recherche, filtres, statuts, notes internes, export CSV |
+| Réglages, Comptes, Historique, Journal | Coordonnées, rôles, retour à une version précédente, traçabilité |
+
+Les rôles (`includes/auth.php`, `admin_can`) sont vérifiés sur chaque page et chaque action.
+
+### Fonctionnement du CMS
+
+- `lang/*.php` et `pages/*.php` restent les valeurs d’origine. La base ne garde que les modifications (tables `cms_*`, `settings`).
+- Les tables `cms_*` et la colonne `cover_image` (actualités, projets) sont créées à la première connexion à l’admin : **aucune réinstallation n’est nécessaire** pour un site existant.
+- Une modification enregistrée est visible aussitôt sur le site. L’ancienne version reste dans **Historique**.
+- Ajouter un type de bloc : `includes/cms_blocks.php`.
+- Les médias envoyés sont dans `uploads/` (hors Git, accès en écriture nécessaire). **À sauvegarder avec la base.**
+- Courriels : `.env`, puis Admin → Test courriel.
 
 ## Structure
 
@@ -71,6 +90,7 @@ Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur
 REJ/
   admin/          Tableau de bord
   assets/         CSS & JS
+  uploads/        Médias envoyés depuis l’admin
   config/         Config app + DB
   handlers/       Traitement formulaires
   includes/       Bootstrap, auth, layout

@@ -6,16 +6,16 @@ $values = $langPack['values'];
 $domains = $langPack['domains'];
 $timeline = $langPack['domain_timeline'] ?? [];
 $poles = $langPack['poles'] ?? [];
-$featuredTitles = array_map(static fn(array $item): string => (string) ($item['t'] ?? ''), $timeline);
+$featuredTitles = array_map(static fn(array $item): string => cms_plain((string) ($item['t'] ?? '')), $timeline);
 $otherDomains = array_values(array_filter(
     $domains,
-    static fn(string $domain): bool => !in_array($domain, $featuredTitles, true)
+    static fn(string $domain): bool => !in_array(cms_plain($domain), $featuredTitles, true)
 ));
 $domainTones = ['gold', 'apricot', 'violet', 'teal'];
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="about-hero">
+<section data-cms-section="hero" class="about-hero">
   <div class="container about-hero-grid">
     <div class="about-hero-copy">
       <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><?= e(t('about.kicker')) ?></p>
@@ -51,7 +51,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section about-compass">
+<section data-cms-section="compass" class="section about-compass">
   <div class="container">
     <div class="about-compass-grid">
       <article class="about-statement about-statement--vision">
@@ -70,7 +70,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section about-values">
+<section data-cms-section="values" class="section about-values">
   <div class="container">
     <div class="section-head">
       <p class="section-kicker"><?= e(t('about.values_t')) ?></p>
@@ -88,7 +88,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section about-domains">
+<section data-cms-section="domains" class="section about-domains">
   <div class="container">
     <div class="section-head">
       <p class="section-kicker"><?= e(t('about.domains_t')) ?></p>
@@ -122,7 +122,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section about-governance">
+<section data-cms-section="governance" class="section about-governance">
   <div class="container">
     <div class="about-gov-panel">
       <div class="about-gov-copy">
@@ -146,7 +146,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="cta-band about-cta">
+<section data-cms-section="cta" class="cta-band about-cta">
   <div class="container cta-inner">
     <div>
       <h2><?= e(t('about.cta_title')) ?></h2>

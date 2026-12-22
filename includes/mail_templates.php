@@ -137,7 +137,7 @@ function membership_staff_mail(array $r, int $id): array
 {
     $name = trim($r['first_name'] . ' ' . $r['last_name']);
     $subject = '[RJE] Nouvelle demande d’adhésion à approuver — ' . $name;
-    $link = absolute_url('admin/memberships.php#demande-' . $id);
+    $link = absolute_url('admin/memberships.php?id=' . $id . '#demande-' . $id);
     $langs = ['fr' => 'Français', 'ht' => 'Kreyòl', 'en' => 'English'];
 
     $fields = [

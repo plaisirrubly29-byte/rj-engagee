@@ -8,7 +8,7 @@ $pdfPath = __DIR__ . '/../assets/docs/charte-rje.pdf';
 $hasPdf = is_file($pdfPath);
 ?>
 
-<section class="page-hero">
+<section data-cms-section="hero" class="page-hero">
   <div class="container">
     <p class="eyebrow"><?= e(t('charter.kicker')) ?></p>
     <h1><?= e(t('charter.title')) ?></h1>
@@ -19,7 +19,7 @@ $hasPdf = is_file($pdfPath);
   </div>
 </section>
 
-<section class="section">
+<section data-cms-section="content" class="section">
   <div class="container narrow">
     <?php if (!empty($dict['preamble'])): ?>
     <article class="charter-preamble">

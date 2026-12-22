@@ -4,7 +4,17 @@
 $lang = current_lang();
 $pageTitle = $pageTitle ?? t('meta.title');
 $pageDescription = $pageDescription ?? t('meta.description');
-$flash = get_flash();
+// Titre et description personnalisés (Admin → Pages).
+$cmsMeta = cms_page($cmsRoute ?? '');
+if ($cmsMeta && $cmsMeta['is_system'] && !in_array($cmsMeta['slug'], ['article', 'formation'], true) && cms_row_text($cmsMeta, 'title') !== '') {
+    $pageTitle = cms_row_text($cmsMeta, 'title') . ' — ' . t('brand.short');
+}
+if ($cmsMeta && cms_row_text($cmsMeta, 'description') !== '') {
+    $pageDescription = cms_row_text($cmsMeta, 'description');
+}
+$theme = cms_theme();
+$themeCss = cms_theme_css($theme);
+$flash = cms_edit_mode() ? null : get_flash();
 $currentPage = $currentPage ?? 'home';
 $isHome = $currentPage === 'home';
 ?>
@@ -14,14 +24,16 @@ $isHome = $currentPage === 'home';
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="<?= e($pageDescription) ?>">
-  <meta name="theme-color" content="#3C1168">
+  <meta name="theme-color" content="<?= e($theme['primary']) ?>">
   <title><?= e($pageTitle) ?></title>
   <link rel="icon" href="<?= e(asset('img/logo-rje.png')) ?>" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=<?= e((CMS_FONTS[$theme['font']] ?? CMS_FONTS['outfit'])[1]) ?>&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="<?= e(asset('css/style.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>" rel="stylesheet">
+  <link href="<?= e(asset('css/blocks.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/blocks.css') ?>" rel="stylesheet">
+  <?php if ($themeCss !== ''): ?><style id="cms-theme"><?= $themeCss ?></style><?php endif; ?>
 </head>
 <body class="<?= $isHome ? 'page-home' : 'page-inner' ?>">
 <a class="visually-hidden-focusable skip-link" href="#main"><?= e(t('nav.skip')) ?></a>
@@ -50,20 +62,27 @@ $isHome = $currentPage === 'home';
       </div>
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav mx-lg-auto align-items-lg-center">
-          <?php
-          $links = [
-            'home' => t('nav.home'),
-            'about' => t('nav.about'),
-            'formations' => t('nav.formations'),
-            'projects' => t('nav.projects'),
-            'news' => t('nav.news'),
-            'contact' => t('nav.contact'),
-          ];
-          foreach ($links as $slug => $label):
+          <?php foreach (cms_menu('header') as $item):
+            $active = $item['slug'] !== '' && $currentPage === $item['slug'];
+            $target = static fn (array $i): string => $i['external'] ? ' target="_blank" rel="noopener noreferrer"' : '';
           ?>
-          <li class="nav-item">
-            <a class="nav-link<?= $currentPage === $slug ? ' active' : '' ?>" href="<?= e(page_url($slug)) ?>"><?= e($label) ?></a>
+          <?php if ($item['children']): ?>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle<?= $active ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><?= e($item['label']) ?></a>
+            <ul class="dropdown-menu">
+              <?php if ($item['href'] !== '#'): ?>
+              <li><a class="dropdown-item" href="<?= e($item['href']) ?>"<?= $target($item) ?>><?= e($item['label']) ?></a></li>
+              <?php endif; ?>
+              <?php foreach ($item['children'] as $child): ?>
+              <li><a class="dropdown-item<?= $child['slug'] !== '' && $currentPage === $child['slug'] ? ' active' : '' ?>" href="<?= e($child['href']) ?>"<?= $target($child) ?>><?= e($child['label']) ?></a></li>
+              <?php endforeach; ?>
+            </ul>
           </li>
+          <?php else: ?>
+          <li class="nav-item">
+            <a class="nav-link<?= $active ? ' active' : '' ?>" href="<?= e($item['href']) ?>"<?= $target($item) ?>><?= e($item['label']) ?></a>
+          </li>
+          <?php endif; ?>
           <?php endforeach; ?>
         </ul>
         <div class="nav-actions">

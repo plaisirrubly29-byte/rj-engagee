@@ -5,7 +5,7 @@ $sections = load_lang(current_lang())['privacy']['sections'];
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="page-hero">
+<section data-cms-section="hero" class="page-hero">
   <div class="container">
     <p class="eyebrow"><?= e(t('privacy.kicker')) ?></p>
     <h1><?= e(t('privacy.title')) ?></h1>
@@ -13,7 +13,7 @@ require __DIR__ . '/../includes/header.php';
   </div>
 </section>
 
-<section class="section">
+<section data-cms-section="content" class="section">
   <div class="container narrow">
     <?php foreach ($sections as $s): ?>
     <article class="info-block mb-4">

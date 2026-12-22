@@ -10,3 +10,7 @@ sql/rje_hostinger.sql
 
 # Journaux locaux (dont mail.log)
 storage/logs/*
+
+# Médias envoyés depuis l'administration (à sauvegarder côté serveur)
+uploads/*
+!uploads/.htaccess
