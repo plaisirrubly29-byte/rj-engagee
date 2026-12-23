@@ -11,7 +11,15 @@ if (is_post()) {
         flash('danger', 'Session expirée. Réessayez.');
         redirect('admin/members.php');
     }
+    if (post('invite') === '1') {
+        $stmt = db()->prepare('SELECT * FROM members WHERE id = ?');
+        $stmt->execute([$id]);
+        $sent = ($found = $stmt->fetch()) ? member_invite($found, true) : ['ok' => false, 'error' => 'Fiche introuvable.'];
+        flash($sent['ok'] ? 'success' : 'danger', $sent['ok'] ? 'Invitation envoyée à ' . $found['email'] . '.' : 'L’invitation n’est pas partie : ' . $sent['error']);
+        redirect("admin/members.php?edit=$id");
+    }
     if (post('delete') === '1') {
+        member_revoke($id);
         $stmt = db()->prepare('DELETE FROM members WHERE id = ?');
         $stmt->execute([$id]);
         if ($stmt->rowCount()) {
@@ -42,6 +50,11 @@ if (is_post()) {
         redirect("admin/members.php?edit=$id");
     }
     if ($id > 0) {
+        $old = db()->prepare('SELECT email FROM members WHERE id = ?');
+        $old->execute([$id]);
+        if ($m['status'] === 'left' || $old->fetchColumn() !== $m['email']) {
+            member_revoke($id); // nouvelle adresse : il faut se reconnecter avec elle
+        }
         // Le numéro ne change jamais, même si la date d'entrée est corrigée.
         db()->prepare('UPDATE members SET ' . implode(', ', array_map(static fn (string $c): string => "$c = ?", array_keys($m))) . ' WHERE id = ?')->execute([...array_values($m), $id]);
     } else {
@@ -84,6 +97,12 @@ if (isset($_GET['edit'])) {
   <button class="btn btn-primary mt-3">Enregistrer</button>
 </form>
     <?php if ($m['id']): ?>
+<section class="adm-card adm-narrow mt-4">
+  <h2>Espace membre</h2>
+  <p><?= $m['last_seen_at'] ? 'Dernière connexion ' . e(time_ago($m['last_seen_at'])) . '.' : ($m['invited_at'] ? 'Invité ' . e(time_ago($m['invited_at'])) . ', pas encore connecté.' : 'Pas encore invité.') ?></p>
+  <?php if ($m['email'] && $m['status'] !== 'left'): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $m['id'] ?>"><input type="hidden" name="invite" value="1"><button class="btn btn-outline-secondary"><?= icon('mail', 18) ?> <?= $m['invited_at'] ? 'Renvoyer l’invitation' : 'Inviter' ?></button></form>
+  <?php else: ?><p class="text-secondary mb-0">Ajoutez un courriel pour ouvrir l’accès.</p><?php endif; ?>
+</section>
 <form method="post" class="adm-narrow mt-3" data-ask="Supprimer définitivement cette fiche du registre ? Pour un départ, choisissez plutôt le statut « A quitté ».">
   <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $m['id'] ?>"><input type="hidden" name="delete" value="1">
   <button class="btn btn-link text-danger px-0"><?= icon('trash', 16) ?> Supprimer définitivement</button>
@@ -123,6 +142,7 @@ $stmt = db()->prepare("SELECT * FROM members WHERE $where ORDER BY last_name, fi
 $stmt->execute($params);
 $rows = $stmt->fetchAll();
 $counts = db()->query('SELECT status, COUNT(*) FROM members GROUP BY status')->fetchAll(PDO::FETCH_KEY_PAIR);
+$uninvited = (int) db()->query("SELECT COUNT(*) FROM members WHERE invited_at IS NULL AND email IS NOT NULL AND status <> 'left'")->fetchColumn();
 $adminTitle = 'Membres';
 require __DIR__ . '/_layout_top.php';
 $link = static fn (array $more): string => '?' . e(http_build_query(array_filter($more + ['q' => $q])));
@@ -132,6 +152,19 @@ $link = static fn (array $more): string => '?' . e(http_build_query(array_filter
   <a class="btn btn-outline-secondary" href="<?= $link(['status' => $status, 'export' => 1]) ?>"><?= icon('download', 18) ?> Exporter (CSV)</a>
   <a class="btn btn-primary" href="?edit=0"><?= icon('plus', 18) ?> Nouveau membre</a>
 </div>
+<?php if ($uninvited): ?>
+<div class="adm-alert"><?= icon('mail', 20) ?><span class="flex-grow-1" role="status" id="inv-state"><?= $uninvited ?> membre(s) n’ont pas encore été invités dans l’espace membre.</span><button class="btn btn-sm btn-primary" type="button" id="inv">Inviter</button></div>
+<script>
+addEventListener('DOMContentLoaded', () => document.getElementById('inv').addEventListener('click', async (e) => {
+  if (!await RJE.confirmAsk('Envoyer une invitation par courriel à <?= $uninvited ?> membre(s) ?', 'Envoyer')) return;
+  const state = document.getElementById('inv-state'); e.target.disabled = true;
+  try {
+    for (;;) { const d = await RJE.api('member.invite_batch'); state.textContent = d.left ? `Envoi en cours, ${d.left} restant(s). Gardez cette page ouverte.` : 'Toutes les invitations sont envoyées.'; if (!d.left) break; }
+    e.target.remove();
+  } catch (err) { state.textContent = err.message; e.target.disabled = false; }
+}));
+</script>
+<?php endif; ?>
 <nav class="adm-tabs" aria-label="Filtrer par statut">
   <a href="<?= $link([]) ?>"<?= $status === '' ? ' class="active" aria-current="true"' : '' ?>>Tous <span><?= (int) array_sum($counts) ?></span></a>
   <?php foreach (MEMBER_STATUSES as $s => $label): ?><a href="<?= $link(['status' => $s]) ?>"<?= $status === $s ? ' class="active" aria-current="true"' : '' ?>><?= $label ?> <span><?= (int) ($counts[$s] ?? 0) ?></span></a><?php endforeach; ?>

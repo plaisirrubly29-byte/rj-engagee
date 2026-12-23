@@ -12,6 +12,9 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Tables du CMS : recréées automatiquement à la première connexion admin (includes/cms.php).
+DROP TABLE IF EXISTS member_posts;
+DROP TABLE IF EXISTS member_sessions;
+DROP TABLE IF EXISTS member_codes;
 DROP TABLE IF EXISTS event_registrations;
 DROP TABLE IF EXISTS events;
 DROP TABLE IF EXISTS members;

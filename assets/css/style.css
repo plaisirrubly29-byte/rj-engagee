@@ -3652,3 +3652,21 @@ a:hover { color: var(--apricot-deep); }
   header .navbar-nav .nav-link { font-size: .8rem; padding-left: .32rem !important; padding-right: .32rem !important; }
   header .navbar .btn { font-size: .8rem; padding-left: .7rem; padding-right: .7rem; }
 }
+
+/* Espace membre */
+.nav-member { display: inline-grid; place-items: center; min-width: 2.6rem; padding: .45rem .55rem !important; }
+.member-login { max-width: 24rem; margin-top: 1.5rem; padding: 1.5rem; background: #fff; border-radius: 1.2rem; box-shadow: 0 10px 30px rgba(60, 17, 104, .08); }
+.member-top { display: grid; gap: 1.5rem; align-items: center; }
+.member-nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.member-nav a { padding: .5rem .9rem; border-radius: 99px; background: #fff; font-weight: 600; text-decoration: none; }
+.member-card { display: grid; gap: .3rem; padding: 1.3rem 1.4rem; border-radius: 1.2rem; color: #fff; background: linear-gradient(135deg, var(--violet), var(--violet-deep)); }
+.member-card img { width: auto; height: 2.8rem; justify-self: start; padding: .25rem .4rem; border-radius: .5rem; background: #fff; margin-bottom: .8rem; }
+.member-card-name { font-family: var(--display); font-size: 1.25rem; }
+.member-card-foot { display: flex; flex-wrap: wrap; gap: .2rem 1rem; justify-content: space-between; margin-top: .8rem; font-size: .92rem; } .member-card-foot b { white-space: nowrap; color: var(--gold); letter-spacing: .04em; }
+.member-space { display: grid; gap: 2.2rem; }
+.member-space section { scroll-margin-top: 7rem; } .member-space h2 { font-size: 1.35rem; margin-bottom: .9rem; }
+.member-item { background: #fff; border-radius: 1rem; padding: 1rem 1.2rem; margin-bottom: .7rem; } .member-item summary { cursor: pointer; } .member-item .prose { margin: .9rem 0; }
+.member-space .btn-sm, .member-login .btn-sm { min-height: 2.6rem; padding-inline: 1rem; display: inline-flex; align-items: center; }
+.member-item small { color: var(--muted); }
+.member-row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; } .member-row > div { flex: 1 1 14rem; min-width: 0; } .member-row small { display: block; }
+@media (min-width: 992px) { .member-top { grid-template-columns: minmax(0, 1fr) 22rem; } .member-space { grid-template-columns: 1fr 1fr; align-items: start; } }

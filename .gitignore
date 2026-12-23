@@ -11,6 +11,9 @@ sql/rje_hostinger.sql
 # Journaux locaux (dont mail.log)
 storage/logs/*
 
+# Documents réservés aux membres
+storage/members/
+
 # Médias envoyés depuis l'administration (à sauvegarder côté serveur)
 uploads/*
 !uploads/.htaccess

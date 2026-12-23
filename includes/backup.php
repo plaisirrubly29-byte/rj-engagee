@@ -64,6 +64,9 @@ function backup_download(bool $withMedia): never
                 $zip->setCompressionName('uploads/' . basename($file), ZipArchive::CM_STORE); // déjà compressés
             }
         }
+        foreach (glob(member_file_dir() . '/*') ?: [] as $file) {
+            $zip->addFile($file, 'storage/members/' . basename($file));
+        }
         if (!$zip->close()) {
             throw new RuntimeException('Archive incomplète : espace disque insuffisant ?');
         }

@@ -40,6 +40,7 @@ $adminNav = [
     ],
     'Personnes' => [
         ['members', 'members.php', 'Membres', 'users', 'memberships', 0],
+        ['member_posts', 'member_posts.php', 'Annonces aux membres', 'bell', 'member_posts', 0],
     ],
     'Demandes' => [
         ['memberships', 'memberships.php', 'Adhésions', 'user-plus', 'memberships', $adminPending('membership_requests', 'memberships')],

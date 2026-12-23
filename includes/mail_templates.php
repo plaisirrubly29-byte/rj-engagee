@@ -120,6 +120,14 @@ function membership_applicant_mail(array $r, string $kind): array
         $inner .= '<p style="margin:0 0 14px;"><strong>' . e($tx['interest']) . ' :</strong> ' . e((string) $r['interest_domain']) . '</p>';
         $text .= "\n\n" . $tx['interest'] . ' : ' . $r['interest_domain'];
     }
+    if ($kind === 'accepted') {
+        $lang = in_array($r['lang'] ?? '', CMS_LANGS, true) ? $r['lang'] : 'fr';
+        $member = load_lang($lang)['member'];
+        $link = public_absolute_url('index.php?page=member&lang=' . $lang);
+        $how = str_replace(':email', (string) $r['email'], $member['invite_how']);
+        $inner .= mail_paragraphs_html([$how]) . '<p style="margin:0 0 14px;"><a style="color:#3C1168;" href="' . e($link) . '">' . e($member['open']) . '</a></p>';
+        $text .= "\n\n$how\n$link";
+    }
     $inner .= '<p style="margin:20px 0 0;">' . e($tx['sign']) . '</p>';
     $text .= "\n\n" . $tx['sign'] . "\n\n—\n" . $tx['auto'] . "\n";
 

@@ -29,6 +29,7 @@ require __DIR__ . '/../includes/header.php';
       <p class="intake-note"><?= e($dict['join']['minors_note']) ?></p>
       <?php endif; ?>
       <div class="intake-links">
+        <a href="<?= e(page_url('member')) ?>"><?= e(t('member.already')) ?> →</a>
         <a href="<?= e(page_url('charter')) ?>"><?= e(t('join.charter_link')) ?> →</a>
         <a href="<?= e(page_url('privacy')) ?>"><?= e(t('join.privacy_link')) ?> →</a>
       </div>

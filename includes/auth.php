@@ -60,8 +60,8 @@ function admin_can(string $permission): bool
         return true;
     }
     $matrix = [
-        'communication' => ['dashboard', 'news', 'pages', 'events', 'media', 'history', 'contacts', 'newsletter', 'partnerships', 'notifications'],
-        'memberships' => ['dashboard', 'memberships', 'notifications'],
+        'communication' => ['dashboard', 'news', 'pages', 'events', 'member_posts', 'media', 'history', 'contacts', 'newsletter', 'partnerships', 'notifications'],
+        'memberships' => ['dashboard', 'memberships', 'member_posts', 'notifications'],
         'projects' => ['dashboard', 'formations', 'events', 'projects', 'formation_requests', 'media', 'history', 'notifications'],
     ];
     return in_array($permission, $matrix[$role] ?? [], true);

@@ -6,7 +6,7 @@ require_permission('pages');
 
 $groups = [
     'home' => 'Accueil', 'about' => 'À propos', 'charter' => 'Charte', 'formations' => 'Formations', 'events' => 'Événements', 'projects' => 'Projets', 'news' => 'Actualités',
-    'join' => 'Devenir membre', 'partnerships' => 'Partenariats', 'contact' => 'Contact', 'privacy' => 'Confidentialité',
+    'join' => 'Devenir membre', 'member' => 'Espace membre', 'partnerships' => 'Partenariats', 'contact' => 'Contact', 'privacy' => 'Confidentialité',
     'nav' => 'Menu', 'footer' => 'Pied de page', 'brand' => 'Nom et devise', 'common' => 'Boutons et messages', 'meta' => 'Référencement',
 ];
 $group = isset($groups[$_GET['group'] ?? '']) ? $_GET['group'] : 'home';

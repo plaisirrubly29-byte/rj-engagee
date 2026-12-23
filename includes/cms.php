@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 5;
+const CMS_SCHEMA_VERSION = 6;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -124,6 +124,7 @@ function cms_migrate(): void
     events_install();
     newsletter_install();
     campaigns_install();
+    member_space_install();
     cms_setting_write('cms_schema', (string) CMS_SCHEMA_VERSION);
 }
 

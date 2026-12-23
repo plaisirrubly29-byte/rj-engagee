@@ -51,6 +51,11 @@ $guide = [
         'Ajoutez les membres d’avant le site avec leur vraie date d’entrée : le numéro suit l’année.',
         'Pour un départ, choisissez le statut « A quitté ». Ne supprimez la fiche que si la personne demande l’effacement de ses données.',
     ], 'members.php', 'Membres'],
+    ['member_posts', 'Informer les membres', [
+        'Dans « Annonces aux membres », écrivez votre message et choisissez : tous les membres, ou un seul pôle.',
+        'Enregistrez, puis joignez un document si besoin. Seuls les membres concernés peuvent l’ouvrir.',
+        'Les membres se connectent avec leur courriel et un code reçu à chaque fois. Ils n’ont pas de mot de passe.',
+    ], 'member_posts.php', 'Annonces aux membres'],
     ['newsletter', 'Envoyer une infolettre', [
         'Écrivez le message, enregistrez, puis envoyez-vous un essai.',
         'Lancez l’envoi et gardez la page ouverte jusqu’à la fin. En cas de coupure, « Reprendre l’envoi » continue sans écrire deux fois à la même personne.',

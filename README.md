@@ -76,6 +76,7 @@ Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur
 | Guide | Mode d’emploi selon le rôle |
 | Événements | Agenda, inscriptions avec nombre de places, liste d’attente, annulation par lien, présences, export |
 | Membres | Registre : numéro, pôle, fonction, statut. Une adhésion acceptée y entre automatiquement |
+| Annonces aux membres | Messages et documents réservés à l’espace membre, pour tous ou par pôle |
 | Mon compte | Mot de passe et double authentification (application + codes de secours) |
 | Sauvegarde et données | Téléchargement de la base et des médias, suppression des anciennes demandes (super administrateur) |
 | Réglages, Comptes, Historique, Journal | Coordonnées, rôles, retour à une version précédente, traçabilité |

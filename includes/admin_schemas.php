@@ -81,6 +81,17 @@ function menu_field(string $menu): array
     return cms_field('items', 'Liens', 'repeater', false, ['item' => 'Lien', 'fields' => $fields]);
 }
 
+function member_post_fields(): array
+{
+    $poles = db()->query("SELECT DISTINCT pole FROM members WHERE pole IS NOT NULL UNION SELECT DISTINCT pole FROM member_posts WHERE pole IS NOT NULL ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN);
+    return [
+        cms_field('title', 'Titre', 'text', true, ['max' => 255, 'required' => true]),
+        cms_field('body', 'Message', 'rich', true),
+        cms_field('status', 'Visibilité', 'select', false, ['side' => true, 'options' => ['draft' => 'Brouillon', 'published' => 'Publiée']]),
+        cms_field('pole', 'Pour qui ?', 'select', false, ['side' => true, 'options' => ['' => 'Tous les membres'] + array_combine($poles, $poles)]),
+    ];
+}
+
 function campaign_fields(): array
 {
     return [

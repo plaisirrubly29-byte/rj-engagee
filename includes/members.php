@@ -39,8 +39,8 @@ function member_create(array $m): array
         $stmt->execute(["RJE-$year-%"]);
         $number = sprintf('RJE-%s-%04d', $year, (int) $stmt->fetchColumn() + 1);
         try {
-            db()->prepare('INSERT INTO members (number, first_name, last_name, email, phone, commune, pole, role_title, status, joined_at, notes, request_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-                ->execute([$number, $m['first_name'], $m['last_name'], $m['email'] ?? null, $m['phone'] ?? null, $m['commune'] ?? null, $m['pole'] ?? null, $m['role_title'] ?? null, $m['status'] ?? 'active', $m['joined_at'], $m['notes'] ?? null, $m['request_id'] ?? null]);
+            db()->prepare('INSERT INTO members (number, first_name, last_name, email, phone, commune, pole, role_title, status, joined_at, notes, request_id' . (isset($m['lang']) ? ', lang' : '') . ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?' . (isset($m['lang']) ? ', ?' : '') . ')')
+                ->execute([$number, $m['first_name'], $m['last_name'], $m['email'] ?? null, $m['phone'] ?? null, $m['commune'] ?? null, $m['pole'] ?? null, $m['role_title'] ?? null, $m['status'] ?? 'active', $m['joined_at'], $m['notes'] ?? null, $m['request_id'] ?? null, ...(isset($m['lang']) ? [$m['lang']] : [])]);
             return ['id' => (int) db()->lastInsertId(), 'number' => $number];
         } catch (PDOException $e) {
             if ($try >= 3 || $e->getCode() !== '23000') { // numéro pris au même instant par un autre ajout
@@ -51,7 +51,7 @@ function member_create(array $m): array
 }
 
 /** Demande acceptée : la personne entre au registre, sauf si elle y est déjà (null). */
-function member_from_request(array $r): ?string
+function member_from_request(array $r, bool $withLang = false): ?string
 {
     $stmt = db()->prepare('SELECT id FROM members WHERE request_id = ? OR (email = ? AND first_name = ? AND last_name = ?)');
     $stmt->execute([$r['id'], $r['email'], $r['first_name'], $r['last_name']]);
@@ -60,7 +60,7 @@ function member_from_request(array $r): ?string
     }
     return member_create([
         'first_name' => $r['first_name'], 'last_name' => $r['last_name'], 'email' => $r['email'], 'phone' => $r['phone'],
-        'commune' => $r['commune'], 'pole' => $r['interest_domain'], 'request_id' => $r['id'],
+        'commune' => $r['commune'], 'pole' => $r['interest_domain'], 'request_id' => $r['id'], 'lang' => $withLang ? $r['lang'] : null,
         'joined_at' => date('Y-m-d', (int) strtotime((string) ($r['updated_at'] ?? '') ?: 'now')),
     ])['number'];
 }

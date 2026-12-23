@@ -55,7 +55,7 @@ require __DIR__ . '/_layout_top.php';
       <ol class="mt-2">
         <li>Décompressez le fichier ZIP.</li>
         <li>Dans hPanel, ouvrez phpMyAdmin sur la base du site, puis « Importer » et choisissez <strong>base-de-donnees.sql</strong>. Le contenu actuel est remplacé.</li>
-        <li>Copiez les fichiers du dossier <strong>uploads</strong> dans celui du site.</li>
+        <li>Copiez les dossiers <strong>uploads</strong> et <strong>storage/members</strong> dans ceux du site.</li>
       </ol>
     </details>
   </section>

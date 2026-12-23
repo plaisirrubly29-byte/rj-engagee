@@ -487,6 +487,42 @@ try {
             audit('settings_save');
             api_out(['ok' => true, 'message' => 'Réglages enregistrés.']);
 
+        /* --- Espace membre --- */
+        case 'member_post.save':
+            api_allow('member_posts');
+            $data = cms_clean(member_post_fields(), (array) $in['data']);
+            if ($data['title']['fr'] === '') {
+                throw new ApiError('Le titre français est obligatoire.', 422);
+            }
+            $row = ['status' => $data['status'], 'pole' => $data['pole'] ?: null];
+            foreach (['title', 'body'] as $name) {
+                foreach ($data[$name] as $lang => $v) {
+                    $row["{$name}_$lang"] = $v === '' ? null : $v;
+                }
+            }
+            $id = (int) ($in['id'] ?? 0);
+            $new = $id === 0;
+            if ($new) {
+                db()->prepare('INSERT INTO member_posts (' . implode(', ', array_keys($row)) . ') VALUES (' . implode(', ', array_fill(0, count($row), '?')) . ')')->execute(array_values($row));
+                $id = (int) db()->lastInsertId();
+            } else {
+                db()->prepare('UPDATE member_posts SET ' . implode(', ', array_map(static fn (string $k): string => "$k = ?", array_keys($row))) . ' WHERE id = ?')->execute([...array_values($row), $id]);
+            }
+            db()->prepare("UPDATE member_posts SET published_at = NOW() WHERE id = ? AND status = 'published' AND published_at IS NULL")->execute([$id]);
+            audit('member_post_save', $data['title']['fr']);
+            api_out(['ok' => true, 'message' => 'Enregistré.'] + ($new ? ['redirect' => base_url("admin/member_posts.php?edit=$id")] : []));
+
+        case 'member.invite_batch':
+            api_allow('memberships');
+            session_write_close();
+            set_time_limit(120);
+            $where = "invited_at IS NULL AND email IS NOT NULL AND status <> 'left'";
+            foreach (db()->query("SELECT * FROM members WHERE $where ORDER BY id LIMIT 5")->fetchAll() as $m) {
+                $sent = member_invite($m);
+                $sent['ok'] || throw new ApiError('Envoi arrêté : ' . $sent['error'] . '. Les autres invitations restent à envoyer.', 422);
+            }
+            api_out(['ok' => true, 'left' => (int) db()->query("SELECT COUNT(*) FROM members WHERE $where")->fetchColumn()]);
+
         /* --- Infolettre --- */
         case 'campaign.save':
             api_allow('newsletter');
