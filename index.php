@@ -27,9 +27,8 @@ $known = $isCustom || in_array($page, $allowed, true);
 
 if (!$known || (!cms_page_visible($page) && !$canPreview && !in_array($page, ['home', 'unsubscribe', 'registration'], true))) {
     http_response_code(404);
-    $page = 'home';
+    $page = '404';
     $isCustom = false;
-    flash('warning', t('common.error'));
 }
 
 $cmsRoute = $page;

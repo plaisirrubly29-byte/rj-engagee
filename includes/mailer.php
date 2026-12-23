@@ -56,6 +56,10 @@ function send_mail(array $to, string $subject, string $html, string $text, array
         'Content-Type' => 'multipart/alternative; boundary="' . $boundary . '"',
     ];
 
+    foreach ($opts['headers'] ?? [] as $name => $value) {
+        $headers[$name] = mail_clean_header((string) $value);
+    }
+
     $body = "--$boundary\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"
         . "Content-Transfer-Encoding: base64\r\n\r\n"

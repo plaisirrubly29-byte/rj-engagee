@@ -81,6 +81,14 @@ function menu_field(string $menu): array
     return cms_field('items', 'Liens', 'repeater', false, ['item' => 'Lien', 'fields' => $fields]);
 }
 
+function campaign_fields(): array
+{
+    return [
+        cms_field('subject', 'Objet du courriel', 'text', true, ['max' => 190, 'required' => true]),
+        cms_field('body', 'Message', 'rich', true),
+    ];
+}
+
 function theme_fields(): array
 {
     return [

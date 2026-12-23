@@ -487,6 +487,70 @@ try {
             audit('settings_save');
             api_out(['ok' => true, 'message' => 'Réglages enregistrés.']);
 
+        /* --- Infolettre --- */
+        case 'campaign.save':
+            api_allow('newsletter');
+            $data = cms_clean(campaign_fields(), (array) $in['data']);
+            if ($data['subject']['fr'] === '' || trim(strip_tags($data['body']['fr'], '<img>')) === '') {
+                throw new ApiError('L’objet et le message en français sont obligatoires.', 422);
+            }
+            $row = [];
+            foreach ($data as $name => $values) {
+                foreach ($values as $lang => $v) {
+                    $row["{$name}_$lang"] = $v === '' ? null : $v;
+                }
+            }
+            $id = (int) ($in['id'] ?? 0);
+            if ($id > 0) {
+                $c = campaign_find($id) ?? throw new ApiError('Cette infolettre n’existe plus.', 404);
+                if ($c['status'] !== 'draft') {
+                    throw new ApiError('Cette infolettre est déjà partie : elle ne peut plus être modifiée.', 422);
+                }
+                db()->prepare("UPDATE newsletter_campaigns SET " . implode(', ', array_map(static fn (string $k): string => "$k = ?", array_keys($row))) . " WHERE id = ? AND status = 'draft'")->execute([...array_values($row), $id]);
+                api_out(['ok' => true, 'message' => 'Enregistré.']);
+            }
+            db()->prepare('INSERT INTO newsletter_campaigns (' . implode(', ', array_keys($row)) . ') VALUES (' . implode(', ', array_fill(0, count($row), '?')) . ')')->execute(array_values($row));
+            api_out(['ok' => true, 'message' => 'Enregistré.', 'redirect' => base_url('admin/campaigns.php?edit=' . db()->lastInsertId())]);
+
+        case 'campaign.test':
+        case 'campaign.start':
+        case 'campaign.batch':
+        case 'campaign.retry':
+            api_allow('newsletter');
+            $c = campaign_find((int) ($in['id'] ?? 0)) ?? throw new ApiError('Cette infolettre n’existe plus.', 404);
+            if (empty(app_config('mail')['enabled'])) {
+                throw new ApiError('L’envoi de courriels est désactivé sur le serveur (MAIL_ENABLED).', 422);
+            }
+            if ($action === 'campaign.test') {
+                rate_limit('campaign_test', 10, 600) || throw new ApiError('Trop d’essais. Attendez quelques minutes.', 429);
+                foreach (CMS_LANGS as $lang) {
+                    if ($lang !== 'fr' && !$c["body_$lang"]) {
+                        continue;
+                    }
+                    $sent = campaign_send_one(['subject_' . $lang => '[Essai] ' . ($c["subject_$lang"] ?: $c['subject_fr'])] + $c, ['email' => admin_user()['email'], 'lang' => $lang, 'token' => str_repeat('0', 40)]);
+                    $sent['ok'] || throw new ApiError('L’essai n’est pas parti : ' . $sent['error'], 422);
+                }
+                api_out(['ok' => true, 'message' => 'Essai envoyé à ' . admin_user()['email'] . '.']);
+            }
+            if ($action === 'campaign.start') {
+                campaign_start((int) $c['id']) || throw new ApiError('Cette infolettre est déjà partie.', 422);
+                audit('campaign_send', $c['subject_fr']);
+                api_out(['ok' => true, 'counts' => campaign_counts((int) $c['id'])]);
+            }
+            if ($action === 'campaign.retry') {
+                db()->prepare("UPDATE newsletter_sends SET status = 'pending', claim = NULL, error = NULL WHERE campaign_id = ? AND status = 'failed'")->execute([$c['id']]);
+                db()->prepare("UPDATE newsletter_campaigns SET status = 'sending' WHERE id = ? AND status = 'sent'")->execute([$c['id']]);
+                api_out(['ok' => true, 'counts' => campaign_counts((int) $c['id'])]);
+            }
+            if ($c['status'] !== 'sending') {
+                api_out(['ok' => true, 'done' => true, 'counts' => campaign_counts((int) $c['id'])]);
+            }
+            session_write_close(); // l'administration reste utilisable pendant l'envoi
+            set_time_limit(180);
+            $error = campaign_batch($c);
+            $n = campaign_counts((int) $c['id']);
+            api_out(['ok' => true, 'stopped' => $error, 'done' => $n['pending'] + $n['sending'] === 0, 'counts' => $n]);
+
         /* --- Actualités, formations, projets --- */
         case 'content.save':
             $table = (string) $in['table'];

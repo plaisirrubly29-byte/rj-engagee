@@ -403,4 +403,8 @@ return [
         'mail_promoted' => 'Bòn nouvèl: yon plas vin lib pou « :event ». Enskripsyon ou konfime.',
         'mail_link' => 'Wè oswa anile enskripsyon mwen',
     ],
+    'notfound' => [
+        'title' => 'Nou pa jwenn paj la',
+        'lead' => 'Paj sa a pa egziste oswa li pa sou sit la ankò. Petèt lyen an ansyen.',
+    ],
 ];

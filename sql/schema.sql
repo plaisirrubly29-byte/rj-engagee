@@ -15,6 +15,8 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS event_registrations;
 DROP TABLE IF EXISTS events;
 DROP TABLE IF EXISTS members;
+DROP TABLE IF EXISTS newsletter_sends;
+DROP TABLE IF EXISTS newsletter_campaigns;
 DROP TABLE IF EXISTS newsletter_subscribers;
 DROP TABLE IF EXISTS cms_revisions;
 DROP TABLE IF EXISTS cms_media;

@@ -403,4 +403,8 @@ return [
         'mail_promoted' => 'Bonne nouvelle : une place s’est libérée pour « :event ». Votre inscription est confirmée.',
         'mail_link' => 'Voir ou annuler mon inscription',
     ],
+    'notfound' => [
+        'title' => 'Page introuvable',
+        'lead' => 'Cette page n’existe pas ou n’est plus en ligne. Le lien est peut-être ancien.',
+    ],
 ];

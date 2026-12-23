@@ -55,6 +55,23 @@ foreach (['news' => 'Actualités', 'events' => 'Événements', 'formations' => '
 ?>
 <p class="adm-hello">Bonjour <?= e($user['name']) ?>. <?= $latest ? 'Voici ce qui attend une réponse.' : 'Aucune demande en attente.' ?></p>
 
+<?php
+$alerts = [];
+$safe = db()->prepare('SELECT totp_secret IS NOT NULL FROM admins WHERE id = ?');
+$safe->execute([(int) $user['id']]);
+if (!$safe->fetchColumn()) {
+    $alerts[] = ['profile.php', 'Protégez votre compte : activez la double authentification.'];
+}
+if (admin_can('data')) {
+    $last = db()->query("SELECT MAX(created_at) FROM audit_log WHERE action = 'backup'")->fetchColumn();
+    if (!$last || strtotime($last) < strtotime('-14 days')) {
+        $alerts[] = ['data.php', $last ? 'Dernière sauvegarde ' . time_ago($last) . ' : téléchargez-en une nouvelle.' : 'Aucune sauvegarde téléchargée : faites la première.'];
+    }
+}
+foreach ($alerts as [$href, $label]): ?>
+<a class="adm-alert" href="<?= e(base_url('admin/' . $href)) ?>"><?= icon('shield', 20) ?><span><?= e($label) ?></span></a>
+<?php endforeach; ?>
+
 <?php if ($quick): ?>
 <div class="adm-quick">
   <?php foreach ($quick as [, $href, $label, $ico]): ?>

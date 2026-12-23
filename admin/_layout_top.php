@@ -20,6 +20,8 @@ $adminPending = static fn (string $table, string $perm): int => admin_can($perm)
 $adminNav = [
     '' => [
         ['dashboard', 'index.php', 'Tableau de bord', 'home', 'dashboard', 0],
+        ['report', 'report.php', 'Rapport d’activité', 'chart', 'report', 0],
+        ['guide', 'guide.php', 'Guide', 'help', 'dashboard', 0],
     ],
     'Site' => [
         ['editor', 'editor.php', 'Éditeur visuel', 'edit', 'pages', 0],
@@ -44,7 +46,7 @@ $adminNav = [
         ['formation_requests', 'formation_requests.php', 'Participation', 'inbox', 'formation_requests', $adminPending('formation_requests', 'formation_requests')],
         ['partnerships', 'partnerships.php', 'Partenariats', 'handshake', 'partnerships', $adminPending('partnership_requests', 'partnerships')],
         ['contacts', 'contacts.php', 'Messages', 'mail', 'contacts', $adminPending('contact_messages', 'contacts')],
-        ['newsletter', 'newsletter.php', 'Infolettre', 'news', 'newsletter', 0],
+        ['newsletter', 'campaigns.php', 'Infolettre', 'news', 'newsletter', 0],
     ],
     'Administration' => [
         ['settings', 'settings.php', 'Réglages', 'settings', 'settings', 0],

@@ -71,7 +71,9 @@ Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur
 | Apparence | Couleurs, police, logo, avec aperçu |
 | Actualités, Formations, Projets | Rédaction, brouillons, duplication, suivi des traductions |
 | Demandes | Recherche, filtres, statuts, notes internes, export CSV |
-| Infolettre | Abonnés, export avec lien de désabonnement (les envois se font hors du site) |
+| Infolettre | Rédaction en trois langues, essai, envoi par lots, reprise après coupure, abonnés |
+| Rapport d’activité | Indicateurs par période pour la Direction, impression et CSV |
+| Guide | Mode d’emploi selon le rôle |
 | Événements | Agenda, inscriptions avec nombre de places, liste d’attente, annulation par lien, présences, export |
 | Membres | Registre : numéro, pôle, fonction, statut. Une adhésion acceptée y entre automatiquement |
 | Mon compte | Mot de passe et double authentification (application + codes de secours) |

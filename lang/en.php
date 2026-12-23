@@ -403,4 +403,8 @@ return [
         'mail_promoted' => 'Good news: a place has opened up for “:event”. Your registration is confirmed.',
         'mail_link' => 'View or cancel my registration',
     ],
+    'notfound' => [
+        'title' => 'Page not found',
+        'lead' => 'This page does not exist or is no longer online. The link may be old.',
+    ],
 ];
