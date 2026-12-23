@@ -5,7 +5,7 @@ require_once __DIR__ . '/../includes/admin_schemas.php';
 require_permission('pages');
 
 $groups = [
-    'home' => 'Accueil', 'about' => 'À propos', 'charter' => 'Charte', 'formations' => 'Formations', 'projects' => 'Projets', 'news' => 'Actualités',
+    'home' => 'Accueil', 'about' => 'À propos', 'charter' => 'Charte', 'formations' => 'Formations', 'events' => 'Événements', 'projects' => 'Projets', 'news' => 'Actualités',
     'join' => 'Devenir membre', 'partnerships' => 'Partenariats', 'contact' => 'Contact', 'privacy' => 'Confidentialité',
     'nav' => 'Menu', 'footer' => 'Pied de page', 'brand' => 'Nom et devise', 'common' => 'Boutons et messages', 'meta' => 'Référencement',
 ];

@@ -8,9 +8,9 @@ $slug = (string) ($_GET['page'] ?? 'home');
 if (!isset(CMS_PAGES[$slug]) && !cms_page($slug)) {
     $slug = 'home';
 }
-// Les modèles « article » et « formation » s'affichent avec un contenu publié.
+// Les modèles « article », « formation » et « événement » s'affichent avec un contenu publié.
 $samples = [];
-foreach (['article' => 'news', 'formation' => 'formations'] as $tpl => $table) {
+foreach (['article' => 'news', 'formation' => 'formations', 'event' => 'events'] as $tpl => $table) {
     $samples[$tpl] = (int) db()->query("SELECT id FROM $table WHERE status = 'published' ORDER BY id LIMIT 1")->fetchColumn();
 }
 $pagesList = [];

@@ -32,6 +32,7 @@ $adminNav = [
     ],
     'Contenus' => [
         ['news', 'news.php', 'Actualités', 'news', 'news', 0],
+        ['events', 'events.php', 'Événements', 'flag', 'events', 0],
         ['formations', 'formations.php', 'Formations', 'book', 'formations', 0],
         ['projects', 'projects.php', 'Projets', 'rocket', 'projects', 0],
     ],

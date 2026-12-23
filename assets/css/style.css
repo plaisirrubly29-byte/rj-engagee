@@ -3636,3 +3636,19 @@ a:hover { color: var(--apricot-deep); }
   .news-track { animation: none; }
   .hero-bg { transform: none; }
 }
+
+/* Événements */
+.event-layout { display: grid; gap: 2rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 992px) { .event-layout { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); } }
+.fd-form-note a { text-decoration: underline; }
+/* Menu sur une ligne, même avec huit liens */
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  header .navbar-brand { flex: none; }
+  header .navbar-nav .nav-link { white-space: nowrap; font-size: .86rem; padding-left: .5rem !important; padding-right: .5rem !important; }
+  header .navbar .btn { white-space: nowrap; font-size: .86rem; padding-left: .9rem; padding-right: .9rem; }
+}
+@media (min-width: 992px) and (max-width: 1099.98px) {
+  header .navbar-brand { margin-right: .4rem; }
+  header .navbar-nav .nav-link { font-size: .8rem; padding-left: .32rem !important; padding-right: .32rem !important; }
+  header .navbar .btn { font-size: .8rem; padding-left: .7rem; padding-right: .7rem; }
+}

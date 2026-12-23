@@ -101,5 +101,12 @@ function purge_requests(int $months, bool $delete): array
             $result[$label] = (int) db()->query("SELECT COUNT(*) FROM $table WHERE $where")->fetchColumn();
         }
     }
+    $where = "event_id NOT IN (SELECT id FROM events WHERE COALESCE(end_date, event_date, created_at) >= DATE_SUB(NOW(), INTERVAL $months MONTH)) AND created_at < DATE_SUB(NOW(), INTERVAL $months MONTH)";
+    if ($delete) {
+        db()->exec("DELETE FROM notifications WHERE related_table = 'event_registrations' AND related_id IN (SELECT id FROM event_registrations WHERE $where)");
+        $result['Inscriptions'] = db()->exec("DELETE FROM event_registrations WHERE $where");
+    } else {
+        $result['Inscriptions'] = (int) db()->query("SELECT COUNT(*) FROM event_registrations WHERE $where")->fetchColumn();
+    }
     return $result;
 }

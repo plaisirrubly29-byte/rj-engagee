@@ -74,5 +74,5 @@ $line = static function (string $slug, string $title, bool $visible, bool $custo
 <?php if (!$custom): ?><p class="text-secondary">Aucune page ajoutée. Créez par exemple une page « Événement », « Équipe » ou « Dons » à partir d’un modèle.</p><?php endif; ?>
 <ul class="adm-rows"><?php foreach ($custom as $p) { $line($p['slug'], (string) $p['title_fr'], $p['status'] === 'published', true); } ?></ul>
 <h2 class="adm-h2">Pages d’origine</h2>
-<ul class="adm-rows"><?php foreach (CMS_PAGES as $s => [$title]) { if ($s !== 'article' && $s !== 'formation') { $line($s, $title, cms_page_visible($s), false); } } ?></ul>
+<ul class="adm-rows"><?php foreach (CMS_PAGES as $s => [$title]) { if (!in_array($s, ['article', 'formation', 'event'], true)) { $line($s, $title, cms_page_visible($s), false); } } ?></ul>
 <?php require __DIR__ . '/_layout_bottom.php'; ?>

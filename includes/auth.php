@@ -44,9 +44,9 @@ function require_admin(): void
 
 const ADMIN_ROLES = [
     'super_admin' => ['Super administrateur', 'Accès complet : comptes, réglages, permissions'],
-    'communication' => ['Communication', 'Pages, actualités, médias, messages et partenariats'],
+    'communication' => ['Communication', 'Pages, actualités, événements, médias, messages et partenariats'],
     'memberships' => ['Responsable des adhésions', 'Demandes d’adhésion et registre des membres'],
-    'projects' => ['Responsable des projets', 'Formations, projets et demandes de formation'],
+    'projects' => ['Responsable des projets', 'Formations, événements, projets et demandes de formation'],
 ];
 
 function admin_can(string $permission): bool
@@ -60,9 +60,9 @@ function admin_can(string $permission): bool
         return true;
     }
     $matrix = [
-        'communication' => ['dashboard', 'news', 'pages', 'media', 'history', 'contacts', 'newsletter', 'partnerships', 'notifications'],
+        'communication' => ['dashboard', 'news', 'pages', 'events', 'media', 'history', 'contacts', 'newsletter', 'partnerships', 'notifications'],
         'memberships' => ['dashboard', 'memberships', 'notifications'],
-        'projects' => ['dashboard', 'formations', 'projects', 'formation_requests', 'media', 'history', 'notifications'],
+        'projects' => ['dashboard', 'formations', 'events', 'projects', 'formation_requests', 'media', 'history', 'notifications'],
     ];
     return in_array($permission, $matrix[$role] ?? [], true);
 }

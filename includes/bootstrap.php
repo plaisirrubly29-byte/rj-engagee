@@ -40,6 +40,7 @@ require_once __DIR__ . '/cms_blocks.php';
 require_once __DIR__ . '/newsletter.php';
 require_once __DIR__ . '/account.php';
 require_once __DIR__ . '/members.php';
+require_once __DIR__ . '/events.php';
 
 /**
  * Connexion PDO (lazy)

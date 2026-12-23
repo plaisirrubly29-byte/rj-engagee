@@ -40,13 +40,14 @@ $quick = array_filter([
     ['pages', 'editor.php?page=home', 'Modifier l’accueil', 'edit'],
     ['pages', 'pages.php?new=1', 'Créer une page', 'pages'],
     ['news', 'news.php?edit=0', 'Écrire une actualité', 'news'],
+    ['events', 'events.php?edit=0', 'Annoncer un événement', 'flag'],
     ['formations', 'formations.php?edit=0', 'Ajouter une formation', 'book'],
     ['media', 'media.php', 'Envoyer des photos', 'upload'],
     ['pages', 'menus.php', 'Changer le menu', 'menu'],
 ], static fn (array $q): bool => admin_can($q[0]));
 
 $untranslated = [];
-foreach (['news' => 'Actualités', 'formations' => 'Formations', 'projects' => 'Projets'] as $table => $label) {
+foreach (['news' => 'Actualités', 'events' => 'Événements', 'formations' => 'Formations', 'projects' => 'Projets'] as $table => $label) {
     if (admin_can($table) && ($n = $adminCount("SELECT COUNT(*) FROM $table WHERE status = 'published' AND translation_status <> 'complete'"))) {
         $untranslated[$table] = [$label, $n];
     }

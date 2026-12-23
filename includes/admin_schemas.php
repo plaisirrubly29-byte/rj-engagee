@@ -52,6 +52,13 @@ function content_fields(string $table): array
             $status, cms_field('status_label', 'Avancement', 'select', false, ['side' => true, 'options' => ['now' => 'En cours', 'next' => 'Planifié', 'done' => 'Terminé']]),
             cms_field('period', 'Période', 'text', false, ['side' => true, 'max' => 80]), $cover, $slug,
         ],
+        'events' => [
+            $title, cms_field('summary', 'Résumé', 'textarea', true), cms_field('content', 'Présentation', 'rich', true),
+            $status, cms_field('event_date', 'Date', 'date', false, ['side' => true]), cms_field('end_date', 'Dernier jour', 'date', false, ['side' => true, 'help' => 'Seulement si l’événement dure plusieurs jours.']),
+            cms_field('start_time', 'Heure de début', 'time', false, ['side' => true]), cms_field('location', 'Lieu', 'text', false, ['side' => true, 'max' => 190]),
+            cms_field('registration', 'Inscriptions en ligne', 'select', false, ['side' => true, 'options' => ['open' => 'Ouvertes', 'closed' => 'Fermées']]),
+            cms_field('capacity', 'Nombre de places', 'number', false, ['side' => true, 'help' => 'Laissez vide si les places sont illimitées. Ensuite, liste d’attente.']), $cover, $slug,
+        ],
         'formations' => [
             $title, cms_field('summary', 'Résumé', 'textarea', true),
             cms_field('content', 'Programme', 'textarea', true, ['rows' => 14, 'help' => 'Commencez une ligne par « • » pour créer un module. Une ligne courte seule devient un titre.']),

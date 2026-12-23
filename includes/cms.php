@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 3;
+const CMS_SCHEMA_VERSION = 4;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -31,6 +31,8 @@ const CMS_PAGES = [
     'charter' => ['Charte', ['hero' => 'Bannière', 'content' => 'Articles de la Charte']],
     'formations' => ['Formations', ['hero' => 'Bannière', 'list' => 'Liste des formations']],
     'formation' => ['Fiche formation (modèle)', ['hero' => 'Bannière', 'content' => 'Programme et formulaire']],
+    'events' => ['Événements', ['hero' => 'Bannière', 'list' => 'À venir et passés']],
+    'event' => ['Fiche événement (modèle)', ['hero' => 'Bannière', 'content' => 'Détail et inscription']],
     'projects' => ['Projets', ['hero' => 'Bannière', 'list' => 'Liste des projets', 'cta' => 'Appel à l’action']],
     'news' => ['Actualités', ['hero' => 'Bannière', 'list' => 'Liste des actualités']],
     'article' => ['Article (modèle)', ['hero' => 'Bannière', 'content' => 'Contenu de l’article']],
@@ -119,6 +121,7 @@ function cms_migrate(): void
         }
     }
     member_install();
+    events_install();
     cms_setting_write('cms_schema', (string) CMS_SCHEMA_VERSION);
 }
 
@@ -475,6 +478,8 @@ function cms_clean_value(array $field, mixed $value): string|bool
         'select' => array_key_exists($value, $field['options']) ? $value : (string) array_key_first($field['options']),
         'color' => preg_match('/^#[0-9a-f]{6}$/i', $value) ? strtolower($value) : '',
         'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : '',
+        'time' => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $value) ? $value : '',
+        'number' => preg_match('/^[1-9]\d{0,4}$/', $value) ? $value : '',
         'textarea' => mb_substr($value, 0, 20000),
         default => mb_substr(str_replace("\n", ' ', $value), 0, (int) ($field['max'] ?? 500)),
     };
@@ -694,6 +699,7 @@ function cms_media_usage(string $path): array
         'une liste ou l’équipe' => 'SELECT COUNT(*) FROM cms_texts WHERE value LIKE ?',
         'les images du site ou l’apparence' => 'SELECT COUNT(*) FROM settings WHERE setting_value LIKE ?',
         'une formation' => "SELECT COUNT(*) FROM formations WHERE CONCAT_WS('|', cover_image, content_fr, content_ht, content_en) LIKE ?",
+        'un événement' => "SELECT COUNT(*) FROM events WHERE CONCAT_WS('|', cover_image, content_fr, content_ht, content_en) LIKE ?",
         'un projet' => "SELECT COUNT(*) FROM projects WHERE CONCAT_WS('|', cover_image, content_fr, content_ht, content_en) LIKE ?",
         'une actualité' => "SELECT COUNT(*) FROM news WHERE CONCAT_WS('|', cover_image, content_fr, content_ht, content_en) LIKE ?",
     ];
@@ -753,7 +759,7 @@ function cms_link_options(): array
 {
     $options = [];
     foreach (CMS_PAGES as $slug => [$label]) {
-        if ($slug !== 'article' && $slug !== 'formation') {
+        if (!in_array($slug, ['article', 'formation', 'event'], true)) {
             $options['page:' . $slug] = $label;
         }
     }
@@ -850,9 +856,9 @@ function cms_row_label(string $slug, array $row): string
 /* ------------------------------------------------------------------ */
 
 const CMS_MENUS = [
-    'header' => ['Menu principal', ['home', 'about', 'formations', 'projects', 'news', 'contact']],
+    'header' => ['Menu principal', ['home', 'about', 'formations', 'events', 'projects', 'news', 'contact']],
     'footer_org' => ['Pied de page — Organisation', ['about', 'charter', 'join', 'contact']],
-    'footer_resources' => ['Pied de page — Ressources', ['formations', 'projects', 'news', 'partnerships']],
+    'footer_resources' => ['Pied de page — Ressources', ['formations', 'events', 'projects', 'news', 'partnerships']],
     'footer_links' => ['Pied de page — Liens', ['home', 'privacy', 'charter', 'join']],
 ];
 
@@ -876,7 +882,7 @@ function cms_menu(string $menu): array
             $link = (string) ($item['link'] ?? '');
             $slug = str_starts_with($link, 'page:') ? substr($link, 5) : '';
             $children = $build($item['children'] ?? []);
-            if (empty($item['visible'] ?? true) || ($slug !== '' && !cms_page_visible($slug)) || ($link === '' && !$children)) {
+            if (empty($item['visible'] ?? true) || ($slug !== '' && !cms_page_visible($slug)) || ($slug === 'events' && !events_exist()) || ($link === '' && !$children)) {
                 continue;
             }
             $label = (string) (($item['label'][current_lang()] ?? '') ?: ($item['label']['fr'] ?? ''));
@@ -967,6 +973,7 @@ const CMS_CONTENT = [
     'news' => ['label' => 'Actualité', 'summary' => 'excerpt'],
     'projects' => ['label' => 'Projet', 'summary' => 'summary'],
     'formations' => ['label' => 'Formation', 'summary' => 'summary'],
+    'events' => ['label' => 'Événement', 'summary' => 'summary'],
 ];
 
 /** Table d'une ligne de contenu, déduite de ses colonnes (pour l'édition directe). */
@@ -976,6 +983,7 @@ function cms_row_table(array $row): ?string
         !isset($row['id'], $row['slug']) => null,
         array_key_exists('excerpt_fr', $row) => 'news',
         array_key_exists('status_label', $row) => 'projects',
+        array_key_exists('event_date', $row) => 'events',
         array_key_exists('start_date', $row) => 'formations',
         default => null,
     };

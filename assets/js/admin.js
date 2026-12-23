@@ -223,7 +223,7 @@
         const text = h('input', { type: 'text', class: 'form-control', value: get(), maxlength: 7, 'aria-label': `${f.label}, code hexadécimal`, oninput: (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { color.value = e.target.value; set(e.target.value); } } });
         const color = h('input', { type: 'color', id, class: 'form-control form-control-color', value: get() || '#000000', oninput: (e) => { text.value = e.target.value; set(e.target.value); } });
         input = h('div', { class: 'fm-color' }, color, text);
-      } else input = h('input', { id, type: f.type === 'date' ? 'date' : 'text', class: 'form-control', value: get(), placeholder: ph, maxlength: f.max || 500, oninput: (e) => set(e.target.value) });
+      } else input = h('input', { id, type: ['date', 'time', 'number'].includes(f.type) ? f.type : 'text', min: f.type === 'number' ? 1 : null, class: 'form-control', value: get(), placeholder: ph, maxlength: f.max || 500, oninput: (e) => set(e.target.value) });
       return h('div', { class: 'fm-field' }, h('label', { class: 'form-label', for: id }, f.label, f.required ? ' *' : '', f.i18n ? h('span', { class: 'fm-lang' }, this.lang.toUpperCase()) : null), input, f.help ? h('div', { class: 'form-text' }, f.help) : null);
     }
 

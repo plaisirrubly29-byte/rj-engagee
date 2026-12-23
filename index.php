@@ -14,9 +14,9 @@ if (on_admin_host() && !(admin_can('pages') && (isset($_GET['cms_edit']) || isse
 
 $page = preg_replace('/[^a-z0-9_-]/i', '', (string) ($_GET['page'] ?? 'home')) ?: 'home';
 $allowed = [
-    'home', 'about', 'charter', 'formations', 'formation',
+    'home', 'about', 'charter', 'formations', 'formation', 'events', 'event',
     'projects', 'news', 'article',
-    'join', 'partnerships', 'contact', 'privacy', 'unsubscribe',
+    'join', 'partnerships', 'contact', 'privacy', 'unsubscribe', 'registration',
 ];
 
 // Pages créées dans l'admin, et pages d'origine passées en brouillon.
@@ -25,7 +25,7 @@ $canPreview = (cms_edit_mode() || isset($_GET['preview'])) && admin_can('pages')
 $isCustom = $cmsPage && !$cmsPage['is_system'] && !in_array($page, $allowed, true);
 $known = $isCustom || in_array($page, $allowed, true);
 
-if (!$known || (!cms_page_visible($page) && !$canPreview && !in_array($page, ['home', 'unsubscribe'], true))) {
+if (!$known || (!cms_page_visible($page) && !$canPreview && !in_array($page, ['home', 'unsubscribe', 'registration'], true))) {
     http_response_code(404);
     $page = 'home';
     $isCustom = false;

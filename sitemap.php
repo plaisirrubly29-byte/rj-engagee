@@ -13,8 +13,8 @@ if (isset($_GET['robots'])) {
 }
 
 $pages = [];
-foreach (['home', 'about', 'charter', 'formations', 'projects', 'news', 'join', 'partnerships', 'contact', 'privacy'] as $slug) {
-    if (cms_page_visible($slug)) {
+foreach (['home', 'about', 'charter', 'formations', 'events', 'projects', 'news', 'join', 'partnerships', 'contact', 'privacy'] as $slug) {
+    if (cms_page_visible($slug) && ($slug !== 'events' || events_exist())) {
         $pages[] = [['page' => $slug], null];
     }
 }
@@ -24,7 +24,7 @@ try {
     }
 } catch (Throwable $e) {}
 try {
-    foreach (['article' => 'news', 'formation' => 'formations'] as $page => $table) {
+    foreach (['article' => 'news', 'formation' => 'formations', 'event' => 'events'] as $page => $table) {
         foreach (db()->query("SELECT id, updated_at, created_at FROM $table WHERE status = 'published' ORDER BY id DESC LIMIT 2000") as $r) {
             $pages[] = [['page' => $page, 'id' => $r['id']], $r['updated_at'] ?: $r['created_at']];
         }

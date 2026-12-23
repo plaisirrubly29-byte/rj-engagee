@@ -6,7 +6,7 @@ $pageTitle = $pageTitle ?? t('meta.title');
 $pageDescription = $pageDescription ?? t('meta.description');
 // Titre et description personnalisés (Admin → Pages).
 $cmsMeta = cms_page($cmsRoute ?? '');
-if ($cmsMeta && $cmsMeta['is_system'] && !in_array($cmsMeta['slug'], ['article', 'formation'], true) && cms_row_text($cmsMeta, 'title') !== '') {
+if ($cmsMeta && $cmsMeta['is_system'] && !in_array($cmsMeta['slug'], ['article', 'formation', 'event'], true) && cms_row_text($cmsMeta, 'title') !== '') {
     $pageTitle = cms_row_text($cmsMeta, 'title') . ' — ' . t('brand.short');
 }
 if ($cmsMeta && cms_row_text($cmsMeta, 'description') !== '') {

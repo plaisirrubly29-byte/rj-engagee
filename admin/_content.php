@@ -25,6 +25,7 @@ if (isset($_GET['edit'])) {
     $public = $id && $row['status'] === 'published' ? public_url('index.php?' . http_build_query((static fn (string $p, array $q): array => ['page' => $p] + $q)(...match ($table) {
         'news' => ['article', ['id' => $id]],
         'formations' => ['formation', ['id' => $id]],
+        'events' => ['event', ['id' => $id]],
         default => ['projects', []],
     }))) : null;
     $adminActions = '<a class="btn btn-link px-0" href="' . e(base_url("admin/$table.php")) . '">← ' . e($content['title']) . '</a>'
@@ -78,10 +79,11 @@ require __DIR__ . '/_layout_top.php';
 <ul class="adm-rows">
   <?php foreach ($rows as $r): $cover = (string) ($r['cover_image'] ?? ''); ?>
   <li>
-    <span class="adm-thumb"><?php if ($cover !== ''): ?><img src="<?= e(media_url($cover)) ?>" alt="" loading="lazy"><?php else: ?><?= icon($table === 'news' ? 'news' : ($table === 'projects' ? 'rocket' : 'book')) ?><?php endif; ?></span>
+    <span class="adm-thumb"><?php if ($cover !== ''): ?><img src="<?= e(media_url($cover)) ?>" alt="" loading="lazy"><?php else: ?><?= icon($table === 'news' ? 'news' : ['projects' => 'rocket', 'events' => 'flag'][$table] ?? 'book') ?><?php endif; ?></span>
     <a class="adm-row-main" href="?edit=<?= (int) $r['id'] ?>"><strong><?= e($r['title_fr']) ?></strong><small><?= e($content['meta']($r)) ?></small></a>
     <span class="adm-row-tags"><?= status_badge($r['status']) ?><?php if ($r['translation_status'] !== 'complete'): ?><span class="badge badge-soft badge-soft-warning">Traduction <?= mb_strtolower(status_label($r['translation_status'])) ?></span><?php endif; ?></span>
     <span class="adm-row-acts">
+      <?php if (isset($content['link'])): [$href, $label] = $content['link']($r); ?><a class="btn btn-sm btn-outline-secondary" href="<?= e($href) ?>"><?= e($label) ?></a><?php endif; ?>
       <button class="adm-iconbtn" type="button" title="Dupliquer" aria-label="Dupliquer" data-act="content.duplicate" data-body='<?= e(cms_json(['table' => $table, 'id' => (int) $r['id']])) ?>'><?= icon('copy', 18) ?></button>
       <button class="adm-iconbtn" type="button" title="Supprimer" aria-label="Supprimer" data-act="content.delete" data-confirm="Supprimer « <?= e($r['title_fr']) ?> » ?" data-body='<?= e(cms_json(['table' => $table, 'id' => (int) $r['id']])) ?>'><?= icon('trash', 18) ?></button>
     </span>

@@ -52,7 +52,7 @@ function cms_block_types(): array
         ]],
         'latest' => ['label' => 'Derniers contenus', 'icon' => 'news', 'help' => 'Actualités, formations ou projets, mis à jour seuls', 'fields' => [
             $kicker, $title,
-            cms_field('source', 'Contenus affichés', 'select', false, ['options' => ['news' => 'Actualités', 'formations' => 'Formations', 'projects' => 'Projets']]),
+            cms_field('source', 'Contenus affichés', 'select', false, ['options' => ['news' => 'Actualités', 'events' => 'Événements à venir', 'formations' => 'Formations', 'projects' => 'Projets']]),
             cms_field('count', 'Nombre', 'select', false, ['options' => ['3' => '3', '6' => '6', '9' => '9']]), $bg,
         ]],
         'faq' => ['label' => 'Questions fréquentes', 'icon' => 'help', 'help' => 'Questions qui se déplient', 'fields' => [
@@ -251,6 +251,7 @@ function cms_latest_cards(string $source, int $count): string
     $sql = [
         'news' => "SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC, id DESC",
         'formations' => "SELECT * FROM formations WHERE status = 'published' ORDER BY start_date IS NULL, start_date",
+        'events' => "SELECT * FROM events WHERE status = 'published' AND (event_date IS NULL OR COALESCE(end_date, event_date) >= '" . date('Y-m-d') . "') ORDER BY event_date IS NULL, event_date",
         'projects' => "SELECT * FROM projects WHERE status = 'published' ORDER BY FIELD(status_label,'now','next','done'), id DESC",
     ][$source] ?? null;
     if ($sql === null) {
@@ -261,6 +262,7 @@ function cms_latest_cards(string $source, int $count): string
         $href = match ($source) {
             'news' => page_url('article', ['id' => $row['id']]),
             'formations' => page_url('formation', ['id' => $row['id']]),
+            'events' => page_url('event', ['id' => $row['id']]),
             default => page_url('projects'),
         };
         $cover = trim((string) ($row['cover_image'] ?? ''));

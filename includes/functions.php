@@ -114,7 +114,7 @@ function db_available(): bool
 /** Limite les notifications aux demandes que le rôle peut consulter (données personnelles). */
 function notification_filter(): string
 {
-    $tables = ['memberships' => 'membership_requests', 'formation_requests' => 'formation_requests', 'partnerships' => 'partnership_requests', 'contacts' => 'contact_messages'];
+    $tables = ['memberships' => 'membership_requests', 'formation_requests' => 'formation_requests', 'events' => 'event_registrations', 'partnerships' => 'partnership_requests', 'contacts' => 'contact_messages'];
     $allowed = array_filter($tables, 'admin_can', ARRAY_FILTER_USE_KEY);
     if (count($allowed) === count($tables)) {
         return '';
@@ -125,7 +125,7 @@ function notification_filter(): string
 /** Page admin de traitement correspondant à une notification. */
 function notification_url(array $n): string
 {
-    $page = ['membership_requests' => 'memberships', 'formation_requests' => 'formation_requests', 'partnership_requests' => 'partnerships', 'contact_messages' => 'contacts'][$n['related_table'] ?? ''] ?? null;
+    $page = ['membership_requests' => 'memberships', 'formation_requests' => 'formation_requests', 'event_registrations' => 'event_registrations', 'partnership_requests' => 'partnerships', 'contact_messages' => 'contacts'][$n['related_table'] ?? ''] ?? null;
     return $page ? base_url("admin/$page.php?id=" . (int) $n['related_id']) : base_url('admin/notifications.php');
 }
 
