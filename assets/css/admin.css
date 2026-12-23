@@ -205,3 +205,5 @@
   .adm, .adm-main, .adm-content { display: block !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
   .adm-card, .adm-stat { break-inside: avoid; } .adm-top { position: static; }
 }
+.adm-stat { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .adm-stats > .adm-stat strong { overflow-wrap: normal; font-size: clamp(1rem, 5.2vw, 2rem); }
+@media (max-width: 575px) { .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-stat { padding-inline: .9rem; } }

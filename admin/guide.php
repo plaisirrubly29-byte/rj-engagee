@@ -51,6 +51,13 @@ $guide = [
         'Ajoutez les membres d’avant le site avec leur vraie date d’entrée : le numéro suit l’année.',
         'Pour un départ, choisissez le statut « A quitté ». Ne supprimez la fiche que si la personne demande l’effacement de ses données.',
     ], 'members.php', 'Membres'],
+    ['donations', 'Recevoir et confirmer un don', [
+        'Dans Dons, ouvrez « Moyens de paiement » et ajoutez vos comptes. Le lien « Faire un don » apparaît alors sur le site.',
+        'Le donateur envoie l’argent, puis remplit le formulaire. Vous recevez une notification.',
+        'Regardez sur votre compte que l’argent est bien arrivé. Une capture d’écran ne suffit pas.',
+        'Confirmez : le donateur reçoit un remerciement et un reçu numéroté.',
+        'Pour un don en espèces, utilisez « Ajouter un don ».',
+    ], 'donations.php', 'Dons'],
     ['member_posts', 'Informer les membres', [
         'Dans « Annonces aux membres », écrivez votre message et choisissez : tous les membres, ou un seul pôle.',
         'Enregistrez, puis joignez un document si besoin. Seuls les membres concernés peuvent l’ouvrir.',

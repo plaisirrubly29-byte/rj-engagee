@@ -17,6 +17,7 @@ if ($m) {
         static fn (array $ev): bool => event_is_open($ev) && !in_array($ev['id'], array_column($mine, 'id'), true)
     );
     $requests = member_formation_requests($m);
+    $donations = member_donations($m);
     $stmt = db()->prepare("SELECT 1 FROM newsletter_subscribers WHERE email = ? AND status = 'active'");
     $stmt->execute([$m['email']]);
     $subscribed = (bool) $stmt->fetchColumn();
@@ -117,6 +118,15 @@ require __DIR__ . '/../includes/header.php';
       <?php endforeach; ?>
       <p><a href="<?= e(page_url('formations')) ?>"><?= e(t('member.see_trainings')) ?></a></p>
     </section>
+
+    <?php if ($donations): ?>
+    <section id="dons">
+      <h2><?= e(t('donate.my_donations')) ?></h2>
+      <?php foreach ($donations as $r): ?>
+      <div class="member-item member-row"><div><strong><?= e(donation_money($r['amount'], $r['currency'])) ?></strong><small><?= date('d/m/Y', (int) strtotime($r['received_at'] ?? $r['created_at'])) ?> · <?= e($r['method']) ?></small><small><?= e(t('donate.state_' . $r['status'])) ?></small></div><?php if ($r['status'] === 'received'): ?><a class="btn btn-soft btn-sm" href="<?= e(page_url('receipt', ['t' => $r['token']])) ?>"><?= e(t('donate.see_receipt')) ?></a><?php endif; ?></div>
+      <?php endforeach; ?>
+    </section>
+    <?php endif; ?>
 
     <section id="profil">
       <h2><?= e(t('member.profile')) ?></h2>

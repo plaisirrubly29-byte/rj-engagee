@@ -47,6 +47,7 @@ $adminNav = [
         ['formation_requests', 'formation_requests.php', 'Participation', 'inbox', 'formation_requests', $adminPending('formation_requests', 'formation_requests')],
         ['partnerships', 'partnerships.php', 'Partenariats', 'handshake', 'partnerships', $adminPending('partnership_requests', 'partnerships')],
         ['contacts', 'contacts.php', 'Messages', 'mail', 'contacts', $adminPending('contact_messages', 'contacts')],
+        ['donations', 'donations.php', 'Dons', 'heart', 'donations', admin_can('donations') ? $adminCount("SELECT COUNT(*) FROM donations WHERE status = 'declared'") : 0],
         ['newsletter', 'campaigns.php', 'Infolettre', 'news', 'newsletter', 0],
     ],
     'Administration' => [

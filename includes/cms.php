@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 6;
+const CMS_SCHEMA_VERSION = 7;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -38,6 +38,7 @@ const CMS_PAGES = [
     'article' => ['Article (modèle)', ['hero' => 'Bannière', 'content' => 'Contenu de l’article']],
     'join' => ['Devenir membre', ['hero' => 'Bannière', 'form' => 'Processus et formulaire']],
     'partnerships' => ['Partenariats', ['hero' => 'Bannière', 'form' => 'Formulaire']],
+    'donate' => ['Faire un don', ['hero' => 'Bannière', 'form' => 'Moyens de paiement et formulaire']],
     'contact' => ['Contact', ['hero' => 'Bannière', 'form' => 'Coordonnées et formulaire']],
     'privacy' => ['Confidentialité', ['hero' => 'Bannière', 'content' => 'Articles']],
 ];
@@ -125,6 +126,13 @@ function cms_migrate(): void
     newsletter_install();
     campaigns_install();
     member_space_install();
+    donations_install();
+    // Menu déjà personnalisé : on y ajoute le lien, qui reste caché tant qu'aucun moyen de paiement n'est saisi.
+    $menus = cms_setting_json('menus');
+    if ($from < 7 && isset($menus['header']) && !str_contains(cms_json($menus['header']), 'page:donate')) {
+        $menus['header'][] = ['label' => ['fr' => '', 'ht' => '', 'en' => ''], 'link' => 'page:donate', 'visible' => true, 'children' => []];
+        cms_setting_write('menus', cms_json($menus));
+    }
     cms_setting_write('cms_schema', (string) CMS_SCHEMA_VERSION);
 }
 
@@ -859,8 +867,8 @@ function cms_row_label(string $slug, array $row): string
 /* ------------------------------------------------------------------ */
 
 const CMS_MENUS = [
-    'header' => ['Menu principal', ['home', 'about', 'formations', 'events', 'projects', 'news', 'contact']],
-    'footer_org' => ['Pied de page — Organisation', ['about', 'charter', 'join', 'contact']],
+    'header' => ['Menu principal', ['home', 'about', 'formations', 'events', 'projects', 'news', 'contact', 'donate']],
+    'footer_org' => ['Pied de page — Organisation', ['about', 'charter', 'join', 'donate', 'contact']],
     'footer_resources' => ['Pied de page — Ressources', ['formations', 'events', 'projects', 'news', 'partnerships']],
     'footer_links' => ['Pied de page — Liens', ['home', 'privacy', 'charter', 'join']],
 ];
@@ -885,7 +893,7 @@ function cms_menu(string $menu): array
             $link = (string) ($item['link'] ?? '');
             $slug = str_starts_with($link, 'page:') ? substr($link, 5) : '';
             $children = $build($item['children'] ?? []);
-            if (empty($item['visible'] ?? true) || ($slug !== '' && !cms_page_visible($slug)) || ($slug === 'events' && !events_exist()) || ($link === '' && !$children)) {
+            if (empty($item['visible'] ?? true) || ($slug !== '' && !cms_page_visible($slug)) || ($slug === 'events' && !events_exist()) || ($slug === 'donate' && !donations_open()) || ($link === '' && !$children)) {
                 continue;
             }
             $label = (string) (($item['label'][current_lang()] ?? '') ?: ($item['label']['fr'] ?? ''));

@@ -487,6 +487,30 @@ try {
             audit('settings_save');
             api_out(['ok' => true, 'message' => 'Réglages enregistrés.']);
 
+        /* --- Dons --- */
+        case 'donations.save':
+            api_allow('donations');
+            $data = cms_clean(donation_fields(), (array) $in['data']);
+            $names = array_map(static fn (array $m): string => $m['name']['fr'], $data['methods']);
+            if (in_array('', $names, true)) {
+                throw new ApiError('Donnez un nom français à chaque moyen de paiement.', 422);
+            }
+            if (count(array_unique($names)) !== count($names)) {
+                throw new ApiError('Deux moyens de paiement portent le même nom. Distinguez-les, par exemple par la devise.', 422);
+            }
+            foreach ($data['methods'] as $m) {
+                if ($m['visible'] && $m['number'] === '' && $m['link'] === '' && $m['details']['fr'] === '') {
+                    throw new ApiError('« ' . $m['name']['fr'] . ' » : ajoutez un numéro, un lien ou des instructions.', 422);
+                }
+            }
+            // Hors de l'historique : personne ne doit pouvoir y restaurer un ancien compte.
+            if (cms_json($data) !== cms_setting('donations')) {
+                cms_setting_write('donations', cms_json($data));
+                audit('donation_methods', mb_substr(implode(' | ', array_map(static fn (array $m): string => $m['name']['fr'] . ' ' . $m['number'], $data['methods'])), 0, 250));
+                donation_alert_change($data['methods']);
+            }
+            api_out(['ok' => true, 'message' => 'Enregistré.']);
+
         /* --- Espace membre --- */
         case 'member_post.save':
             api_allow('member_posts');

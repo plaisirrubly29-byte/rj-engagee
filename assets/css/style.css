@@ -3670,3 +3670,19 @@ a:hover { color: var(--apricot-deep); }
 .member-item small { color: var(--muted); }
 .member-row { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; justify-content: space-between; } .member-row > div { flex: 1 1 14rem; min-width: 0; } .member-row small { display: block; }
 @media (min-width: 992px) { .member-top { grid-template-columns: minmax(0, 1fr) 22rem; } .member-space { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* Dons */
+.donate-layout { display: grid; gap: 2rem; align-items: start; grid-template-columns: minmax(0, 1fr); }
+.donate-layout h2 { font-size: 1.35rem; }
+.donate-method { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; background: #fff; border-radius: 1.1rem; padding: 1.2rem 1.3rem; margin-bottom: .8rem; }
+.donate-method > div { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; } .donate-method h3 { font-size: 1.1rem; }
+.donate-method img { object-fit: contain; width: 130px; height: 130px; }
+.donate-number { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: .4rem; font-size: 1.15rem; }
+.receipt { max-width: 34rem; padding: 1.8rem; background: #fff; border-radius: 1.2rem; }
+.receipt img { width: auto; height: 3.4rem; margin-bottom: 1rem; } .receipt h1 { font-size: 1.6rem; }
+.receipt dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; padding: .55rem 0; border-bottom: 1px solid rgba(60, 17, 104, .12); }
+.receipt dt { font-weight: 400; color: var(--muted); } .receipt dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (min-width: 992px) { .donate-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); } }
+@media print { body:has(.receipt) .site-header, body:has(.receipt) .site-footer, body:has(.receipt) .alert, .receipt-print { display: none !important; } .receipt-page { padding: 0 !important; background: none !important; } }
+/* Les fonds des formulaires effaçaient la flèche des listes déroulantes. */
+select.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%233C1168' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='m2 5 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right .9rem center !important; background-size: 14px 11px !important; padding-right: 2.4rem !important; }

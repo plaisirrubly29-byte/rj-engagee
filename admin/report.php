@@ -40,6 +40,12 @@ $measures = [
         'Formations commencées' => "SELECT COUNT(*) FROM formations WHERE status <> 'draft' AND start_date BETWEEN ? AND ?",
         'Demandes de formation' => $created('formation_requests'),
     ],
+    'Dons confirmés' => [
+        'Nombre de dons' => "SELECT COUNT(*) FROM donations WHERE status = 'received' AND received_at BETWEEN ? AND ?",
+    ] + array_combine(
+        array_map(static fn (string $label): string => 'Total en ' . lcfirst($label), DONATION_CURRENCIES),
+        array_map(static fn (string $code): string => "SELECT COALESCE(ROUND(SUM(amount)), 0) FROM donations WHERE status = 'received' AND currency = '$code' AND received_at BETWEEN ? AND ?", array_keys(DONATION_CURRENCIES))
+    ),
     'Communication' => [
         'Actualités publiées' => "SELECT COUNT(*) FROM news WHERE status = 'published' AND published_at BETWEEN ? AND ?",
         'Messages reçus' => $created('contact_messages'),

@@ -89,6 +89,7 @@ const PURGE_TABLES = [
     'membership_requests' => ['Adhésions', "('archived','rejected')"],
     'formation_requests' => ['Participations', "('archived')"],
     'partnership_requests' => ['Partenariats', "('archived')"],
+    'donations' => ['Dons non retrouvés', "('rejected')"],
     'contact_messages' => ['Messages', "('archived')"],
 ];
 

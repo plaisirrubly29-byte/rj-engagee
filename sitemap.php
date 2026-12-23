@@ -13,8 +13,8 @@ if (isset($_GET['robots'])) {
 }
 
 $pages = [];
-foreach (['home', 'about', 'charter', 'formations', 'events', 'projects', 'news', 'join', 'partnerships', 'contact', 'privacy'] as $slug) {
-    if (cms_page_visible($slug) && ($slug !== 'events' || events_exist())) {
+foreach (['home', 'about', 'charter', 'formations', 'events', 'projects', 'news', 'join', 'partnerships', 'donate', 'contact', 'privacy'] as $slug) {
+    if (cms_page_visible($slug) && ($slug !== 'events' || events_exist()) && ($slug !== 'donate' || donations_open())) {
         $pages[] = [['page' => $slug], null];
     }
 }

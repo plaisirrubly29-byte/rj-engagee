@@ -196,6 +196,13 @@ function member_formation_requests(array $member): array
     return $stmt->fetchAll();
 }
 
+function member_donations(array $member): array
+{
+    $stmt = db()->prepare('SELECT * FROM donations WHERE email = ? ORDER BY id DESC LIMIT 50');
+    $stmt->execute([(string) $member['email']]);
+    return $stmt->fetchAll();
+}
+
 /** Tout ce que le site garde sur la personne, sans les notes internes de l'équipe. */
 function member_export(array $member): array
 {
@@ -209,6 +216,7 @@ function member_export(array $member): array
         'demande_adhesion' => $request->fetch() ?: null,
         'evenements' => array_map(static fn (array $r): array => $keep($r, ['title_fr', 'event_date', 'state', 'attended', 'registered_at']), member_registrations($member)),
         'formations' => member_formation_requests($member),
+        'dons' => array_map(static fn (array $r): array => $keep($r, ['receipt_number', 'full_name', 'phone', 'amount', 'currency', 'method', 'reference', 'message', 'status', 'received_at', 'created_at', 'ip_address']), member_donations($member)),
         'infolettre' => $newsletter->fetch() ?: null,
     ];
 }

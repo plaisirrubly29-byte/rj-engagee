@@ -92,6 +92,19 @@ function member_post_fields(): array
     ];
 }
 
+function donation_fields(): array
+{
+    return [cms_field('methods', 'Moyens de paiement', 'repeater', false, ['item' => 'Moyen de paiement', 'fields' => [
+        cms_field('name', 'Nom', 'text', true, ['max' => 120, 'required' => true, 'help' => 'Par exemple : MonCash, NatCash, virement bancaire, PayPal.']),
+        cms_field('holder', 'Au nom de', 'text', false, ['max' => 160, 'help' => 'Le nom qui s’affiche quand on envoie l’argent. Il rassure le donateur.']),
+        cms_field('number', 'Numéro de téléphone ou de compte', 'text', false, ['max' => 80]),
+        cms_field('details', 'Instructions', 'textarea', true, ['help' => 'Banque, devise du compte, code SWIFT, étapes…']),
+        cms_field('link', 'Lien de paiement', 'link', false, ['help' => 'Facultatif : lien PayPal ou autre page de paiement sécurisée.']),
+        cms_field('qr', 'Code QR', 'image'),
+        cms_field('visible', 'Afficher', 'toggle'),
+    ]])];
+}
+
 function campaign_fields(): array
 {
     return [
