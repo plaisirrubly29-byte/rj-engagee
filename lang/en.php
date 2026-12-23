@@ -112,6 +112,7 @@ return [
                 ['name' => 'Nathalie Milien', 'role' => 'Coordinator', 'photo' => 'img/nathalie-milien.jpeg'],
                 ['name' => 'Kerline Jean-Paul', 'role' => 'Deputy coordinator', 'photo' => 'img/kerline-jean-paul.jpeg'],
                 ['name' => 'Lens Gaoudy Joseph', 'role' => 'Communications lead', 'photo' => 'img/lens-gaoudy-joseph.jpeg'],
+                ['name' => 'Rubly Plaisir', 'role' => 'CTO / Head of IT', 'photo' => 'img/rubly-plaisir.jpeg'],
             ],
         ],
     ],

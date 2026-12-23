@@ -112,6 +112,7 @@ return [
                 ['name' => 'Nathalie Milien', 'role' => 'Kowòdinatris', 'photo' => 'img/nathalie-milien.jpeg'],
                 ['name' => 'Kerline Jean-Paul', 'role' => 'Kowòdinatris adjwen', 'photo' => 'img/kerline-jean-paul.jpeg'],
                 ['name' => 'Lens Gaoudy Joseph', 'role' => 'Responsab kominikasyon', 'photo' => 'img/lens-gaoudy-joseph.jpeg'],
+                ['name' => 'Rubly Plaisir', 'role' => 'CTO / Responsab IT', 'photo' => 'img/rubly-plaisir.jpeg'],
             ],
         ],
     ],
