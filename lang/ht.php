@@ -273,6 +273,7 @@ return [
         'title' => 'Nouvèl RJE',
         'lead' => 'Atik, anons ak piblikasyon ofisyèl.',
         'empty' => 'Pa gen nouvèl pibliye pou kounye a.',
+        'share' => 'Pataje nouvèl sa a',
     ],
     'join' => [
         'kicker' => 'Vin manm',

@@ -14,6 +14,9 @@ if (!$n) {
 }
 
 $pageTitle = localized($n, 'title') . ' — ' . t('brand.short');
+$pageDescription = localized($n, 'excerpt') ?: null;
+$pageImage = !empty($n['cover_image']) ? media_url((string) $n['cover_image']) : '';
+$shareUrl = share_url(page_url('article', ['id' => $n['id'], 'lang' => current_lang()]));
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -34,6 +37,11 @@ require __DIR__ . '/../includes/header.php';
     <img class="article-cover" src="<?= e(media_url((string) $n['cover_image'])) ?>" alt="">
     <?php endif; ?>
     <div class="prose cb-prose"><?= cms_rich(localized($n, 'content')) ?></div>
+    <div class="article-share">
+      <strong><?= e(t('news.share')) ?></strong>
+      <a class="btn btn-cta" href="https://wa.me/?text=<?= e(rawurlencode(cms_plain(localized($n, 'title')) . ' ' . $shareUrl)) ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a class="btn btn-soft" href="https://www.facebook.com/sharer/sharer.php?u=<?= e(rawurlencode($shareUrl)) ?>" target="_blank" rel="noopener noreferrer">Facebook</a>
+    </div>
   </div>
 </section>
 

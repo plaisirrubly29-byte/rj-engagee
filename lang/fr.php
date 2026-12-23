@@ -273,6 +273,7 @@ return [
         'title' => 'Nouvelles du RJE',
         'lead' => 'Articles, annonces et publications officielles.',
         'empty' => 'Aucune actualité publiée pour le moment.',
+        'share' => 'Partager cette actualité',
     ],
     'join' => [
         'kicker' => 'Devenir membre',

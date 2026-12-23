@@ -26,6 +26,14 @@ $isHome = $currentPage === 'home';
   <meta name="description" content="<?= e($pageDescription) ?>">
   <meta name="theme-color" content="<?= e($theme['primary']) ?>">
   <title><?= e($pageTitle) ?></title>
+  <meta property="og:title" content="<?= e($pageTitle) ?>">
+  <meta property="og:description" content="<?= e($pageDescription) ?>">
+  <meta property="og:site_name" content="<?= e(t('brand.name')) ?>">
+  <meta property="og:type" content="<?= empty($pageImage) ? 'website' : 'article' ?>">
+  <?php if (!empty($pageImage)): ?>
+  <meta property="og:image" content="<?= e(share_url($pageImage)) ?>">
+  <meta name="twitter:card" content="summary_large_image">
+  <?php endif; ?>
   <link rel="icon" href="<?= e(asset('img/logo-rje.png')) ?>" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

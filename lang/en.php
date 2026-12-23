@@ -273,6 +273,7 @@ return [
         'title' => 'RJE news',
         'lead' => 'Articles, announcements and official publications.',
         'empty' => 'No news published yet.',
+        'share' => 'Share this story',
     ],
     'join' => [
         'kicker' => 'Become a member',

@@ -96,6 +96,13 @@ function base_url(string $path = ''): string
     return $configured . ($path !== '' ? '/' . $path : '');
 }
 
+/** Adresse complète (avec domaine), pour les aperçus et boutons de partage. */
+function share_url(string $url): string
+{
+    $https = ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/' . ltrim($url, '/');
+}
+
 function asset(string $path): string
 {
     $path = ltrim($path, '/');

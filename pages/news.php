@@ -3,7 +3,7 @@ $currentPage = 'news';
 $pageTitle = t('news.title') . ' — ' . t('brand.short');
 $items = [];
 try {
-    $items = db()->query("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC")->fetchAll();
+    $items = db()->query("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC, id DESC")->fetchAll();
 } catch (Throwable $e) {}
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -24,7 +24,10 @@ require __DIR__ . '/../includes/header.php';
     <div class="row g-4">
       <?php foreach ($items as $n): ?>
       <div class="col-md-6">
-        <article class="premium-card news-premium h-100">
+        <article class="premium-card news-premium">
+          <?php if (!empty($n['cover_image'])): ?>
+          <a class="news-cover" href="<?= e(page_url('article', ['id' => $n['id']])) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e(media_url((string) $n['cover_image'])) ?>" alt="" loading="lazy"></a>
+          <?php endif; ?>
           <div class="news-date">
             <?php if (!empty($n['published_at'])): ?>
             <span class="d"><?= e(date('d', strtotime($n['published_at']))) ?></span>

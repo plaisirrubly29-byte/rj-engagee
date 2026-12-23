@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 1;
+const CMS_SCHEMA_VERSION = 2;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -105,6 +105,8 @@ function cms_migrate(): void
             db()->exec("ALTER TABLE $table ADD cover_image VARCHAR(255) NULL AFTER content_en");
         }
     }
+    require_once __DIR__ . '/cms_seed_noel.php';
+    cms_seed_noel();
     cms_setting_write('cms_schema', (string) CMS_SCHEMA_VERSION);
 }
 

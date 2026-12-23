@@ -74,3 +74,11 @@
 /* Raccourci visible seulement par l'équipe connectée */
 .cms-edit-fab { position: fixed; left: 1rem; bottom: 1rem; z-index: 1500; background: var(--violet); color: #fff; font-weight: 700; padding: .65rem 1.1rem; border-radius: 999px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
 .cms-edit-fab:hover { color: #fff; background: var(--violet-deep); }
+
+/* Actualités : couverture, galerie dans un article (plusieurs images dans un paragraphe), partage */
+.news-cover { display: block; position: relative; z-index: 1; margin-bottom: 1.15rem; border-radius: 1.1rem; overflow: hidden; }
+.news-cover img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 20%; }
+.cb-prose p:has(> img + img) { display: grid; gap: .9rem; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.cb-prose p > img + img, .cb-prose p > img:has(+ img) { width: 100%; margin: 0; }
+.cb-prose p > img + img:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.article-share { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }

@@ -14,3 +14,4 @@ storage/logs/*
 # Médias envoyés depuis l'administration (à sauvegarder côté serveur)
 uploads/*
 !uploads/.htaccess
+!uploads/noel-2026-*.jpg

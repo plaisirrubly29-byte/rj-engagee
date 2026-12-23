@@ -10,7 +10,7 @@ $memberCount = 0;
 try {
     $formations = db()->query("SELECT * FROM formations WHERE status = 'published' ORDER BY start_date IS NULL, start_date ASC LIMIT 3")->fetchAll();
     $projects = db()->query("SELECT * FROM projects WHERE status = 'published' ORDER BY FIELD(status_label,'now','next','done'), id DESC LIMIT 3")->fetchAll();
-    $news = db()->query("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC LIMIT 3")->fetchAll();
+    $news = db()->query("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT 3")->fetchAll();
     $memberCount = (int) db()->query("SELECT COUNT(*) FROM membership_requests WHERE status = 'accepted'")->fetchColumn();
 } catch (Throwable $e) {
 }
@@ -404,6 +404,9 @@ $teamFallback = page_url('contact');
     ?>
     <div class="news-editorial<?= $rest ? '' : ' news-editorial--solo' ?>">
       <article class="news-feature">
+        <?php if (!empty($featured['cover_image'])): ?>
+        <a class="news-cover" href="<?= e(page_url('article', ['id' => $featured['id']])) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e(media_url((string) $featured['cover_image'])) ?>" alt="" loading="lazy"></a>
+        <?php endif; ?>
         <div class="news-feature-meta">
           <span class="news-feature-label"><?= e(t('home.news_featured')) ?></span>
           <?php if ($featuredTs): ?>
@@ -454,6 +457,9 @@ $teamFallback = page_url('contact');
           $ts = !empty($n['published_at']) ? strtotime((string) $n['published_at']) : false;
         ?>
         <article class="news-slide<?= $i === 0 ? ' news-slide--feature' : '' ?><?= $clone ? ' news-slide--clone' : '' ?>"<?= $clone ? ' aria-hidden="true" inert' : '' ?>>
+          <?php if (!empty($n['cover_image'])): ?>
+          <a class="news-cover" href="<?= e(page_url('article', ['id' => $n['id']])) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e(media_url((string) $n['cover_image'])) ?>" alt="" loading="lazy"></a>
+          <?php endif; ?>
           <div class="news-slide-meta">
             <?php if ($i === 0): ?>
             <span class="news-slide-label"><?= e(t('home.news_featured')) ?></span>
