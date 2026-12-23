@@ -11,7 +11,7 @@ try {
     $formations = db()->query("SELECT * FROM formations WHERE status = 'published' ORDER BY start_date IS NULL, start_date ASC LIMIT 3")->fetchAll();
     $projects = db()->query("SELECT * FROM projects WHERE status = 'published' ORDER BY FIELD(status_label,'now','next','done'), id DESC LIMIT 3")->fetchAll();
     $news = db()->query("SELECT * FROM news WHERE status = 'published' ORDER BY published_at DESC, id DESC LIMIT 3")->fetchAll();
-    $memberCount = (int) db()->query("SELECT COUNT(*) FROM membership_requests WHERE status = 'accepted'")->fetchColumn();
+    $memberCount = member_total();
 } catch (Throwable $e) {
 }
 $memberLabel = $memberCount === 1 ? t('home.members_one') : t('home.members_many');

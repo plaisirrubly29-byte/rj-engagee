@@ -12,15 +12,17 @@ $req = [
     'form_extra' => static fn (array $r): string => '<div class="form-check mt-3"><input class="form-check-input" type="checkbox" name="notify_applicant" value="1" id="notify-' . (int) $r['id'] . '" checked>'
         . '<label class="form-check-label" for="notify-' . (int) $r['id'] . '">Prévenir la personne par courriel si la demande passe à « Acceptée » ou « Non retenue »</label></div>',
     'after_save' => static function (array $r, string $status): array {
+        $number = $status === 'accepted' && $r['status'] !== 'accepted' ? member_from_request(['updated_at' => null] + $r) : null;
+        $added = $number ? "Ajout au registre des membres, numéro $number. " : '';
         if (!in_array($status, ['accepted', 'rejected'], true) || $r['status'] === $status || !post('notify_applicant')) {
-            return ['success', ''];
+            return ['success', $added];
         }
         $mail = membership_applicant_mail($r, $status);
         $result = send_mail([(string) $r['email']], $mail['subject'], $mail['html'], $mail['text']);
         audit('membership_mail', "ID {$r['id']} -> $status " . ($result['ok'] ? 'envoyé' : 'échec : ' . $result['error']));
         return $result['ok']
-            ? ['success', 'Courriel envoyé à ' . $r['email'] . '.']
-            : ['warning', 'Le courriel n’a pas pu être envoyé : ' . $result['error']];
+            ? ['success', $added . 'Courriel envoyé à ' . $r['email'] . '.']
+            : ['warning', $added . 'Le courriel n’a pas pu être envoyé : ' . $result['error']];
     },
 ];
 require __DIR__ . '/_requests.php';

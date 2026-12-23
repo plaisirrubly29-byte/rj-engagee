@@ -21,10 +21,12 @@ function refresh_admin(): bool
     if (!is_admin_logged_in()) {
         return false;
     }
-    $stmt = db()->prepare('SELECT id, name, email, role FROM admins WHERE id = ? AND is_active = 1');
+    cms_migrate();
+    $stmt = db()->prepare('SELECT id, name, email, role, auth_version AS v FROM admins WHERE id = ? AND is_active = 1');
     $stmt->execute([(int) admin_user()['id']]);
     $admin = $stmt->fetch();
-    if (!$admin) {
+    // Mot de passe changé depuis : cette session n'est plus valable.
+    if (!$admin || (int) $admin['v'] !== (int) (admin_user()['v'] ?? 0)) {
         unset($_SESSION['admin']);
         return false;
     }
@@ -38,13 +40,12 @@ function require_admin(): void
         flash('warning', 'Veuillez vous connecter.');
         redirect('admin/login.php');
     }
-    cms_migrate();
 }
 
 const ADMIN_ROLES = [
     'super_admin' => ['Super administrateur', 'Accès complet : comptes, réglages, permissions'],
     'communication' => ['Communication', 'Pages, actualités, médias, messages et partenariats'],
-    'memberships' => ['Responsable des adhésions', 'Demandes d’adhésion'],
+    'memberships' => ['Responsable des adhésions', 'Demandes d’adhésion et registre des membres'],
     'projects' => ['Responsable des projets', 'Formations, projets et demandes de formation'],
 ];
 
@@ -83,6 +84,7 @@ function login_blocked(): bool
     return (int) $stmt->fetchColumn() >= 10;
 }
 
+/** Vérifie le mot de passe. Avec la double authentification, la connexion attend encore le code. */
 function attempt_login(string $email, string $password): bool
 {
     $stmt = db()->prepare('SELECT * FROM admins WHERE email = ? AND is_active = 1 LIMIT 1');
@@ -93,17 +95,29 @@ function attempt_login(string $email, string $password): bool
         return false;
     }
 
+    if ($admin['totp_secret']) {
+        session_regenerate_id(true);
+        $_SESSION['login_2fa'] = ['id' => (int) $admin['id'], 'v' => (int) $admin['auth_version'], 'until' => time() + 600];
+        return true;
+    }
+    complete_login($admin);
+    return true;
+}
+
+function complete_login(array $admin): void
+{
     session_regenerate_id(true);
+    unset($_SESSION['login_2fa']);
     $_SESSION['admin'] = [
         'id' => (int) $admin['id'],
         'name' => $admin['name'],
         'email' => $admin['email'],
         'role' => $admin['role'],
+        'v' => (int) $admin['auth_version'],
     ];
 
     db()->prepare('UPDATE admins SET last_login_at = NOW() WHERE id = ?')->execute([(int) $admin['id']]);
     audit('login', 'Connexion administrateur');
-    return true;
 }
 
 function logout_admin(): void

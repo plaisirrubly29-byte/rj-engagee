@@ -1,6 +1,6 @@
 <?php
 /**
- * Nombre de membres acceptés — lu par le compteur de l'accueil.
+ * Nombre de membres — lu par le compteur de l'accueil.
  */
 
 declare(strict_types=1);
@@ -11,9 +11,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 try {
-    $count = (int) db()->query(
-        "SELECT COUNT(*) FROM membership_requests WHERE status = 'accepted'"
-    )->fetchColumn();
+    $count = member_total();
     echo json_encode(['count' => $count], JSON_THROW_ON_ERROR);
 } catch (Throwable $e) {
     http_response_code(503);

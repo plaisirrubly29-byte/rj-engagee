@@ -38,6 +38,8 @@ require_once __DIR__ . '/mail_templates.php';
 require_once __DIR__ . '/cms.php';
 require_once __DIR__ . '/cms_blocks.php';
 require_once __DIR__ . '/newsletter.php';
+require_once __DIR__ . '/account.php';
+require_once __DIR__ . '/members.php';
 
 /**
  * Connexion PDO (lazy)

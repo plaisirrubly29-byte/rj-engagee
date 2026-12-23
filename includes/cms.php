@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 2;
+const CMS_SCHEMA_VERSION = 3;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -47,7 +47,8 @@ const CMS_PAGES = [
 /** Crée ou met à jour les tables du CMS. Appelé à chaque page d'administration (coût : une lecture). */
 function cms_migrate(): void
 {
-    if ((int) cms_setting('cms_schema', '0') >= CMS_SCHEMA_VERSION) {
+    $from = (int) cms_setting('cms_schema', '0');
+    if ($from >= CMS_SCHEMA_VERSION) {
         return;
     }
     $engine = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -105,8 +106,19 @@ function cms_migrate(): void
             db()->exec("ALTER TABLE $table ADD cover_image VARCHAR(255) NULL AFTER content_en");
         }
     }
-    require_once __DIR__ . '/cms_seed_noel.php';
-    cms_seed_noel();
+    if ($from < 2) { // une seule fois : l'article peut avoir été supprimé depuis
+        require_once __DIR__ . '/cms_seed_noel.php';
+        cms_seed_noel();
+    }
+    foreach ([
+        'auth_version' => 'INT UNSIGNED NOT NULL DEFAULT 0', 'totp_secret' => 'VARCHAR(64) NULL', 'totp_last' => 'INT UNSIGNED NOT NULL DEFAULT 0',
+        'recovery_codes' => 'TEXT NULL', 'reset_token' => 'CHAR(64) NULL', 'reset_expires' => 'DATETIME NULL',
+    ] as $column => $type) {
+        if (!db()->query("SHOW COLUMNS FROM admins LIKE '$column'")->fetch()) {
+            db()->exec("ALTER TABLE admins ADD $column $type");
+        }
+    }
+    member_install();
     cms_setting_write('cms_schema', (string) CMS_SCHEMA_VERSION);
 }
 

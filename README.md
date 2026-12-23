@@ -72,6 +72,8 @@ Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur
 | Actualités, Formations, Projets | Rédaction, brouillons, duplication, suivi des traductions |
 | Demandes | Recherche, filtres, statuts, notes internes, export CSV |
 | Infolettre | Abonnés, export avec lien de désabonnement (les envois se font hors du site) |
+| Membres | Registre : numéro, pôle, fonction, statut. Une adhésion acceptée y entre automatiquement |
+| Mon compte | Mot de passe et double authentification (application + codes de secours) |
 | Sauvegarde et données | Téléchargement de la base et des médias, suppression des anciennes demandes (super administrateur) |
 | Réglages, Comptes, Historique, Journal | Coordonnées, rôles, retour à une version précédente, traçabilité |
 
@@ -105,7 +107,7 @@ En cas de problème (DNS, certificat), vider `ADMIN_URL` : `/admin/` redevient a
 | VAL-12 Confidentialité et conservation | Outils prêts ; durée et texte à approuver par la Direction |
 | VAL-13 Déploiement et remise des accès | À confirmer en ligne |
 
-Prochaines étapes proposées : mot de passe oublié et double authentification, registre des membres, inscriptions aux événements.
+Prochaines étapes proposées : inscriptions aux événements.
 
 ## Structure
 

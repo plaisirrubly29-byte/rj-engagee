@@ -34,7 +34,11 @@ if (is_post()) {
     if ($id > 0) {
         db()->prepare('UPDATE admins SET name = ?, email = ?, role = ?, is_active = ? WHERE id = ?')->execute([$name, $email, $role, $active, $id]);
         if ($password !== '') {
-            db()->prepare('UPDATE admins SET password_hash = ? WHERE id = ?')->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+            set_admin_password($id, $password);
+        }
+        if (post('reset_2fa')) {
+            db()->prepare('UPDATE admins SET totp_secret = NULL, totp_last = 0, recovery_codes = NULL WHERE id = ?')->execute([$id]);
+            audit('2fa_off', $email);
         }
     } else {
         db()->prepare('INSERT INTO admins (name, email, role, is_active, password_hash) VALUES (?, ?, ?, ?, ?)')->execute([$name, $email, $role, $active, password_hash($password, PASSWORD_DEFAULT)]);
@@ -68,6 +72,9 @@ if ($edit): ?>
   <div class="mb-3"><label class="form-label" for="u-pass"><?= $edit['id'] ? 'Nouveau mot de passe' : 'Mot de passe' ?></label><input id="u-pass" type="password" name="password" class="form-control" minlength="10" autocomplete="new-password"<?= $edit['id'] ? '' : ' required' ?>>
     <div class="form-text"><?= $edit['id'] ? 'Laissez vide pour ne pas le changer. ' : '' ?>10 caractères minimum.</div></div>
   <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" role="switch" id="u-on" name="is_active" value="1"<?= $edit['is_active'] ? ' checked' : '' ?>><label class="form-check-label" for="u-on">Compte actif</label></div>
+  <?php if (!empty($edit['totp_secret'])): ?>
+  <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="u-2fa" name="reset_2fa" value="1"><label class="form-check-label" for="u-2fa">Désactiver la double authentification (téléphone perdu)</label></div>
+  <?php endif; ?>
   <button class="btn btn-primary">Enregistrer</button>
 </form>
 <?php else: ?>
@@ -77,7 +84,7 @@ if ($edit): ?>
   <li>
     <span class="adm-thumb"><strong><?= e(mb_strtoupper(mb_substr($r['name'], 0, 1))) ?></strong></span>
     <a class="adm-row-main" href="?edit=<?= (int) $r['id'] ?>"><strong><?= e($r['name']) ?></strong><small><?= e($r['email']) ?></small></a>
-    <span class="adm-row-tags"><span class="badge badge-soft badge-soft-primary"><?= e(ADMIN_ROLES[$r['role']][0]) ?></span><?php if (!$r['is_active']): ?><span class="badge badge-soft badge-soft-secondary">Désactivé</span><?php endif; ?></span>
+    <span class="adm-row-tags"><span class="badge badge-soft badge-soft-primary"><?= e(ADMIN_ROLES[$r['role']][0]) ?></span><?php if ($r['totp_secret']): ?><span class="badge badge-soft badge-soft-success">2 étapes</span><?php endif; ?><?php if (!$r['is_active']): ?><span class="badge badge-soft badge-soft-secondary">Désactivé</span><?php endif; ?></span>
     <span class="adm-row-acts text-secondary small">Vu <?= $r['last_login_at'] ? e(time_ago($r['last_login_at'])) : 'jamais' ?></span>
   </li>
   <?php endforeach; ?>

@@ -5,52 +5,75 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 if (is_admin_logged_in()) {
     redirect('admin/index.php');
 }
+cms_migrate();
+
+// Étape 2 : mot de passe déjà vérifié, code attendu pendant 10 minutes.
+$pending = $_SESSION['login_2fa'] ?? null;
+if ($pending && ($pending['until'] < time() || isset($_GET['cancel']))) {
+    unset($_SESSION['login_2fa']);
+    $pending = null;
+}
 
 $error = '';
 if (is_post()) {
     if (!verify_csrf($_POST['_csrf'] ?? null)) {
         $error = 'Session expirée.';
-    } elseif (!rate_limit('admin_login', 8, 900) || login_blocked()) {
-        $error = 'Trop de tentatives. Réessayez plus tard.';
-    } else {
-        $email = mb_strtolower(trim((string) post('email')));
-        $password = (string) post('password');
-        if (attempt_login($email, $password)) {
-            redirect('admin/index.php');
+    } elseif (login_blocked()) {
+        $error = 'Trop de tentatives. Réessayez dans 15 minutes.';
+    } elseif ($pending && isset($_POST['code'])) {
+        $stmt = db()->prepare('SELECT * FROM admins WHERE id = ? AND is_active = 1 AND auth_version = ?');
+        $stmt->execute([$pending['id'], $pending['v']]);
+        $admin = $stmt->fetch();
+        if (!$admin) {
+            unset($_SESSION['login_2fa']);
+            redirect('admin/login.php');
         }
-        $error = 'Identifiants incorrects.';
+        if (second_factor_blocked($admin['email'])) {
+            $error = 'Trop de codes incorrects. Réessayez dans 15 minutes.';
+        } elseif (!$admin['totp_secret'] || second_factor_ok($admin, (string) post('code'))) {
+            complete_login($admin);
+            redirect('admin/index.php');
+        } else {
+            audit('login_failed', 'Code : ' . $admin['email']);
+            $error = 'Code incorrect ou déjà utilisé.';
+        }
+    } elseif (!$pending) {
+        if (!rate_limit('admin_login', 8, 900)) {
+            $error = 'Trop de tentatives. Réessayez dans 15 minutes.';
+        } elseif (attempt_login((string) post('email'), (string) post('password'))) {
+            redirect(is_admin_logged_in() ? 'admin/index.php' : 'admin/login.php');
+        } else {
+            $error = 'Identifiants incorrects.';
+        }
     }
 }
+$loginTitle = $pending ? 'Vérification' : 'Tableau de bord';
+$loginLead = $pending ? 'Saisissez le code à 6 chiffres de votre application, ou un code de secours.' : 'Connexion administrateur';
+require __DIR__ . '/_login_top.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin — RJE</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="<?= e(asset('css/admin.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>" rel="stylesheet">
-</head>
-<body class="adm-login">
-  <div class="login-card">
-    <img src="<?= e(asset('img/logo-rje.png')) ?>" alt="Réseau Jeunesse Engagée" height="52" class="mb-4">
-    <h1 class="h4 mb-1">Tableau de bord</h1>
-    <p class="text-muted mb-4">Connexion administrateur</p>
-    <?php if ($notice = get_flash()): ?><div class="alert alert-<?= e($notice['type']) ?>"><?= e($notice['message']) ?></div><?php endif; ?>
-    <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
     <form method="post">
       <?= csrf_field() ?>
+      <?php if ($pending): ?>
       <div class="mb-3">
-        <label class="form-label">Courriel</label>
-        <input type="email" name="email" class="form-control" required autocomplete="username" autofocus>
+        <label class="form-label" for="l-code">Code</label>
+        <input id="l-code" name="code" class="form-control form-control-lg" required autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="14" autofocus>
+      </div>
+      <button class="btn btn-primary w-100" type="submit">Continuer</button>
+      <p class="small mt-3 mb-0"><a href="?cancel=1">Utiliser un autre compte</a></p>
+      <p class="small mt-2 mb-0 text-secondary">Téléphone perdu et plus de code de secours ? Un autre super administrateur peut désactiver la vérification depuis « Comptes ».</p>
+      <?php else: ?>
+      <div class="mb-3">
+        <label class="form-label" for="l-email">Courriel</label>
+        <input id="l-email" type="email" name="email" class="form-control" required autocomplete="username" autofocus>
       </div>
       <div class="mb-3">
-        <label class="form-label">Mot de passe</label>
-        <input type="password" name="password" class="form-control" required autocomplete="current-password">
+        <label class="form-label" for="l-pass">Mot de passe</label>
+        <input id="l-pass" type="password" name="password" class="form-control" required autocomplete="current-password">
       </div>
       <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+      <p class="small mt-3 mb-0 d-flex justify-content-between"><a href="<?= e(base_url('admin/forgot.php')) ?>">Mot de passe oublié ?</a><a href="<?= e(public_url('index.php')) ?>">Retour au site</a></p>
+      <?php endif; ?>
     </form>
-    <p class="small mt-3 mb-0"><a href="<?= e(public_url('index.php')) ?>">Retour au site</a></p>
-  </div>
+  </main>
 </body>
 </html>

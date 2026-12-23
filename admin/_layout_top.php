@@ -35,6 +35,9 @@ $adminNav = [
         ['formations', 'formations.php', 'Formations', 'book', 'formations', 0],
         ['projects', 'projects.php', 'Projets', 'rocket', 'projects', 0],
     ],
+    'Personnes' => [
+        ['members', 'members.php', 'Membres', 'users', 'memberships', 0],
+    ],
     'Demandes' => [
         ['memberships', 'memberships.php', 'Adhésions', 'user-plus', 'memberships', $adminPending('membership_requests', 'memberships')],
         ['formation_requests', 'formation_requests.php', 'Participation', 'inbox', 'formation_requests', $adminPending('formation_requests', 'formation_requests')],
@@ -115,7 +118,7 @@ window.RJE_CFG = <?= json_encode([
         <ul class="dropdown-menu dropdown-menu-end">
           <li class="px-3 py-1"><strong><?= e($user['name'] ?? '') ?></strong><br><small class="text-secondary"><?= e(ADMIN_ROLES[$user['role'] ?? ''][0] ?? '') ?></small></li>
           <li><hr class="dropdown-divider"></li>
-          <li><a class="dropdown-item" href="<?= e(base_url('admin/profile.php')) ?>">Mon compte et mot de passe</a></li>
+          <li><a class="dropdown-item" href="<?= e(base_url('admin/profile.php')) ?>">Mon compte et sécurité</a></li>
           <li><a class="dropdown-item" href="<?= e(public_url('index.php')) ?>" target="_blank">Voir le site</a></li>
           <li><a class="dropdown-item" href="<?= e(base_url('admin/logout.php')) ?>">Déconnexion</a></li>
         </ul>

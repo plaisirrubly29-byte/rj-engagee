@@ -316,13 +316,14 @@
         const img = f.fields.find((c) => c.type === 'image');
         const body = h('div', { class: 'fm-item-body' });
         const fill = () => { if (!body.childElementCount) body.append(...f.fields.map((c) => this.field(c, row))); };
-        const el = h('details', { class: `fm-item${row.visible === false ? ' is-off' : ''}` }, h('summary', {},
-          h('span', { class: 'fm-drag', title: 'Glisser pour déplacer' }, ico('drag')), img && row[img.name] ? h('img', { src: mediaUrl(row[img.name]), alt: '' }) : null, name,
-          h('span', { class: 'fm-item-acts', onclick: (e) => e.preventDefault() },
+        const details = h('details', {}, h('summary', {},
+          h('span', { class: 'fm-drag', title: 'Glisser pour déplacer' }, ico('drag')), img && row[img.name] ? h('img', { src: mediaUrl(row[img.name]), alt: '' }) : null, name), body);
+        const el = h('div', { class: `fm-item${row.visible === false ? ' is-off' : ''}` }, details,
+          h('span', { class: 'fm-item-acts' },
             iconBtn('up', 'Monter', () => move(i, i - 1), { disabled: i === 0 }), iconBtn('down', 'Descendre', () => move(i, i + 1), { disabled: i === rows.length - 1 }),
-            iconBtn('trash', 'Retirer', async () => { if (await confirmAsk(`Retirer « ${title(row)} » ?`, 'Retirer')) { rows.splice(i, 1); draw(); this.changed(); } }))), body);
-        if (this.open.has(row)) { el.open = true; fill(); }
-        el.addEventListener('toggle', () => { if (el.open) { this.open.add(row); fill(); } else this.open.delete(row); });
+            iconBtn('trash', 'Retirer', async () => { if (await confirmAsk(`Retirer « ${title(row)} » ?`, 'Retirer')) { rows.splice(i, 1); draw(); this.changed(); } })));
+        if (this.open.has(row)) { details.open = true; fill(); }
+        details.addEventListener('toggle', () => { if (details.open) { this.open.add(row); fill(); } else this.open.delete(row); });
         body.addEventListener('input', () => { name.textContent = title(row); });
         body.addEventListener('change', () => { name.textContent = title(row); el.classList.toggle('is-off', row.visible === false); });
         return el;

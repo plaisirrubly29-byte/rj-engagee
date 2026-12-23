@@ -62,7 +62,7 @@ require __DIR__ . '/_layout_top.php';
 
   <section class="adm-card mt-4">
     <h2 class="adm-h2 mt-0">Supprimer les anciennes demandes</h2>
-    <p>Supprime définitivement les demandes <strong>archivées</strong>, et les adhésions <strong>non retenues</strong>, qui n’ont plus bougé depuis la durée choisie. Les membres acceptés ne sont jamais concernés.</p>
+    <p>Supprime définitivement les demandes <strong>archivées</strong>, et les adhésions <strong>non retenues</strong>, qui n’ont plus bougé depuis la durée choisie. Le registre des membres n’est jamais concerné.</p>
     <form method="post">
       <?= csrf_field() ?><input type="hidden" name="do" value="purge">
       <label class="form-label" for="p-months">Sans activité depuis plus de</label>
