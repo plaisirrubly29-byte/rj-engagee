@@ -190,3 +190,6 @@
   .ed-top .ed-settings, .ed-top .ed-view { display: none; } .adm-top .adm-iconbtn { width: 2.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .adm-side { transition: none !important; } }
+
+.adm-req-delete { grid-column: 1 / -1; border-top: 1px solid var(--a-line); padding-top: .6rem; }
+.adm code { color: inherit; font-weight: 600; }

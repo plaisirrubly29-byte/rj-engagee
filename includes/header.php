@@ -26,14 +26,24 @@ $isHome = $currentPage === 'home';
   <meta name="description" content="<?= e($pageDescription) ?>">
   <meta name="theme-color" content="<?= e($theme['primary']) ?>">
   <title><?= e($pageTitle) ?></title>
+  <?php if (!empty($pageNoindex) || http_response_code() === 404): ?>
+  <meta name="robots" content="noindex">
+  <?php else:
+    $seoQuery = ['page' => $cmsRoute ?? $currentPage] + (isset($_GET['id']) ? ['id' => (int) $_GET['id']] : []);
+    $seoUrl = static fn (string $l): string => share_url(page_url($seoQuery['page'], array_diff_key($seoQuery, ['page' => 1]) + ['lang' => $l]));
+  ?>
+  <link rel="canonical" href="<?= e($seoUrl($lang)) ?>">
+  <?php foreach (CMS_LANGS as $l): ?>
+  <link rel="alternate" hreflang="<?= $l ?>" href="<?= e($seoUrl($l)) ?>">
+  <?php endforeach; ?>
+  <meta property="og:url" content="<?= e($seoUrl($lang)) ?>">
+  <?php endif; ?>
   <meta property="og:title" content="<?= e($pageTitle) ?>">
   <meta property="og:description" content="<?= e($pageDescription) ?>">
   <meta property="og:site_name" content="<?= e(t('brand.name')) ?>">
   <meta property="og:type" content="<?= empty($pageImage) ? 'website' : 'article' ?>">
-  <?php if (!empty($pageImage)): ?>
-  <meta property="og:image" content="<?= e(share_url($pageImage)) ?>">
+  <meta property="og:image" content="<?= e(share_url(!empty($pageImage) ? $pageImage : asset('img/youth-hero.jpg'))) ?>">
   <meta name="twitter:card" content="summary_large_image">
-  <?php endif; ?>
   <link rel="icon" href="<?= e(asset('img/logo-rje.png')) ?>" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

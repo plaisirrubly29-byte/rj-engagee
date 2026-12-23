@@ -29,7 +29,7 @@ require __DIR__ . '/../includes/header.php';
       <div class="col-md-6">
         <article class="premium-card accent-<?= $i % 3 === 0 ? 'violet' : ($i % 3 === 1 ? 'gold' : 'apricot') ?> h-100">
           <?php if ($coverUrl !== ''): ?>
-          <a class="premium-card-media" href="<?= e(page_url('formation', ['id' => $f['id']])) ?>">
+          <a class="premium-card-media" href="<?= e(page_url('formation', ['id' => $f['id']])) ?>" tabindex="-1" aria-hidden="true">
             <img src="<?= e($coverUrl) ?>" alt="" loading="lazy" width="640" height="400">
           </a>
           <?php endif; ?>

@@ -12,6 +12,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- Tables du CMS : recréées automatiquement à la première connexion admin (includes/cms.php).
+DROP TABLE IF EXISTS newsletter_subscribers;
 DROP TABLE IF EXISTS cms_revisions;
 DROP TABLE IF EXISTS cms_media;
 DROP TABLE IF EXISTS cms_blocks;

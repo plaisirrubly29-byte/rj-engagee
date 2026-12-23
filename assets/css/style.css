@@ -646,7 +646,7 @@ a:hover { color: var(--apricot-deep); }
 .info-card.tone-gold { --tone: #FBB62D; }
 .info-card.tone-apricot { --tone: #f27042; }
 .info-card.tone-violet { --tone: #3C1168; }
-.info-card.tone-teal { --tone: #1aa392; }
+.info-card.tone-teal { --tone: #0d7568; }
 
 .info-card::before {
   content: "";
@@ -771,7 +771,7 @@ a:hover { color: var(--apricot-deep); }
   z-index: 0;
 }
 .timeline-row {
-  --tone: #1aa392;
+  --tone: #0d7568;
   position: relative;
   display: grid;
   grid-template-columns: 1fr 44px 1fr;
@@ -781,8 +781,8 @@ a:hover { color: var(--apricot-deep); }
   z-index: 1;
 }
 .timeline-row:last-child { margin-bottom: 0; }
-.timeline-row.tone-teal { --tone: #1aa392; }
-.timeline-row.tone-blue { --tone: #3d7ecf; }
+.timeline-row.tone-teal { --tone: #0d7568; }
+.timeline-row.tone-blue { --tone: #2f69b3; }
 .timeline-row.tone-slate { --tone: #4a5f8a; }
 .timeline-row.tone-navy { --tone: #3C1168; }
 
@@ -797,7 +797,7 @@ a:hover { color: var(--apricot-deep); }
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: #9a93a8;
+  color: var(--muted);
 }
 .timeline-step-label strong {
   font-family: var(--display);
@@ -1047,7 +1047,7 @@ a:hover { color: var(--apricot-deep); }
 }
 .team-highlight p {
   margin: 0;
-  color: #9a93a8;
+  color: var(--muted);
   font-size: .92rem;
   line-height: 1.45;
 }
@@ -1580,7 +1580,7 @@ a:hover { color: var(--apricot-deep); }
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .1em;
-  color: var(--apricot);
+  color: #b5421a;
   margin-top: .2rem;
 }
 .news-rail-copy h3 {
@@ -2340,7 +2340,7 @@ a:hover { color: var(--apricot-deep); }
 }
 .pj-status.status-now {
   background: rgba(242, 112, 66, .14);
-  color: #c24a1f;
+  color: #b5421a;
 }
 .pj-status.status-next {
   background: rgba(251, 182, 45, .2);
@@ -2955,7 +2955,7 @@ a:hover { color: var(--apricot-deep); }
   font-weight: 800;
   font-size: .82rem;
   letter-spacing: .12em;
-  color: var(--apricot);
+  color: #b5421a;
 }
 .about-value-label {
   font-family: var(--display);
@@ -2999,7 +2999,7 @@ a:hover { color: var(--apricot-deep); }
 .about-domain-featured article.tone-gold { --tone: var(--gold); }
 .about-domain-featured article.tone-apricot { --tone: var(--apricot); }
 .about-domain-featured article.tone-violet { --tone: var(--violet-mid); }
-.about-domain-featured article.tone-teal { --tone: #1aa392; }
+.about-domain-featured article.tone-teal { --tone: #0d7568; }
 .about-domain-featured article:hover {
   transform: translateY(-4px);
   box-shadow: 0 22px 48px rgba(60, 17, 104, .1);

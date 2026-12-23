@@ -34,25 +34,16 @@ if (!validate_email($email)) {
     redirect($back);
 }
 
-$name = t('footer.news_subscriber');
-$subject = t('footer.news_subject');
-$message = t('footer.news_message');
-
 try {
-    $stmt = db()->prepare(
-        'INSERT INTO contact_messages
-        (full_name, email, subject, message, privacy_accepted, lang, ip_address)
-        VALUES (?, ?, ?, ?, 1, ?, ?)'
-    );
-    $stmt->execute([$name, $email, $subject, $message, current_lang(), client_ip()]);
-    $id = (int) db()->lastInsertId();
-    create_notification(
-        'contact',
-        'Abonnement newsletter',
-        $email,
-        'contact_messages',
-        $id
-    );
+    $subscriber = newsletter_subscribe($email, current_lang());
+    if ($subscriber) {
+        $mail = newsletter_welcome_mail($subscriber);
+        $sent = send_mail([$email], $mail['subject'], $mail['html'], $mail['text']);
+        if (!$sent['ok']) {
+            error_log('[RJE] Courriel de bienvenue infolettre : ' . $sent['error']);
+        }
+    }
+    // Même message si l'adresse était déjà inscrite : on ne révèle pas qui est abonné.
     flash('success', t('footer.news_success'));
 } catch (Throwable $e) {
     flash('danger', t('common.error'));

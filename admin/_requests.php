@@ -21,7 +21,12 @@ if (is_post()) {
     $stmt = db()->prepare("SELECT * FROM $table WHERE id = ?");
     $stmt->execute([$id]);
     $row = $stmt->fetch();
-    if ($row && in_array($status, $req['statuses'], true)) {
+    if ($row && post('delete') === '1') {
+        db()->prepare('DELETE FROM notifications WHERE related_table = ? AND related_id = ?')->execute([$table, $id]);
+        db()->prepare("DELETE FROM $table WHERE id = ?")->execute([$id]);
+        audit('request_delete', "$table ID $id"); // sans nom : la suppression doit être complète
+        flash('success', 'Demande supprimée définitivement.');
+    } elseif ($row && in_array($status, $req['statuses'], true)) {
         db()->prepare("UPDATE $table SET status = ?, admin_notes = ? WHERE id = ?")->execute([$status, $notes ?: null, $id]);
         db()->prepare('UPDATE notifications SET is_read = 1 WHERE related_table = ? AND related_id = ?')->execute([$table, $id]);
         audit($req['audit'], "ID $id -> $status");
@@ -136,6 +141,12 @@ $tab = static fn (string $s, string $label, int $n): string => '<a href="?' . e(
       <textarea id="nt-<?= $rid ?>" name="admin_notes" class="form-control" rows="3" placeholder="Visibles par l’équipe uniquement"><?= e((string) $r['admin_notes']) ?></textarea>
       <?= isset($req['form_extra']) ? $req['form_extra']($r) : '' ?>
       <button class="btn btn-primary mt-3" type="submit">Enregistrer</button>
+    </form>
+    <form method="post" action="<?= e(base_url($self)) ?>" class="adm-req-delete" data-ask="Supprimer définitivement cette demande et toutes ses informations ?">
+      <?= csrf_field() ?>
+      <input type="hidden" name="id" value="<?= $rid ?>"><input type="hidden" name="delete" value="1">
+      <input type="hidden" name="back_status" value="<?= e($status) ?>"><input type="hidden" name="back_q" value="<?= e($q) ?>">
+      <button class="btn btn-link text-danger px-0" type="submit"><?= icon('trash', 16) ?> Supprimer définitivement</button>
     </form>
   </div>
 </details>

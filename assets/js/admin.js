@@ -119,7 +119,7 @@
       const isImg = m.mime.startsWith('image/');
       const visual = isImg ? h('img', { src: m.url, alt: '', loading: 'lazy' }) : h('span', { class: 'md-file' }, 'PDF');
       if (onPick) return h('button', { type: 'button', class: 'md-item', onclick: () => onPick(m.path), 'aria-label': `Choisir ${m.name}` }, visual, h('small', {}, m.name));
-      return h('figure', { class: 'md-item' }, h('a', { href: m.url, target: '_blank', rel: 'noopener' }, visual),
+      return h('figure', { class: 'md-item' }, h('a', { href: m.url, target: '_blank', rel: 'noopener', 'aria-label': `Ouvrir ${m.name}` }, visual),
         h('figcaption', {}, h('span', {}, h('small', { title: m.name }, m.name), h('small', { class: 'text-secondary' }, fmtSize(m.size) + (m.width ? `, ${m.width}×${m.height}` : ''))),
           m.id ? h('span', { class: 'md-acts' },
             iconBtn('link', 'Copier l’adresse', async () => { try { await navigator.clipboard.writeText(new URL(m.url, new URL(window.RJE_CFG.site || '/', location.href)).href); toast('Adresse copiée.'); } catch (e) { toast('Copie impossible dans ce navigateur.', 'error'); } }),
@@ -218,7 +218,7 @@
         input.value = get();
       } else if (f.type === 'image') input = this.image(id, get, set);
       else if (f.type === 'link') input = this.link(id, get, set);
-      else if (f.type === 'rich') input = this.rich(id, get, set);
+      else if (f.type === 'rich') { input = this.rich(id, get, set); input.querySelector('[role=textbox]').setAttribute('aria-label', f.label); }
       else if (f.type === 'color') {
         const text = h('input', { type: 'text', class: 'form-control', value: get(), maxlength: 7, 'aria-label': `${f.label}, code hexadécimal`, oninput: (e) => { if (/^#[0-9a-f]{6}$/i.test(e.target.value)) { color.value = e.target.value; set(e.target.value); } } });
         const color = h('input', { type: 'color', id, class: 'form-control form-control-color', value: get() || '#000000', oninput: (e) => { text.value = e.target.value; set(e.target.value); } });
@@ -421,6 +421,11 @@
       try { finish(await api('image.save', { path: img.dataset.siteImage, value }), true); } catch (err) { toast(err.message, 'error'); }
     }
   });
+  // Formulaires classiques qui suppriment : confirmation avant l'envoi.
+  document.querySelectorAll('form[data-ask]').forEach((f) => f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (await confirmAsk(f.dataset.ask)) f.submit();
+  }));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') document.body.classList.remove('side-open'); });
   document.querySelectorAll('[data-goto]').forEach((s) => s.addEventListener('change', () => { location.href = s.dataset.goto + encodeURIComponent(s.value); }));
 

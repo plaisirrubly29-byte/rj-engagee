@@ -40,12 +40,14 @@ $adminNav = [
         ['formation_requests', 'formation_requests.php', 'Participation', 'inbox', 'formation_requests', $adminPending('formation_requests', 'formation_requests')],
         ['partnerships', 'partnerships.php', 'Partenariats', 'handshake', 'partnerships', $adminPending('partnership_requests', 'partnerships')],
         ['contacts', 'contacts.php', 'Messages', 'mail', 'contacts', $adminPending('contact_messages', 'contacts')],
+        ['newsletter', 'newsletter.php', 'Infolettre', 'news', 'newsletter', 0],
     ],
     'Administration' => [
         ['settings', 'settings.php', 'Réglages', 'settings', 'settings', 0],
         ['users', 'users.php', 'Comptes', 'shield', 'users', 0],
         ['history', 'history.php', 'Historique', 'history', 'history', 0],
         ['audit', 'audit.php', 'Journal', 'log', 'audit', 0],
+        ['data', 'data.php', 'Sauvegarde et données', 'download', 'data', 0],
         ['mail_test', 'mail_test.php', 'Test courriel', 'mail', 'settings', 0],
     ],
 ];

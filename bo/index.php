@@ -42,6 +42,11 @@ if (preg_match('~^(?:assets|uploads)/~', $path)) {
     exit;
 }
 
+if ($path === 'robots.txt') {
+    header('Content-Type: text/plain; charset=utf-8');
+    exit("User-agent: *\nDisallow: /\n");
+}
+
 // Les scripts ciblés se croient à leur place habituelle : adresses et contrôles d'accès restent identiques.
 if (preg_match('~^handlers/([a-z][a-z_]*)\.php$~', $path, $m)) {
     $script = "handlers/$m[1].php";

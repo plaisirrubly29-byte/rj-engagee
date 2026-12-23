@@ -13,9 +13,34 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^(config|sql|includes)/ - [F,L]
+  # Rien de caché (.git, .env…) ni de technique ; .well-known sert au certificat SSL.
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+  RewriteRule ^(config|sql|includes|lang|pages|storage)(/|$) - [F,L]
+  RewriteRule ^[^/]+\.(md|docx|sql|log|zip|bak)$ - [F,L,NC]
+  RewriteRule ^(LICENSE|CTO_.*\.pdf)$ - [F,L,NC]
 
   # Back-office : bo.rj-engagee.com, si le sous-domaine pointe sur ce dossier.
   RewriteCond %{HTTP_HOST} ^bo\. [NC]
-  RewriteRule !^(bo/index\.php|assets/.*|uploads/.*)$ bo/index.php [L]
+  RewriteRule !^(\.well-known/.*|bo/index\.php|assets/.*|uploads/.*)$ bo/index.php [L]
+
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^robots\.txt$ sitemap.php?robots=1 [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Les feuilles de style et scripts portent un numéro de version dans leur adresse.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
 </IfModule>

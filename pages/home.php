@@ -146,10 +146,10 @@ require __DIR__ . '/../includes/header.php';
   <div class="container">
     <div class="text-center services-head">
       <p class="section-kicker"><?= e(t('brand.slogan')) ?></p>
-      <h2 class="section-title"><?= e(t('home.pillars_title')) ?></h2>
+      <h2 class="section-title" id="pillars-title"><?= e(t('home.pillars_title')) ?></h2>
       <p class="section-lead mx-auto"><?= e(t('about.lead')) ?></p>
     </div>
-    <div class="pillars-viewport">
+    <div class="pillars-viewport" tabindex="0" role="region" aria-labelledby="pillars-title">
       <div class="pillars-track">
       <?php
       $pillars = [

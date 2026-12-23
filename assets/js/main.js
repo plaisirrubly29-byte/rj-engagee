@@ -109,7 +109,7 @@
     };
 
     refresh();
-    window.setInterval(refresh, 10000);
+    window.setInterval(() => { if (!document.hidden) refresh(); }, 60000);
   }
 
   const typeTitle = document.querySelector('[data-typewriter]');

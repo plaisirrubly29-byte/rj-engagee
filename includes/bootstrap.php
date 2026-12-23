@@ -37,6 +37,7 @@ require_once __DIR__ . '/mailer.php';
 require_once __DIR__ . '/mail_templates.php';
 require_once __DIR__ . '/cms.php';
 require_once __DIR__ . '/cms_blocks.php';
+require_once __DIR__ . '/newsletter.php';
 
 /**
  * Connexion PDO (lazy)
@@ -108,6 +109,13 @@ function public_url(string $path = ''): string
         $site = ($https ? 'https://' : 'http://') . preg_replace(['/[^A-Za-z0-9.\-:]/', '/^bo\./i'], '', (string) $_SERVER['HTTP_HOST']);
     }
     return $site . '/' . ltrim($path, '/');
+}
+
+/** Comme public_url(), toujours avec le domaine (courriels, exports). */
+function public_absolute_url(string $path): string
+{
+    $url = public_url($path);
+    return preg_match('~^https?://~', $url) ? $url : absolute_url($path);
 }
 
 function base_url(string $path = ''): string

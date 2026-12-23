@@ -59,7 +59,7 @@ function admin_can(string $permission): bool
         return true;
     }
     $matrix = [
-        'communication' => ['dashboard', 'news', 'pages', 'media', 'history', 'contacts', 'partnerships', 'notifications'],
+        'communication' => ['dashboard', 'news', 'pages', 'media', 'history', 'contacts', 'newsletter', 'partnerships', 'notifications'],
         'memberships' => ['dashboard', 'memberships', 'notifications'],
         'projects' => ['dashboard', 'formations', 'projects', 'formation_requests', 'media', 'history', 'notifications'],
     ];

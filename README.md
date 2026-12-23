@@ -71,6 +71,8 @@ Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur
 | Apparence | Couleurs, police, logo, avec aperçu |
 | Actualités, Formations, Projets | Rédaction, brouillons, duplication, suivi des traductions |
 | Demandes | Recherche, filtres, statuts, notes internes, export CSV |
+| Infolettre | Abonnés, export avec lien de désabonnement (les envois se font hors du site) |
+| Sauvegarde et données | Téléchargement de la base et des médias, suppression des anciennes demandes (super administrateur) |
 | Réglages, Comptes, Historique, Journal | Coordonnées, rôles, retour à une version précédente, traçabilité |
 
 Les rôles (`includes/auth.php`, `admin_can`) sont vérifiés sur chaque page et chaque action.
@@ -92,6 +94,18 @@ En cas de problème (DNS, certificat), vider `ADMIN_URL` : `/admin/` redevient a
 - Ajouter un type de bloc : `includes/cms_blocks.php`.
 - Les médias envoyés sont dans `uploads/` (hors Git, accès en écriture nécessaire). **À sauvegarder avec la base.**
 - Courriels : `.env`, puis Admin → Test courriel.
+
+## État par rapport au cahier des charges (§13)
+
+| Critère | État |
+|---|---|
+| VAL-01, 03, 04, 05, 06, 07, 09, 10, 11 | Testé en local |
+| VAL-02 Contenus institutionnels | À valider par la Direction |
+| VAL-08 Notifications et courriels | Tableau de bord testé ; envoi réel à vérifier en ligne (Admin → Test courriel) |
+| VAL-12 Confidentialité et conservation | Outils prêts ; durée et texte à approuver par la Direction |
+| VAL-13 Déploiement et remise des accès | À confirmer en ligne |
+
+Prochaines étapes proposées : mot de passe oublié et double authentification, registre des membres, inscriptions aux événements.
 
 ## Structure
 
