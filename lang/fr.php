@@ -113,6 +113,7 @@ return [
                 ['name' => 'Kerline Jean-Paul', 'role' => 'Coordonnatrice adjointe', 'photo' => 'img/kerline-jean-paul.jpeg'],
                 ['name' => 'Lens Gaoudy Joseph', 'role' => 'Responsable de communication', 'photo' => 'img/lens-gaoudy-joseph.jpeg'],
                 ['name' => 'Rubly Plaisir', 'role' => 'CTO / Responsable IT', 'photo' => 'img/rubly-plaisir.jpeg'],
+                ['name' => 'Bénédict de St-Juste', 'role' => 'Responsable du Pôle Culturel', 'photo' => 'img/benedict-de-st-juste.jpeg'],
             ],
         ],
     ],

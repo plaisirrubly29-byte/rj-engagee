@@ -113,6 +113,7 @@ return [
                 ['name' => 'Kerline Jean-Paul', 'role' => 'Kowòdinatris adjwen', 'photo' => 'img/kerline-jean-paul.jpeg'],
                 ['name' => 'Lens Gaoudy Joseph', 'role' => 'Responsab kominikasyon', 'photo' => 'img/lens-gaoudy-joseph.jpeg'],
                 ['name' => 'Rubly Plaisir', 'role' => 'CTO / Responsab IT', 'photo' => 'img/rubly-plaisir.jpeg'],
+                ['name' => 'Bénédict de St-Juste', 'role' => 'Responsab Pòl Kiltirèl', 'photo' => 'img/benedict-de-st-juste.jpeg'],
             ],
         ],
     ],
