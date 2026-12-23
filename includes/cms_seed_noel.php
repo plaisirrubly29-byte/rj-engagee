@@ -42,20 +42,20 @@ function cms_seed_noel(): void
         'Noël avec le RJE : une fête pleine de sourires',
         'Nwèl ak RJE: yon fèt plen souri',
         'Christmas with RJE: a celebration full of smiles',
-        'Jeux, animations et partage : retour en images sur notre activité de Noël avec les enfants, un grand succès pour toute l’équipe.',
-        'Jwèt, animasyon ak pataj: gade foto aktivite Nwèl nou te fè ak timoun yo, yon gwo siksè pou tout ekip la.',
-        'Games, activities and sharing: a look back in pictures at our Christmas event with the children, a great success for the whole team.',
-        '<p>Le Réseau Jeunesse Engagée vient de réaliser son activité de Noël, et ce fut un grand succès. Enfants, jeunes et membres de l’équipe se sont retrouvés pour célébrer ensemble, dans la joie et la bonne humeur.</p>'
+        'Jeux, animations et partage : retour en images sur notre activité de Noël à Delmas 89 avec plus de 100 enfants, un grand succès pour toute l’équipe.',
+        'Jwèt, animasyon ak pataj: gade foto aktivite Nwèl nou te fè nan Dèlma 89 ak plis pase 100 timoun, yon gwo siksè pou tout ekip la.',
+        'Games, activities and sharing: a look back in pictures at our Christmas event in Delmas 89 with more than 100 children, a great success for the whole team.',
+        '<p>Le Réseau Jeunesse Engagée vient de réaliser son activité de Noël à Delmas 89, et ce fut un grand succès. Plus de 100 enfants, des jeunes et les membres de l’équipe se sont retrouvés pour célébrer ensemble, dans la joie et la bonne humeur.</p>'
         . '<h2>Jouer, partager, être ensemble</h2><p>Jeux, animations et moments de complicité ont rythmé la fête. Autour des enfants, nos membres étaient mobilisés pour faire vivre ce que nous défendons : la solidarité, l’esprit d’équipe et l’engagement au service de la communauté.</p>'
         . '<h2>La fête en images</h2>' . $photos(0)
         . '<h2>Merci !</h2><p>Merci aux enfants, aux familles, aux membres du RJE et à toutes les personnes qui ont rendu ce moment possible. Joyeuses fêtes à toutes et à tous !</p><p>Vous voulez vivre la prochaine aventure avec nous ? <a href="page:join">Devenez membre du RJE</a>.</p>'
         . '<p><em>Crédits photo : Christina Juliana Vilmé et jeeV Promo Haïti.</em></p>',
-        '<p>Rezo Jènès Angaje fèk reyalize aktivite Nwèl li, e se te yon gwo siksè. Timoun, jèn ak manm ekip la te rasanble pou fete ansanm, nan lajwa ak bòn imè.</p>'
+        '<p>Rezo Jènès Angaje fèk reyalize aktivite Nwèl li nan Dèlma 89, e se te yon gwo siksè. Plis pase 100 timoun, jèn ak manm ekip la te rasanble pou fete ansanm, nan lajwa ak bòn imè.</p>'
         . '<h2>Jwe, pataje, viv ansanm</h2><p>Jwèt, animasyon ak bèl moman te mete anbyans nan fèt la. Manm nou yo te mobilize bò kote timoun yo pou bay valè nou yo lavi: solidarite, lespri ekip ak angajman nan sèvis kominote a.</p>'
         . '<h2>Fèt la an foto</h2>' . $photos(1)
         . '<h2>Mèsi !</h2><p>Mèsi ak timoun yo, fanmi yo, manm RJE yo ak tout moun ki te fè moman sa a posib. Bòn fèt pou nou tout !</p><p>Ou vle viv pwochen avanti a avèk nou? <a href="page:join">Vin manm RJE</a>.</p>'
         . '<p><em>Kredi foto: Christina Juliana Vilmé ak jeeV Promo Haïti.</em></p>',
-        '<p>Réseau Jeunesse Engagée has just held its Christmas event, and it was a great success. Children, young people and team members came together to celebrate in joy and good spirits.</p>'
+        '<p>Réseau Jeunesse Engagée has just held its Christmas event in Delmas 89, and it was a great success. More than 100 children, young people and team members came together to celebrate in joy and good spirits.</p>'
         . '<h2>Playing, sharing, being together</h2><p>Games, activities and moments of connection filled the celebration. Our members were there alongside the children, bringing to life what we stand for: solidarity, teamwork and service to the community.</p>'
         . '<h2>The celebration in pictures</h2>' . $photos(2)
         . '<h2>Thank you!</h2><p>Thank you to the children, the families, the RJE members and everyone who made this moment possible. Happy holidays to all!</p><p>Want to join us for the next adventure? <a href="page:join">Become an RJE member</a>.</p>'
