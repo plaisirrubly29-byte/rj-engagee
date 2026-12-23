@@ -50,7 +50,7 @@ if (is_post()) {
       </div>
       <button class="btn btn-primary w-100" type="submit">Se connecter</button>
     </form>
-    <p class="small mt-3 mb-0"><a href="<?= e(base_url('index.php')) ?>">Retour au site</a></p>
+    <p class="small mt-3 mb-0"><a href="<?= e(public_url('index.php')) ?>">Retour au site</a></p>
   </div>
 </body>
 </html>

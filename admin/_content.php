@@ -22,11 +22,11 @@ if (isset($_GET['edit'])) {
         $row = ['published_at' => date('Y-m-d')];
     }
     $adminTitle = $id ? 'Modifier' : $content['new'];
-    $public = $id && $row['status'] === 'published' ? page_url(...match ($table) {
+    $public = $id && $row['status'] === 'published' ? public_url('index.php?' . http_build_query((static fn (string $p, array $q): array => ['page' => $p] + $q)(...match ($table) {
         'news' => ['article', ['id' => $id]],
         'formations' => ['formation', ['id' => $id]],
         default => ['projects', []],
-    }) : null;
+    }))) : null;
     $adminActions = '<a class="btn btn-link px-0" href="' . e(base_url("admin/$table.php")) . '">← ' . e($content['title']) . '</a>'
         . ($public ? '<a class="btn btn-outline-secondary ms-auto" target="_blank" href="' . e($public) . '">Voir sur le site</a>' : '');
     require __DIR__ . '/_layout_top.php';

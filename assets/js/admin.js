@@ -122,7 +122,7 @@
       return h('figure', { class: 'md-item' }, h('a', { href: m.url, target: '_blank', rel: 'noopener' }, visual),
         h('figcaption', {}, h('span', {}, h('small', { title: m.name }, m.name), h('small', { class: 'text-secondary' }, fmtSize(m.size) + (m.width ? `, ${m.width}×${m.height}` : ''))),
           m.id ? h('span', { class: 'md-acts' },
-            iconBtn('link', 'Copier l’adresse', async () => { try { await navigator.clipboard.writeText(new URL(m.url, location.href).href); toast('Adresse copiée.'); } catch (e) { toast('Copie impossible dans ce navigateur.', 'error'); } }),
+            iconBtn('link', 'Copier l’adresse', async () => { try { await navigator.clipboard.writeText(new URL(m.url, new URL(window.RJE_CFG.site || '/', location.href)).href); toast('Adresse copiée.'); } catch (e) { toast('Copie impossible dans ce navigateur.', 'error'); } }),
             iconBtn('trash', 'Supprimer', async () => {
               if (!await confirmAsk(`Supprimer « ${m.name} » ? Cette suppression est définitive.`)) return;
               try { toast((await api('media.delete', { id: m.id })).message); items = items.filter((x) => x !== m); render(); } catch (e) { toast(e.message, 'error'); }

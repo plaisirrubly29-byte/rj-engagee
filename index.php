@@ -7,6 +7,11 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
+// Sur le sous-domaine du back-office, le site ne sert qu'à l'éditeur et aux aperçus.
+if (on_admin_host() && !(admin_can('pages') && (isset($_GET['cms_edit']) || isset($_GET['preview'])))) {
+    redirect(public_url('index.php?' . http_build_query($_GET)));
+}
+
 $page = preg_replace('/[^a-z0-9_-]/i', '', (string) ($_GET['page'] ?? 'home')) ?: 'home';
 $allowed = [
     'home', 'about', 'charter', 'formations', 'formation',

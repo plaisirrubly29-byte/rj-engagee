@@ -75,6 +75,15 @@ Protection : CSRF, honeypot anti-spam, rate limiting session, validation serveur
 
 Les rôles (`includes/auth.php`, `admin_can`) sont vérifiés sur chaque page et chaque action.
 
+### Back-office sur `bo.rj-engagee.com`
+
+1. hPanel → Sous-domaines : créer `bo` pour `rj-engagee.com`, sur le dossier **`bo`** du site (ou sur le dossier du site lui-même : les deux fonctionnent).
+2. hPanel → SSL : vérifier que le certificat couvre `bo.rj-engagee.com`.
+3. Ouvrir `https://bo.rj-engagee.com` : la page de connexion doit s’afficher.
+4. Seulement ensuite, dans `.env` : `ADMIN_URL=https://bo.rj-engagee.com` (et `SITE_URL=https://rj-engagee.com`). `/admin/` redirige alors vers le sous-domaine, comme les liens des courriels.
+
+En cas de problème (DNS, certificat), vider `ADMIN_URL` : `/admin/` redevient accessible. La connexion n’est pas partagée entre les deux domaines ; le bouton « Modifier cette page » n’apparaît donc plus sur le site public. Le point d’entrée est `bo/index.php`.
+
 ### Fonctionnement du CMS
 
 - `lang/*.php` et `pages/*.php` restent les valeurs d’origine. La base ne garde que les modifications (tables `cms_*`, `settings`).
@@ -90,6 +99,7 @@ Les rôles (`includes/auth.php`, `admin_can`) sont vérifiés sur chaque page et
 REJ/
   admin/          Tableau de bord
   assets/         CSS & JS
+  bo/             Entrée du sous-domaine bo.rj-engagee.com
   uploads/        Médias envoyés depuis l’admin
   config/         Config app + DB
   handlers/       Traitement formulaires

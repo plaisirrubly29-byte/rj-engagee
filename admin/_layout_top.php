@@ -70,6 +70,7 @@ $assetV = static fn (string $p): string => e(base_url('assets/' . $p)) . '?v=' .
 window.RJE_CFG = <?= json_encode([
     'api' => base_url('admin/api.php'),
     'base' => base_url(''),
+    'site' => public_url(''),
     'csrf' => csrf_token(),
     'links' => admin_can('pages') || admin_can('settings') ? cms_link_options() : (object) [],
     'canMedia' => admin_can('media'),
@@ -104,7 +105,7 @@ window.RJE_CFG = <?= json_encode([
     <button class="adm-iconbtn adm-burger" type="button" data-side-toggle aria-controls="adm-side" aria-label="Ouvrir le menu"><?= icon('menu') ?></button>
     <h1><?= e($adminTitle ?? 'Admin') ?></h1>
     <div class="adm-top-tools">
-      <a class="adm-iconbtn d-none d-sm-inline-grid" href="<?= e(base_url('index.php')) ?>" target="_blank" title="Voir le site" aria-label="Voir le site"><?= icon('external') ?></a>
+      <a class="adm-iconbtn d-none d-sm-inline-grid" href="<?= e(public_url('index.php')) ?>" target="_blank" title="Voir le site" aria-label="Voir le site"><?= icon('external') ?></a>
       <button class="adm-iconbtn" type="button" data-theme-toggle title="Clair ou sombre" aria-label="Changer de thème clair ou sombre"><?= icon('moon') ?></button>
       <a class="adm-iconbtn adm-bell" href="<?= e(base_url('admin/notifications.php')) ?>" title="Notifications" aria-label="Notifications<?= $notifUnread ? " : $notifUnread non lues" : '' ?>"><?= icon('bell') ?><?php if ($notifUnread): ?><span><?= min(99, $notifUnread) ?></span><?php endif; ?></a>
       <div class="dropdown">
@@ -113,7 +114,7 @@ window.RJE_CFG = <?= json_encode([
           <li class="px-3 py-1"><strong><?= e($user['name'] ?? '') ?></strong><br><small class="text-secondary"><?= e(ADMIN_ROLES[$user['role'] ?? ''][0] ?? '') ?></small></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="<?= e(base_url('admin/profile.php')) ?>">Mon compte et mot de passe</a></li>
-          <li><a class="dropdown-item" href="<?= e(base_url('index.php')) ?>" target="_blank">Voir le site</a></li>
+          <li><a class="dropdown-item" href="<?= e(public_url('index.php')) ?>" target="_blank">Voir le site</a></li>
           <li><a class="dropdown-item" href="<?= e(base_url('admin/logout.php')) ?>">Déconnexion</a></li>
         </ul>
       </div>

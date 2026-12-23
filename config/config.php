@@ -10,6 +10,8 @@ return [
     'app_name' => 'Réseau Jeunesse Engagée',
     'app_short' => 'RJE',
     'base_url' => '', // auto-détecté si vide
+    // Adresse du back-office. Une fois définie, /admin/ y redirige (voir README).
+    'admin_url' => rtrim(rje_env('ADMIN_URL', ''), '/'),
     'default_lang' => 'fr',
     'supported_langs' => ['fr', 'ht', 'en'],
     'timezone' => 'America/Port-au-Prince',

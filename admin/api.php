@@ -185,7 +185,7 @@ try {
         throw new ApiError('Votre session a expiré. Reconnectez-vous.', 401);
     }
     if (!is_post() || !verify_csrf($_SERVER['HTTP_X_CSRF'] ?? null)) {
-        throw new ApiError('Session expirée. Rechargez la page.', 419);
+        throw new ApiError('Session expirée. Rechargez la page.', 403);
     }
     cms_migrate();
 

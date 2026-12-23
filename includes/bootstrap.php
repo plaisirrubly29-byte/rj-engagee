@@ -10,6 +10,16 @@ $dbConfig = require __DIR__ . '/../config/database.php';
 
 date_default_timezone_set($config['timezone']);
 
+// Back-office sur son propre sous-domaine (ADMIN_URL) : l'ancienne adresse /admin/ y renvoie.
+if (on_admin_host()) {
+    header('X-Robots-Tag: noindex, nofollow');
+} elseif ($config['admin_url'] !== '' && basename(dirname($_SERVER['SCRIPT_NAME'] ?? '')) === 'admin') {
+    $target = basename($_SERVER['SCRIPT_NAME']);
+    $query = (string) ($_SERVER['QUERY_STRING'] ?? '');
+    header('Location: ' . $config['admin_url'] . '/' . ($target === 'index.php' ? '' : $target) . ($query !== '' ? '?' . $query : ''), true, 302);
+    exit;
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_name($config['session_name']);
     session_set_cookie_params([
@@ -77,8 +87,34 @@ function app_config(?string $key = null, mixed $default = null): mixed
     return $value;
 }
 
+/** Vrai quand la page est demandée sur le sous-domaine du back-office. */
+function on_admin_host(): bool
+{
+    global $config;
+    $host = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    $configured = strtolower((string) parse_url($config['admin_url'], PHP_URL_HOST));
+    return $configured !== '' ? $host === $configured : str_starts_with($host, 'bo.');
+}
+
+/** Adresse d'une page du site public, y compris depuis le sous-domaine du back-office. */
+function public_url(string $path = ''): string
+{
+    if (!on_admin_host()) {
+        return base_url($path);
+    }
+    $site = rtrim((string) app_config('mail.site_url', ''), '/');
+    if ($site === '') {
+        $https = ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+        $site = ($https ? 'https://' : 'http://') . preg_replace(['/[^A-Za-z0-9.\-:]/', '/^bo\./i'], '', (string) $_SERVER['HTTP_HOST']);
+    }
+    return $site . '/' . ltrim($path, '/');
+}
+
 function base_url(string $path = ''): string
 {
+    if (on_admin_host() && preg_match('~^/?admin/(.*)$~s', $path, $m)) {
+        return '/' . preg_replace('~^index\.php~', '', $m[1]);
+    }
     $configured = trim((string) app_config('base_url', ''));
     if ($configured === '') {
         $script = $_SERVER['SCRIPT_NAME'] ?? '';

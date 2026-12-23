@@ -138,7 +138,7 @@ $socialFallback = page_url('contact');
 <script src="<?= e(asset('js/main.js')) ?>?v=<?= filemtime(__DIR__ . '/../assets/js/main.js') ?>"></script>
 <?php if (cms_edit_mode()): ?>
 <script src="<?= e(asset('js/cms-bridge.js')) ?>?v=<?= filemtime(__DIR__ . '/../assets/js/cms-bridge.js') ?>"></script>
-<?php elseif (admin_can('pages')): ?>
+<?php elseif (admin_can('pages') && !on_admin_host()): ?>
 <a class="cms-edit-fab" href="<?= e(base_url('admin/editor.php?page=' . rawurlencode($cmsRoute ?? 'home'))) ?>">Modifier cette page</a>
 <?php endif; ?>
 </body>

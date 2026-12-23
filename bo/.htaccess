@@ -1,0 +1,6 @@
+# Sous-domaine du back-office : toutes les adresses passent par index.php.
+Options -Indexes
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule !^index\.php$ index.php [L]
+</IfModule>

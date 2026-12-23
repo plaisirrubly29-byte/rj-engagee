@@ -14,4 +14,8 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteRule ^(config|sql|includes)/ - [F,L]
+
+  # Back-office : bo.rj-engagee.com, si le sous-domaine pointe sur ce dossier.
+  RewriteCond %{HTTP_HOST} ^bo\. [NC]
+  RewriteRule !^(bo/index\.php|assets/.*|uploads/.*)$ bo/index.php [L]
 </IfModule>
