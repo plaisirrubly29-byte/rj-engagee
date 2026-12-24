@@ -60,7 +60,7 @@ require __DIR__ . '/../includes/header.php';
         </form>
       </aside>
     </div>
-    <script>
+    <script nonce="<?= csp_nonce() ?>">
     if (navigator.clipboard) document.querySelectorAll('[data-copy]').forEach((b) => {
       const label = b.textContent; b.hidden = false;
       b.addEventListener('click', () => navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent).then(() => { b.textContent = <?= json_encode(t('donate.copied'), JSON_HEX_TAG | JSON_UNESCAPED_UNICODE) ?>; setTimeout(() => { b.textContent = label; }, 2000); }).catch(() => {}));

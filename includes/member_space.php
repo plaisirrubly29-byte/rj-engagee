@@ -23,16 +23,6 @@ function member_space_install(): void
         }
     }
     db()->exec('UPDATE members m JOIN membership_requests r ON r.id = m.request_id SET m.lang = r.lang WHERE m.last_seen_at IS NULL');
-    db()->exec("CREATE TABLE IF NOT EXISTS member_codes (
-        email VARCHAR(190) NOT NULL,
-        code_hash VARCHAR(255) NOT NULL,
-        tries TINYINT UNSIGNED NOT NULL DEFAULT 0,
-        expires_at DATETIME NOT NULL,
-        sent_at DATETIME NOT NULL,
-        hour_start DATETIME NOT NULL,
-        hour_count TINYINT UNSIGNED NOT NULL DEFAULT 1,
-        PRIMARY KEY (email)
-    )$engine");
     db()->exec("CREATE TABLE IF NOT EXISTS member_sessions (
         token_hash CHAR(64) NOT NULL,
         member_id INT UNSIGNED NOT NULL,
@@ -66,28 +56,30 @@ function members_by_email(string $email): array
     return $stmt->fetchAll();
 }
 
-/** Envoie un code valable 15 minutes. Sans effet si l'adresse est inconnue ou si un code vient de partir. */
-function member_send_code(string $email): void
+/**
+ * Prépare un code valable 15 minutes, connu seulement du navigateur qui l'a demandé :
+ * un inconnu ne peut ni épuiser les essais d'un membre, ni deviner son code depuis un autre appareil.
+ */
+function member_new_code(string $email): ?string
 {
-    $members = members_by_email($email);
-    if (!$members) {
-        return;
+    $saved = $_SESSION['member_code'] ?? null;
+    if ($saved && $saved['email'] === $email && $saved['until'] > time() + 840) {
+        return null; // demandé il y a moins d'une minute : le code déjà parti reste le bon
     }
     $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-    $hash = password_hash($code, PASSWORD_DEFAULT);
-    // Au plus un code par minute et cinq par heure : 25 essais par heure sur un million.
-    $stmt = db()->prepare('UPDATE member_codes SET
-            hour_count = IF(hour_start < DATE_SUB(NOW(), INTERVAL 1 HOUR), 1, hour_count + 1),
-            hour_start = IF(hour_start < DATE_SUB(NOW(), INTERVAL 1 HOUR), NOW(), hour_start),
-            code_hash = ?, tries = 0, expires_at = DATE_ADD(NOW(), INTERVAL 15 MINUTE), sent_at = NOW()
-        WHERE email = ? AND sent_at < DATE_SUB(NOW(), INTERVAL 1 MINUTE) AND (hour_count < 5 OR hour_start < DATE_SUB(NOW(), INTERVAL 1 HOUR))');
-    $stmt->execute([$hash, $email]);
-    if (!$stmt->rowCount()) {
-        $stmt = db()->prepare('INSERT IGNORE INTO member_codes (email, code_hash, expires_at, sent_at, hour_start) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 15 MINUTE), NOW(), NOW())');
-        $stmt->execute([$email, $hash]);
-        if (!$stmt->rowCount()) {
-            return;
-        }
+    $_SESSION['member_code'] = ['email' => $email, 'hash' => password_hash($code, PASSWORD_DEFAULT), 'until' => time() + 900, 'tries' => 0];
+    return $code;
+}
+
+/** Sans effet si l'adresse est inconnue ou a déjà reçu trop de codes. */
+function member_send_code(string $email, ?string $code): void
+{
+    if ($code === null) {
+        return;
+    }
+    // Quatre codes par heure depuis une même connexion, pour qu'elle ne puisse pas prendre toute la réserve du membre.
+    if (!members_by_email($email) || !throttle('code_pair', client_ip() . '|' . $email, 4, 3600) || !throttle('code_hour', $email, 10, 3600) || !throttle('code_day', $email, 20, 86400)) {
+        return;
     }
     $tx = load_lang(current_lang())['member'];
     $html = mail_paragraphs_html([$tx['code_mail']]) . '<p style="margin:20px 0;font-size:30px;font-weight:bold;letter-spacing:6px;color:#3C1168;">' . $code . '</p>';
@@ -98,30 +90,25 @@ function member_send_code(string $email): void
 }
 
 /** @return array[] Les membres de cette adresse si le code est bon, sinon []. */
-function member_check_code(string $email, string $code): array
+function member_check_code(string $code): array
 {
-    // L'essai est compté avant la vérification : des requêtes simultanées ne donnent pas d'essais en plus.
-    $stmt = db()->prepare('UPDATE member_codes SET tries = tries + 1 WHERE email = ? AND expires_at > NOW() AND tries < 5');
-    $stmt->execute([$email]);
-    if (!$stmt->rowCount()) {
+    $saved = $_SESSION['member_code'] ?? null;
+    if (!$saved || $saved['until'] < time() || $saved['tries'] >= 5) {
         return [];
     }
-    $stmt = db()->prepare('SELECT code_hash FROM member_codes WHERE email = ?');
-    $stmt->execute([$email]);
-    $hash = (string) $stmt->fetchColumn();
-    if (!password_verify($code, $hash)) {
+    $_SESSION['member_code']['tries']++;
+    if (!password_verify($code, $saved['hash'])) {
         return [];
     }
-    $stmt = db()->prepare('UPDATE member_codes SET expires_at = NOW() WHERE email = ? AND code_hash = ? AND expires_at > NOW()');
-    $stmt->execute([$email, $hash]);
-    return $stmt->rowCount() ? members_by_email($email) : [];
+    unset($_SESSION['member_code']);
+    return members_by_email($saved['email']);
 }
 
 function member_cookie(string $value, int $expires): void
 {
     setcookie(MEMBER_COOKIE, $value, [
         'expires' => $expires, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax',
-        'secure' => ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https',
+        'secure' => is_https(),
     ]);
 }
 
@@ -129,7 +116,6 @@ function member_login(array $member): void
 {
     $token = bin2hex(random_bytes(32));
     db()->exec('DELETE FROM member_sessions WHERE expires_at < NOW()');
-    db()->exec('DELETE FROM member_codes WHERE sent_at < DATE_SUB(NOW(), INTERVAL 1 DAY)');
     db()->prepare('INSERT INTO member_sessions (token_hash, member_id, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ' . MEMBER_SESSION_DAYS . ' DAY))')->execute([hash('sha256', $token), $member['id']]);
     db()->prepare('UPDATE members SET last_seen_at = NOW(), lang = ? WHERE id = ?')->execute([current_lang(), $member['id']]);
     session_regenerate_id(true);
@@ -298,4 +284,22 @@ function member_invite(array $member, bool $again = false): array
         db()->prepare('UPDATE members SET invited_at = ? WHERE id = ?')->execute([$member['invited_at'], $member['id']]);
     }
     return $sent;
+}
+
+/** Boutons « Devenir membre » du site : une personne déjà connectée est menée à son espace. */
+function join_href(): string
+{
+    return page_url(member_welcome() ? 'member' : 'join');
+}
+
+function join_label(string $label): string
+{
+    return member_welcome() ? t('member.title') : $label;
+}
+
+/** Titre et texte qui remplacent l'appel à l'adhésion pour un membre connecté (null pour les autres visiteurs). */
+function member_welcome(): ?array
+{
+    $member = cms_edit_mode() ? null : member_user();
+    return $member ? ['title' => t('member.hello_back', ['name' => $member['first_name']]), 'text' => t('member.hello_back_text')] : null;
 }

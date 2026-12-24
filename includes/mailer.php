@@ -243,10 +243,7 @@ function absolute_url(string $path = ''): string
 {
     $site = rtrim((string) app_config('mail.site_url', ''), '/');
     if ($site === '') {
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-        $hostName = preg_replace('/[^A-Za-z0-9.\-:]/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-        $site = ($https ? 'https://' : 'http://') . $hostName . base_url();
+        $site = (is_https() ? 'https://' : 'http://') . trusted_host() . base_url();
     }
     $path = ltrim($path, '/');
     return $site . ($path !== '' ? '/' . $path : '');

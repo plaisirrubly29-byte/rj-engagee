@@ -16,6 +16,7 @@ Options -Indexes
   # Rien de caché (.git, .env…) ni de technique ; .well-known sert au certificat SSL.
   RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
   RewriteRule ^(config|sql|includes|lang|pages|storage)(/|$) - [F,L]
+  RewriteRule ^admin/_ - [F,L]
   RewriteRule ^[^/]+\.(md|docx|sql|log|zip|bak)$ - [F,L,NC]
   RewriteRule ^(LICENSE|CTO_.*\.pdf)$ - [F,L,NC]
 
@@ -40,7 +41,11 @@ Options -Indexes
   ExpiresByType image/jpeg "access plus 1 month"
   ExpiresByType image/png "access plus 1 month"
   ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType text/css "access plus 1 week"
   ExpiresByType text/javascript "access plus 1 week"
   ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml
 </IfModule>

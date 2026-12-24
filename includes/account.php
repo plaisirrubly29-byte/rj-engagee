@@ -77,8 +77,8 @@ function recovery_codes(): array
 /** Trop de codes faux pour ce compte, quelle que soit l'adresse IP. */
 function second_factor_blocked(string $email): bool
 {
-    $stmt = db()->prepare("SELECT COUNT(*) FROM audit_log WHERE action = 'login_failed' AND details = ? AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)");
-    $stmt->execute(['Code : ' . $email]);
+    $stmt = db()->prepare("SELECT COUNT(*) FROM audit_log WHERE action = '2fa_failed' AND details = ? AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)");
+    $stmt->execute([$email]);
     return (int) $stmt->fetchColumn() >= 10;
 }
 
@@ -88,6 +88,7 @@ function set_admin_password(int $id, string $password): void
     db()->prepare('UPDATE admins SET password_hash = ?, auth_version = auth_version + 1, reset_token = NULL, reset_expires = NULL WHERE id = ?')
         ->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
     if ((int) (admin_user()['id'] ?? 0) === $id) {
+        unset($_SESSION['weak_password']);
         $_SESSION['admin']['v'] = (int) ($_SESSION['admin']['v'] ?? 0) + 1;
     }
 }

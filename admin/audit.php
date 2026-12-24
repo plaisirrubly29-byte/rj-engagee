@@ -8,7 +8,7 @@ $page = max(1, (int) ($_GET['p'] ?? 1));
 $total = (int) db()->query('SELECT COUNT(*) FROM audit_log')->fetchColumn();
 $rows = db()->query("SELECT l.*, a.name FROM audit_log l LEFT JOIN admins a ON a.id = l.admin_id ORDER BY l.id DESC LIMIT $perPage OFFSET " . ($page - 1) * $perPage)->fetchAll();
 $labels = [
-    'login' => 'Connexion', 'logout' => 'Déconnexion', 'login_failed' => 'Connexion refusée', 'export' => 'Export CSV', 'undo' => 'Annulation', 'restore' => 'Restauration',
+    'login' => 'Connexion', 'logout' => 'Déconnexion', 'login_failed' => 'Connexion refusée', '2fa_failed' => 'Code de connexion refusé', 'export' => 'Export CSV', 'undo' => 'Annulation', 'restore' => 'Restauration',
     'membership_status' => 'Adhésion traitée', 'membership_mail' => 'Courriel d’adhésion', 'formation_request_status' => 'Participation traitée', 'partnership_status' => 'Partenariat traité', 'contact_status' => 'Message traité',
     'text_save' => 'Texte modifié', 'list_save' => 'Liste modifiée', 'layout_order' => 'Sections réordonnées', 'block_toggle' => 'Section affichée ou masquée', 'block_add' => 'Bloc ajouté', 'block_save' => 'Bloc modifié', 'block_delete' => 'Bloc supprimé',
     'page_create' => 'Page créée', 'page_save' => 'Page modifiée', 'page_delete' => 'Page supprimée', 'image_save' => 'Image remplacée', 'media_upload' => 'Fichier envoyé', 'media_delete' => 'Fichier supprimé',

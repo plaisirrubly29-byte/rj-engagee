@@ -24,6 +24,7 @@ return [
         'donate' => 'Donate',
         'privacy' => 'Privacy',
         'menu' => 'Menu',
+        'more' => 'More',
         'skip' => 'Skip to content',
     ],
     'lang' => [
@@ -77,6 +78,7 @@ return [
         'news_success' => 'Thank you! Your subscription request has been recorded.',
     ],
     'home' => [
+        'stat_langs' => 'Languages',
         'kicker' => 'Official digital presence',
         'title' => 'Youth who engage, learn, innovate and act.',
         'tw_prefix' => 'Youth who engage, ',
@@ -198,6 +200,7 @@ return [
         'stage4_d' => 'General Coordination leads the network; the three operational poles deliver follow-through on the ground.',
     ],
     'charter' => [
+        'toc' => 'Contents',
         'kicker' => 'Charter',
         'title' => 'Official RJE Charter',
         'lead' => 'Membership is voluntary and rests on acceptance of this Charter and the network’s founding texts.',
@@ -222,6 +225,13 @@ return [
         'accept_note' => 'By applying for membership, you confirm that you have read and accepted this Charter.',
     ],
     'formations' => [
+        'date_soon' => 'Date to come',
+        'upcoming' => 'Upcoming',
+        'started' => 'Already started',
+        'ended' => 'Completed',
+        'since' => 'Since :date',
+        'ended_note' => 'This training has ended.',
+        'others' => 'See other trainings',
         'kicker' => 'Trainings',
         'title' => 'Learn with RJE',
         'lead' => 'Browse available trainings and programmes. A participation request is not a confirmed registration.',
@@ -324,6 +334,8 @@ return [
         'privacy_link' => 'Privacy policy',
     ],
     'partnerships' => [
+        'process' => 'How it works',
+        'steps' => ['You present your organization and your idea.', 'The coordination team reviews the proposal.', 'We reply to you by email.'],
         'kicker' => 'Partnerships',
         'title' => 'Collaborate with RJE',
         'lead' => 'Institutions, organizations and partners aligned with our mission: propose a collaboration.',
@@ -372,6 +384,9 @@ return [
         ],
     ],
     'unsubscribe' => [
+        'again' => 'Subscribe again',
+        'mail_again_text' => 'This address had unsubscribed from RJE news and someone has just asked to subscribe it again. If it was you, confirm with the link below. Otherwise ignore this message: nothing changes.',
+        'mail_again_link' => 'Confirm my subscription',
         'title' => 'Unsubscribe',
         'ask' => 'Do you want to stop receiving RJE news at this address?',
         'done' => 'Done: you will no longer receive the RJE newsletter.',
@@ -419,6 +434,10 @@ return [
         'lead' => 'This page does not exist or is no longer online. The link may be old.',
     ],
     'member' => [
+        'hello_back' => 'Good to see you again, :name',
+        'hello_back_text' => 'News, events, trainings and donations: everything that concerns you is in your space.',
+        'is_member' => 'You are already a member',
+        'is_member_text' => 'Your membership is active. Your profile, registrations and network announcements are waiting in your space.',
         'dash' => 'Dashboard',
         'new_posts' => 'New announcements',
         'upcoming' => 'Upcoming events',

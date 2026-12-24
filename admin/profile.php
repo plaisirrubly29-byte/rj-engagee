@@ -17,6 +17,7 @@ if (is_post()) {
         !rate_limit('password_change', 8, 900) => 'Trop de tentatives. Réessayez plus tard.',
         !password_verify((string) post('password'), $me['password_hash']) => 'Le mot de passe actuel est incorrect.',
         $do === 'password' && mb_strlen($new) < 10 => 'Nouveau mot de passe trop court : 10 caractères minimum.',
+        $do === 'password' && in_array($new, PUBLIC_PASSWORDS, true) => 'Ce mot de passe est écrit dans la documentation du site. Choisissez-en un autre.',
         $do === 'password' && $new !== (string) post('confirm') => 'Les deux nouveaux mots de passe sont différents.',
         $do === '2fa_on' && ($has2fa || $setup === '') => 'Recommencez l’activation.',
         default => null,
@@ -98,7 +99,7 @@ require __DIR__ . '/_layout_top.php';
     </form>
   </details>
   <script src="<?= $assetV('js/vendor/qrcode.js') ?>"></script>
-  <script>(() => { const el = document.getElementById('qr'); const q = qrcode(0, 'M'); q.addData(el.dataset.uri); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 12, scalable: true, alt: 'Code QR à scanner' }); })();</script>
+  <script nonce="<?= csp_nonce() ?>">(() => { const el = document.getElementById('qr'); const q = qrcode(0, 'M'); q.addData(el.dataset.uri); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 12, scalable: true, alt: 'Code QR à scanner' }); })();</script>
   <?php endif; ?>
 </section>
 

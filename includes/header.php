@@ -45,10 +45,8 @@ $isHome = $currentPage === 'home';
   <meta property="og:image" content="<?= e(share_url(!empty($pageImage) ? $pageImage : asset('img/youth-hero.jpg'))) ?>">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="<?= e(asset('img/logo-rje.png')) ?>" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=<?= e((CMS_FONTS[$theme['font']] ?? CMS_FONTS['outfit'])[1]) ?>&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="<?= e(cms_font_url($theme['font'])) ?>" rel="stylesheet">
+  <link href="<?= e(asset('vendor/bootstrap.min.css')) ?>?v=5.3.3" rel="stylesheet">
   <link href="<?= e(asset('css/style.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>" rel="stylesheet">
   <link href="<?= e(asset('css/blocks.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/blocks.css') ?>" rel="stylesheet">
   <?php if ($themeCss !== ''): ?><style id="cms-theme"><?= $themeCss ?></style><?php endif; ?>
@@ -81,7 +79,17 @@ $isHome = $currentPage === 'home';
       </div>
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav mx-lg-auto align-items-lg-center">
-          <?php foreach (cms_menu('header') as $item):
+          <?php
+          // Au-delà de huit liens, la barre déborderait : la suite se range sous « Plus ».
+          $menuItems = cms_menu('header');
+          if (count($menuItems) > 8) {
+              $more = [];
+              foreach (array_splice($menuItems, 7) as $extra) {
+                  array_push($more, ...($extra['href'] === '#' ? $extra['children'] : [$extra, ...$extra['children']]));
+              }
+              $menuItems[] = ['label' => t('nav.more'), 'href' => '#', 'slug' => '', 'external' => false, 'children' => $more];
+          }
+          foreach ($menuItems as $item):
             $active = $item['slug'] !== '' && $currentPage === $item['slug'];
             $target = static fn (array $i): string => $i['external'] ? ' target="_blank" rel="noopener noreferrer"' : '';
           ?>

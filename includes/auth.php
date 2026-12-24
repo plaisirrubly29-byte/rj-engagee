@@ -21,6 +21,11 @@ function refresh_admin(): bool
     if (!is_admin_logged_in()) {
         return false;
     }
+    // Appareil oublié ouvert : 4 heures sans activité, ou 24 heures en tout.
+    if (time() - (int) ($_SESSION['admin_seen'] ?? time()) > 4 * 3600 || time() - (int) ($_SESSION['admin_since'] ??= time()) > 86400) {
+        unset($_SESSION['admin'], $_SESSION['admin_since'], $_SESSION['admin_seen']);
+        return false;
+    }
     cms_migrate();
     $stmt = db()->prepare('SELECT id, name, email, role, auth_version AS v FROM admins WHERE id = ? AND is_active = 1');
     $stmt->execute([(int) admin_user()['id']]);
@@ -30,6 +35,7 @@ function refresh_admin(): bool
         unset($_SESSION['admin']);
         return false;
     }
+    $_SESSION['admin_seen'] = time();
     $_SESSION['admin'] = ['id' => (int) $admin['id']] + $admin;
     return true;
 }
@@ -40,7 +46,14 @@ function require_admin(): void
         flash('warning', 'Veuillez vous connecter.');
         redirect('admin/login.php');
     }
+    if (!empty($_SESSION['weak_password']) && basename($_SERVER['SCRIPT_NAME'] ?? '') !== 'profile.php') {
+        flash('danger', 'Votre mot de passe est celui de la documentation du site : tout le monde peut le lire. Changez-le pour continuer.');
+        redirect('admin/profile.php');
+    }
 }
+
+/** Mots de passe écrits dans le dépôt (installation) : jamais acceptables en service. */
+const PUBLIC_PASSWORDS = ['password', 'RJE-Admin-2026!'];
 
 const ADMIN_ROLES = [
     'super_admin' => ['Super administrateur', 'Accès complet : comptes, réglages, permissions'],
@@ -79,7 +92,7 @@ function require_permission(string $permission): void
 /** Limite par adresse IP, en plus de la limite par session (qu'un robot contourne facilement). */
 function login_blocked(): bool
 {
-    $stmt = db()->prepare("SELECT COUNT(*) FROM audit_log WHERE action = 'login_failed' AND ip_address = ? AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)");
+    $stmt = db()->prepare("SELECT COUNT(*) FROM audit_log WHERE action IN ('login_failed', '2fa_failed') AND ip_address = ? AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)");
     $stmt->execute([client_ip()]);
     return (int) $stmt->fetchColumn() >= 10;
 }
@@ -90,11 +103,16 @@ function attempt_login(string $email, string $password): bool
     $stmt = db()->prepare('SELECT * FROM admins WHERE email = ? AND is_active = 1 LIMIT 1');
     $stmt->execute([mb_strtolower(trim($email))]);
     $admin = $stmt->fetch();
-    if (!$admin || !password_verify($password, $admin['password_hash'])) {
+    // Compte inconnu : on calcule quand même, pour que la durée ne révèle pas quels courriels existent.
+    static $dummy = '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
+    if (!password_verify($password, $admin['password_hash'] ?? $dummy) || !$admin) {
         audit('login_failed', mb_substr($email, 0, 190));
         return false;
     }
 
+    if (in_array($password, PUBLIC_PASSWORDS, true)) {
+        $_SESSION['weak_password'] = true;
+    }
     if ($admin['totp_secret']) {
         session_regenerate_id(true);
         $_SESSION['login_2fa'] = ['id' => (int) $admin['id'], 'v' => (int) $admin['auth_version'], 'until' => time() + 600];
@@ -115,6 +133,7 @@ function complete_login(array $admin): void
         'role' => $admin['role'],
         'v' => (int) $admin['auth_version'],
     ];
+    $_SESSION['admin_since'] = $_SESSION['admin_seen'] = time();
 
     db()->prepare('UPDATE admins SET last_login_at = NOW() WHERE id = ?')->execute([(int) $admin['id']]);
     audit('login', 'Connexion administrateur');

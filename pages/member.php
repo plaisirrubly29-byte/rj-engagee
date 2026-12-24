@@ -223,7 +223,7 @@ require __DIR__ . '/../includes/header.php';
     <?php if ($past): ?>
     <section class="mb-panel">
       <?= $panelHead(t('member.history')) ?>
-      <?php foreach ($past as $r): ?><div class="mb-row"><?= $dateBox($r) ?><div class="mb-row-main"><?php if ($r['status'] === 'published'): ?><a href="<?= e(page_url('event', ['id' => $r['id']])) ?>"><?= e(localized($r, 'title')) ?></a><?php else: ?><strong><?= e(localized($r, 'title')) ?></strong><?php endif; ?><small><?= e(event_when($r)) ?></small></div><?php if ($r['attended']): ?><span class="mb-tag mb-tag--ok"><?= e(t('member.attended')) ?></span><?php endif; ?></div><?php endforeach; ?>
+      <?php foreach ($past as $r): ?><div class="mb-row"><?= $dateBox($r) ?><div class="mb-row-main"><?php if ($r['status'] === 'published'): ?><a href="<?= e(page_url('event', ['id' => $r['id']])) ?>"><?= e(localized($r, 'title')) ?></a><?php else: ?><strong><?= e(localized($r, 'title')) ?></strong><?php endif; ?><small><?= e(event_when($r, true)) ?></small></div><?php if ($r['attended']): ?><span class="mb-tag mb-tag--ok"><?= e(t('member.attended')) ?></span><?php endif; ?></div><?php endforeach; ?>
     </section>
     <?php endif; ?>
     <?php endif; ?>

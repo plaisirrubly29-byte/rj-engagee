@@ -138,7 +138,7 @@ final class CmsBlock
         if ($this->raw("btn{$n}_label") === '' || $link === '') {
             return '';
         }
-        return '<a class="' . e($class) . '" href="' . e(cms_href($link)) . '"' . (cms_is_external($link) ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . $this->text("btn{$n}_label") . '</a>';
+        return '<a class="' . e($class) . '" href="' . e($link === 'page:join' ? join_href() : cms_href($link)) . '"' . (cms_is_external($link) ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . ($link === 'page:join' && member_welcome() ? e(t('member.title')) : $this->text("btn{$n}_label")) . '</a>';
     }
 
     public function head(bool $center = false): string

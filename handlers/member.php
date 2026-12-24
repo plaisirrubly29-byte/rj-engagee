@@ -20,12 +20,13 @@ try {
             flash('danger', t('common.error'));
             redirect($back);
         }
-        if (!rate_limit('member_code', 8, 3600) || (int) $stmt->fetchColumn() >= 40) {
+        if (!rate_limit('member_code', 8, 3600) || !rate_limit('code_' . md5($email), 4, 3600) || (int) $stmt->fetchColumn() >= 40) {
             flash('danger', t('member.too_many'));
             redirect($back);
         }
         audit('member_code');
         $_SESSION['member_email'] = $email;
+        $code = member_new_code($email);
         unset($_SESSION['member_choices']);
         // Même réponse, et même délai, que l'adresse soit celle d'un membre ou non.
         flash('success', t('member.sent'));
@@ -37,7 +38,7 @@ try {
                 break;
             }
         }
-        member_send_code($email);
+        member_send_code($email, $code);
         exit;
     }
     if ($do === 'restart') {
@@ -45,7 +46,7 @@ try {
         redirect($back);
     }
     if ($do === 'verify') {
-        $found = rate_limit('member_verify', 20, 900) ? member_check_code((string) ($_SESSION['member_email'] ?? ''), (string) preg_replace('/\s/', '', (string) post('code'))) : [];
+        $found = throttle('code_try', client_ip(), 60, 3600) ? member_check_code((string) preg_replace('/\s/', '', (string) post('code'))) : [];
         if (!$found) {
             flash('danger', t('member.bad_code'));
             redirect($back);

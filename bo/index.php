@@ -20,7 +20,7 @@ $notFound = static function (): never {
 if (preg_match('~^(?:assets|uploads)/~', $path)) {
     $types = [
         'css' => 'text/css; charset=utf-8', 'js' => 'text/javascript; charset=utf-8', 'png' => 'image/png', 'jpg' => 'image/jpeg',
-        'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'gif' => 'image/gif', 'pdf' => 'application/pdf',
+        'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'gif' => 'image/gif', 'woff2' => 'font/woff2', 'pdf' => 'application/pdf',
     ];
     $file = realpath("$root/$path");
     $type = $types[strtolower(pathinfo($path, PATHINFO_EXTENSION))] ?? null;

@@ -24,6 +24,7 @@ return [
         'donate' => 'Faire un don',
         'privacy' => 'Confidentialité',
         'menu' => 'Menu',
+        'more' => 'Plus',
         'skip' => 'Aller au contenu',
     ],
     'lang' => [
@@ -77,6 +78,7 @@ return [
         'news_success' => 'Merci ! Votre demande d’abonnement a été enregistrée.',
     ],
     'home' => [
+        'stat_langs' => 'Langues',
         'kicker' => 'Présence numérique officielle',
         'title' => 'Une jeunesse qui s’engage, apprend, innove et agit.',
         'tw_prefix' => 'Une jeunesse qui s’engage, ',
@@ -198,6 +200,7 @@ return [
         'stage4_d' => 'La Coordination générale pilote le réseau ; les trois pôles opérationnels assurent le suivi sur le terrain.',
     ],
     'charter' => [
+        'toc' => 'Sommaire',
         'kicker' => 'Charte',
         'title' => 'Charte officielle du RJE',
         'lead' => 'L’adhésion est volontaire et repose sur l’acceptation de la présente Charte ainsi que des textes fondamentaux du Réseau.',
@@ -222,6 +225,13 @@ return [
         'accept_note' => 'En demandant à devenir membre, vous confirmez avoir lu et accepté cette Charte.',
     ],
     'formations' => [
+        'date_soon' => 'Date à venir',
+        'upcoming' => 'À venir',
+        'started' => 'Déjà commencées',
+        'ended' => 'Terminées',
+        'since' => 'Depuis le :date',
+        'ended_note' => 'Cette formation est terminée.',
+        'others' => 'Voir les autres formations',
         'kicker' => 'Formations',
         'title' => 'Se former avec le RJE',
         'lead' => 'Découvrez les formations et programmes proposés. Une demande de participation n’est pas une inscription confirmée.',
@@ -324,6 +334,8 @@ return [
         'privacy_link' => 'Politique de confidentialité',
     ],
     'partnerships' => [
+        'process' => 'Comment ça se passe',
+        'steps' => ['Vous présentez votre organisation et votre idée.', 'La coordination étudie la proposition.', 'Nous vous répondons par courriel.'],
         'kicker' => 'Partenariats',
         'title' => 'Collaborer avec le RJE',
         'lead' => 'Institutions, organisations et acteurs alignés sur notre mission : proposez une collaboration.',
@@ -372,6 +384,9 @@ return [
         ],
     ],
     'unsubscribe' => [
+        'again' => 'Me réabonner',
+        'mail_again_text' => 'Cette adresse s’est désabonnée des nouvelles du RJE et quelqu’un vient de demander son réabonnement. Si c’est vous, confirmez avec le lien ci-dessous. Sinon, ignorez ce message : rien ne change.',
+        'mail_again_link' => 'Confirmer mon réabonnement',
         'title' => 'Désabonnement',
         'ask' => 'Voulez-vous arrêter de recevoir les nouvelles du RJE à cette adresse ?',
         'done' => 'C’est fait : vous ne recevrez plus l’infolettre du RJE.',
@@ -419,6 +434,10 @@ return [
         'lead' => 'Cette page n’existe pas ou n’est plus en ligne. Le lien est peut-être ancien.',
     ],
     'member' => [
+        'hello_back' => 'Heureux de vous revoir, :name',
+        'hello_back_text' => 'Annonces, événements, formations et dons : tout ce qui vous concerne est dans votre espace.',
+        'is_member' => 'Vous êtes déjà membre',
+        'is_member_text' => 'Votre adhésion est active. Votre fiche, vos inscriptions et les annonces du réseau vous attendent dans votre espace.',
         'dash' => 'Tableau de bord',
         'new_posts' => 'Nouvelles annonces',
         'upcoming' => 'Événements à venir',

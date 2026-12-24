@@ -30,7 +30,7 @@ $adminBare = true;
 $adminScripts = ['editor.js'];
 require __DIR__ . '/_layout_top.php';
 ?>
-<script>
+<script nonce="<?= csp_nonce() ?>">
 window.RJE_EDITOR = <?= json_encode([
     'page' => $slug, 'site' => base_url('index.php'), 'samples' => $samples, 'blocks' => $blocks,
     'since' => (int) db()->query('SELECT COALESCE(MAX(id), 0) FROM cms_revisions')->fetchColumn(),

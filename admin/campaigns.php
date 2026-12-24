@@ -62,7 +62,7 @@ if (isset($_GET['edit'])) {
       <details class="mt-3"><summary>Voir les échecs</summary><ul class="mt-2 mb-0"><?php foreach ($stmt as $f): ?><li><?= e($f['email']) ?> : <?= e((string) $f['error']) ?></li><?php endforeach; ?></ul></details>
       <?php endif; ?>
     </section>
-    <script>
+    <script nonce="<?= csp_nonce() ?>">
     addEventListener('DOMContentLoaded', () => {
       const box = document.getElementById('envoi'), id = +box.dataset.id, wrap = document.getElementById('progress'), bar = wrap.querySelector('progress'), text = wrap.querySelector('[role=status]');
       const show = (n) => { const total = n.pending + n.sending + n.sent + n.failed + n.skipped; bar.max = total || 1; bar.value = total - n.pending - n.sending; text.textContent = `${n.sent} envoyé(s) sur ${total}` + (n.failed ? `, ${n.failed} échec(s)` : '') + (n.skipped ? `, ${n.skipped} désabonné(s) entre-temps` : '') + '.'; };

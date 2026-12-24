@@ -57,6 +57,61 @@ function rate_limit(string $bucket, int $max = 5, int $windowSeconds = 600): boo
     return true;
 }
 
+/**
+ * Limite tenue en base : contrairement à rate_limit(), effacer ses cookies ne la remet pas à zéro.
+ * $who : adresse IP, courriel visé, ou « * » pour tout le site. Vrai = passage compté et permis.
+ */
+function throttle(string $bucket, string $who, int $max, int $seconds): bool
+{
+    $key = hash('sha256', $bucket . '|' . $who); // aucune adresse conservée en clair
+    $count = static function () use ($key, $seconds): int {
+        $stmt = db()->prepare('SELECT COUNT(*) FROM throttle_hits WHERE bucket = ? AND hit_at > DATE_SUB(NOW(), INTERVAL ? SECOND)');
+        $stmt->bindValue(1, $key);
+        $stmt->bindValue(2, $seconds, PDO::PARAM_INT);
+        $stmt->execute();
+        return (int) $stmt->fetchColumn();
+    };
+    try {
+        try {
+            $hits = $count();
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') {
+                throw $e;
+            }
+            db()->exec('CREATE TABLE IF NOT EXISTS throttle_hits (bucket CHAR(64) NOT NULL, hit_at DATETIME NOT NULL, KEY idx_throttle (bucket, hit_at), KEY idx_throttle_age (hit_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+            $hits = 0;
+        }
+        if ($hits >= $max) {
+            return false;
+        }
+        db()->prepare('INSERT INTO throttle_hits (bucket, hit_at) VALUES (?, NOW())')->execute([$key]);
+        db()->exec('DELETE FROM throttle_hits WHERE hit_at < DATE_SUB(NOW(), INTERVAL 2 DAY) LIMIT 200');
+        return true;
+    } catch (Throwable $e) {
+        error_log('[RJE] Limite ' . $bucket . ' : ' . $e->getMessage());
+        return true;
+    }
+}
+
+/** Formulaires publics : 5 envois par visite et 40 par heure pour une connexion (souvent partagée en Haïti). */
+function form_allowed(string $form): bool
+{
+    return honeypot_ok() && rate_limit($form, 5, 600) && throttle("form:$form", client_ip(), 40, 3600);
+}
+
+/** Courriel envoyé à une adresse tapée par un inconnu : elle peut être celle d'une victime. */
+function stranger_mail_allowed(string $email): bool
+{
+    return throttle('mail_to', $email, 5, 86400) && throttle('mail_all', '*', 150, 3600);
+}
+
+/** Un nom repris dans un courriel ne doit pas pouvoir porter un lien ou un message. Vide = refusé. */
+function clean_name(mixed $value, int $max = 100): string
+{
+    $name = is_string($value) ? trim(preg_replace('/\s+/u', ' ', $value) ?? '') : '';
+    return mb_strlen($name) > $max || preg_match('~://|www\.|[<>{}]|\.(com|net|org|info|ru|xyz|top)\b~i', $name) ? '' : $name;
+}
+
 function status_badge(string $status): string
 {
     $map = [

@@ -22,6 +22,12 @@ require __DIR__ . '/../includes/header.php';
       <input type="hidden" name="t" value="<?= e($token) ?>">
       <button class="btn btn-cta" type="submit"><?= e(t('unsubscribe.button')) ?></button>
     </form>
+    <?php elseif ($state === 'done'): ?>
+    <form method="post" action="<?= e(base_url('handlers/unsubscribe.php')) ?>">
+      <?= csrf_field() ?>
+      <input type="hidden" name="t" value="<?= e($token) ?>"><input type="hidden" name="again" value="1">
+      <button class="btn btn-soft" type="submit"><?= e(t('unsubscribe.again')) ?></button>
+    </form>
     <?php elseif ($state === 'invalid'): ?>
     <a class="btn btn-cta" href="<?= e(page_url('contact')) ?>"><?= e(t('nav.contact')) ?></a>
     <?php endif; ?>

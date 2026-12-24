@@ -5,12 +5,12 @@ $pageNoindex = true;
 require __DIR__ . '/../includes/header.php';
 ?>
 
-<section class="page-hero">
+<section class="hm-lost">
   <div class="container">
-    <p class="eyebrow">404</p>
+    <p class="hm-lost-num" aria-hidden="true">404</p>
     <h1><?= e(t('notfound.title')) ?></h1>
     <p class="lead"><?= e(t('notfound.lead')) ?></p>
-    <p class="d-flex flex-wrap gap-2">
+    <p class="d-flex flex-wrap justify-content-center gap-2">
       <a class="btn btn-cta" href="<?= e(page_url('home')) ?>"><?= e(t('nav.home')) ?></a>
       <a class="btn btn-soft" href="<?= e(page_url('news')) ?>"><?= e(t('nav.news')) ?></a>
       <a class="btn btn-soft" href="<?= e(page_url('contact')) ?>"><?= e(t('nav.contact')) ?></a>

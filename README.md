@@ -15,20 +15,18 @@ Site web PHP / HTML / Bootstrap / JavaScript conforme au **Cahier des charges fo
 1. Démarrer **Apache** et **MySQL** dans XAMPP.
 2. Copier `.env.example` en `.env` et renseigner l’hôte, le nom, l’utilisateur et le mot de passe MySQL (XAMPP ou Hostinger).
 3. Ouvrir : [http://localhost/dashboard/REJ/install.php](http://localhost/dashboard/REJ/install.php)
-4. Cliquer sur **Installer** (mot de passe admin proposé : `RJE-Admin-2026!`).
+4. Cliquer sur **Installer** (mot de passe admin à choisir, 12 caractères minimum).
 5. Site public : [http://localhost/dashboard/REJ/](http://localhost/dashboard/REJ/)
 6. Admin : [http://localhost/dashboard/REJ/admin/login.php](http://localhost/dashboard/REJ/admin/login.php)  
    - Courriel : `admin@rje.local`  
    - Mot de passe : celui choisi à l’installation
 7. **Supprimer `install.php`** après installation. S’il reste en place, il refuse de réinstaller un site existant, sauf avec `ALLOW_REINSTALL=1` dans `.env` (**efface tout**).
 
-## Mise en ligne Hostinger (unityscgroup.com)
+## Mise en ligne Hostinger
 
-Le site est servi depuis `https://unityscgroup.com/REJ/`. La base doit être créée dans le **hPanel de unityscgroup**, pas dans un autre compte. `DB_HOST` reste `localhost`.
-
-1. La base `u348411838_rej` et l’utilisateur `u348411838_rejuser` sont dans `.env` (`DB_HOST=localhost`).
-2. Envoyer le dossier sur `public_html/REJ/`, **y compris `.env`** (Git ne l’envoie pas).
-3. Ouvrir `https://unityscgroup.com/REJ/install.php` et lancer l’installation.
+1. Créer la base dans hPanel et reporter son nom, son utilisateur et son mot de passe dans `.env` (jamais dans Git).
+2. Envoyer les fichiers dans le dossier du domaine, **y compris `.env`** (Git ne l’envoie pas).
+3. Ouvrir `https://rj-engagee.com/install.php` et lancer l’installation (première fois seulement).
 4. Supprimer `install.php` ensuite.
 
 ## Pages publiques (cahier des charges §5)

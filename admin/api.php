@@ -206,6 +206,9 @@ try {
         case 'text.save':
             api_text_save((string) $in['key'], (array) $in['values']);
             audit('text_save', (string) $in['key']);
+            if (str_starts_with((string) $in['key'], 'donate.')) {
+                donation_alert_page('un texte');
+            }
             api_out(['ok' => true, 'message' => 'Texte enregistré.']);
 
         case 'list.save':
@@ -298,6 +301,9 @@ try {
             cms_revision('page', $block['page_slug'], 'Bloc : ' . $type['label']);
             db()->prepare('UPDATE cms_blocks SET data = ? WHERE id = ?')->execute([cms_json(cms_clean($type['fields'], (array) $in['data'])), $block['id']]);
             audit('block_save', $block['page_slug'] . ' / ' . $type['label']);
+            if ($block['page_slug'] === 'donate') {
+                donation_alert_page('le bloc « ' . $type['label'] . ' »');
+            }
             api_out(['ok' => true, 'message' => 'Bloc enregistré.']);
 
         case 'block.delete':
@@ -469,7 +475,7 @@ try {
             $theme = array_merge(CMS_THEME_DEFAULTS, array_filter($data, static fn ($v): bool => $v !== ''));
             $warning = cms_contrast_white($theme['primary']) < 4.5 ? 'Couleur principale trop claire : le texte blanc des boutons sera difficile à lire.' : '';
             if ($action === 'theme.preview') {
-                api_out(['ok' => true, 'css' => cms_theme_css($theme), 'font' => CMS_FONTS[$theme['font']][1], 'warning' => $warning]);
+                api_out(['ok' => true, 'css' => cms_theme_css($theme), 'font' => cms_font_url($theme['font']), 'warning' => $warning]);
             }
             cms_setting_save('theme', cms_json($data), 'Apparence du site');
             audit('theme_save');

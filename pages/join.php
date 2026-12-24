@@ -14,6 +14,15 @@ require __DIR__ . '/../includes/header.php';
 </section>
 
 <section data-cms-section="form" class="section intake">
+  <?php if (member_welcome()): ?>
+  <div class="container">
+    <div class="hm-note">
+      <h2><?= e(t('member.is_member')) ?></h2>
+      <p><?= e(t('member.is_member_text')) ?></p>
+      <a class="btn btn-cta btn-lg" href="<?= e(page_url('member')) ?>"><?= e(t('member.title')) ?></a>
+    </div>
+  </div>
+  <?php else: ?>
   <div class="container intake-grid">
     <aside class="intake-rail">
       <h2><?= e(t('join.process')) ?></h2>
@@ -99,6 +108,7 @@ require __DIR__ . '/../includes/header.php';
       </form>
     </div>
   </div>
+  <?php endif; ?>
 </section>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

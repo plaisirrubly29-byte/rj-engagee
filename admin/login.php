@@ -34,7 +34,7 @@ if (is_post()) {
             complete_login($admin);
             redirect('admin/index.php');
         } else {
-            audit('login_failed', 'Code : ' . $admin['email']);
+            audit('2fa_failed', $admin['email']);
             $error = 'Code incorrect ou déjà utilisé.';
         }
     } elseif (!$pending) {

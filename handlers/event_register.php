@@ -4,12 +4,12 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 
 $eventId = (int) post('event_id');
 $back = 'index.php?page=event&id=' . $eventId;
-$name = trim((string) post('full_name'));
+$name = clean_name(post('full_name'), 160);
 $email = mb_strtolower(trim((string) post('email')));
 $phone = trim((string) post('phone'));
 $error = match (true) {
     !is_post() || !verify_csrf($_POST['_csrf'] ?? null) => 'common.csrf',
-    !honeypot_ok() || !rate_limit('event_register', 5, 600) => 'common.spam',
+    !form_allowed('event_register') => 'common.spam',
     $name === '' || mb_strlen($name) > 160 || mb_strlen($phone) > 40 || mb_strlen($email) > 190 || !validate_email($email) => 'common.error',
     default => null,
 };
@@ -25,11 +25,11 @@ try {
         redirect($back);
     }
     ['event' => $event, 'registration' => $r] = $result;
-    $sent = event_send_mail($event, $r);
-    if (!$sent['ok']) {
-        error_log('[RJE] Courriel d’inscription #' . $r['id'] . ' : ' . $sent['error']);
-    }
-    if ($result['new']) {
+    if ($result['new']) { // déjà inscrit : pas de second courriel, sinon le formulaire servirait à en inonder quelqu'un
+        $sent = stranger_mail_allowed($email) ? event_send_mail($event, $r) : ['ok' => false, 'error' => 'limite d’envois atteinte'];
+        if (!$sent['ok']) {
+            error_log('[RJE] Courriel d’inscription #' . $r['id'] . ' : ' . $sent['error']);
+        }
         create_notification('event_registration', 'Inscription à un événement', "$name ($email) — {$event['title_fr']} (" . EVENT_STATUSES[$r['status']] . ')', 'event_registrations', (int) $r['id']);
     }
     flash('success', t('events.success_' . $r['status']));

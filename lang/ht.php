@@ -24,6 +24,7 @@ return [
         'donate' => 'Fè yon don',
         'privacy' => 'Konfidansyalite',
         'menu' => 'Meni',
+        'more' => 'Plis',
         'skip' => 'Ale nan kontni an',
     ],
     'lang' => [
@@ -77,6 +78,7 @@ return [
         'news_success' => 'Mèsi! Demann abònman ou anrejistre.',
     ],
     'home' => [
+        'stat_langs' => 'Lang',
         'kicker' => 'Prezans nimerik ofisyèl',
         'title' => 'Yon jènès k ap angaje, aprann, inove epi aji.',
         'tw_prefix' => 'Yon jènès k ap angaje, ',
@@ -198,6 +200,7 @@ return [
         'stage4_d' => 'Kowòdinasyon jeneral la pilote rezo a ; twa pòl operasyonèl yo asire swivi sou tè a.',
     ],
     'charter' => [
+        'toc' => 'Tab matyè',
         'kicker' => 'Chat',
         'title' => 'Chat ofisyèl RJE',
         'lead' => 'Adhesion se volontè epi li baze sou akseptasyon Chat sa a ansanm ak tèks fondamantal Rezo a.',
@@ -222,6 +225,13 @@ return [
         'accept_note' => 'Lè w mande vin manm, ou konfime ou li epi aksepte Chat sa a.',
     ],
     'formations' => [
+        'date_soon' => 'Dat pou vini',
+        'upcoming' => 'K ap vini',
+        'started' => 'Deja kòmanse',
+        'ended' => 'Fini',
+        'since' => 'Depi :date',
+        'ended_note' => 'Fòmasyon sa a fini.',
+        'others' => 'Wè lòt fòmasyon yo',
         'kicker' => 'Fòmasyon',
         'title' => 'Fòme w ak RJE',
         'lead' => 'Dekouvri fòmasyon ak pwogram yo. Yon demann patisipasyon se pa yon enskripsyon konfime.',
@@ -324,6 +334,8 @@ return [
         'privacy_link' => 'Politik konfidansyalite',
     ],
     'partnerships' => [
+        'process' => 'Kijan sa pase',
+        'steps' => ['Ou prezante òganizasyon ou ak lide ou.', 'Kowòdinasyon an etidye pwopozisyon an.', 'Nou reponn ou pa imèl.'],
         'kicker' => 'Patenarya',
         'title' => 'Kolabore ak RJE',
         'lead' => 'Enstitisyon, òganizasyon ak aktè ki aliman ak misyon nou: pwopoze yon kolaborasyon.',
@@ -372,6 +384,9 @@ return [
         ],
     ],
     'unsubscribe' => [
+        'again' => 'Reabòne m',
+        'mail_again_text' => 'Adrès sa a te dezabòne nan nouvèl RJE epi yon moun fèk mande reabòne l. Si se ou menm, konfime ak lyen ki anba a. Si se pa ou, inyore mesaj sa a: anyen pa chanje.',
+        'mail_again_link' => 'Konfime reabònman mwen',
         'title' => 'Dezabòne',
         'ask' => 'Èske ou vle sispann resevwa nouvèl RJE nan adrès sa a?',
         'done' => 'Sa fèt: ou p ap resevwa enfòlèt RJE ankò.',
@@ -419,6 +434,10 @@ return [
         'lead' => 'Paj sa a pa egziste oswa li pa sou sit la ankò. Petèt lyen an ansyen.',
     ],
     'member' => [
+        'hello_back' => 'Nou kontan wè ou ankò, :name',
+        'hello_back_text' => 'Anons, evènman, fòmasyon ak don : tout sa ki konsène ou nan espas ou.',
+        'is_member' => 'Ou deja manm',
+        'is_member_text' => 'Adezyon ou aktif. Fich ou, enskripsyon ou ak anons rezo a ap tann ou nan espas ou.',
         'dash' => 'Tablo bò',
         'new_posts' => 'Nouvo anons',
         'upcoming' => 'Evènman k ap vini',

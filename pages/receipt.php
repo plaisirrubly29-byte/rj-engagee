@@ -34,7 +34,7 @@ require __DIR__ . '/../includes/header.php';
       <p class="mb-0"><small><?= e(t('brand.name')) ?>, <?= e((string) app_config('contact.email')) ?><br><?= e(t('donate.not_tax')) ?></small></p>
       <?php endif; ?>
     </article>
-    <?php if ($d['status'] === 'received'): ?><button class="btn btn-cta mt-3 receipt-print" type="button" onclick="print()"><?= e(t('donate.print')) ?></button><?php endif; ?>
+    <?php if ($d['status'] === 'received'): ?><button class="btn btn-cta mt-3 receipt-print" type="button" data-print><?= e(t('donate.print')) ?></button><?php endif; ?>
     <?php endif; ?>
   </div>
 </section>

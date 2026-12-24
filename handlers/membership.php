@@ -11,24 +11,29 @@ if (!verify_csrf($_POST['_csrf'] ?? null)) {
     redirect('index.php?page=join');
 }
 
-if (!honeypot_ok() || !rate_limit('membership', 5, 600)) {
+if (!form_allowed('membership')) {
     flash('danger', t('common.spam'));
     redirect('index.php?page=join');
 }
 
-$first = trim((string) post('first_name'));
-$last = trim((string) post('last_name'));
+$first = clean_name(post('first_name'));
+$last = clean_name(post('last_name'));
 $email = mb_strtolower(trim((string) post('email')));
-$phone = trim((string) post('phone'));
-$commune = trim((string) post('commune'));
+$phone = mb_substr(trim((string) post('phone')), 0, 40);
+$commune = mb_substr(trim((string) post('commune')), 0, 120);
 $interest = trim((string) post('interest_domain'));
-$skills = trim((string) post('skills'));
-$motivation = trim((string) post('motivation'));
+$skills = mb_substr(trim((string) post('skills')), 0, 3000);
+$motivation = mb_substr(trim((string) post('motivation')), 0, 5000);
 $charter = post('charter_accepted') ? 1 : 0;
 $privacy = post('privacy_accepted') ? 1 : 0;
 
-if ($first === '' || $last === '' || !validate_email($email) || $interest === '' || $motivation === '' || !$charter || !$privacy) {
+if ($first === '' || $last === '' || !validate_email($email) || !in_array($interest, load_lang(current_lang())['join']['interests'], true) || $motivation === '' || !$charter || !$privacy) {
     flash('danger', t('common.error'));
+    redirect('index.php?page=join');
+}
+
+if (!throttle('join_email', $email, 3, 86400)) {
+    flash('danger', t('common.spam'));
     redirect('index.php?page=join');
 }
 
@@ -60,7 +65,9 @@ try {
 
     // 3. Accusé de réception au demandeur (depuis contact@)
     $ack = membership_applicant_mail($request, 'ack');
-    $ackResult = send_mail([$email], $ack['subject'], $ack['html'], $ack['text']);
+    $ackResult = stranger_mail_allowed($email)
+        ? send_mail([$email], $ack['subject'], $ack['html'], $ack['text'])
+        : ['ok' => false, 'error' => 'limite d’envois atteinte'];
 
     if (!$staffResult['ok'] || !$ackResult['ok']) {
         error_log('[RJE] Courriel adhésion #' . $id . ' — équipe : ' . ($staffResult['error'] ?? 'ok') . ' ; demandeur : ' . ($ackResult['error'] ?? 'ok'));

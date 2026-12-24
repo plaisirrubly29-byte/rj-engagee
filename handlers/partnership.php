@@ -11,17 +11,17 @@ if (!verify_csrf($_POST['_csrf'] ?? null)) {
     redirect('index.php?page=partnerships');
 }
 
-if (!honeypot_ok() || !rate_limit('partnership', 5, 600)) {
+if (!form_allowed('partnership')) {
     flash('danger', t('common.spam'));
     redirect('index.php?page=partnerships');
 }
 
-$org = trim((string) post('organization'));
-$contact = trim((string) post('contact_name'));
+$org = mb_substr(trim((string) post('organization')), 0, 190);
+$contact = clean_name(post('contact_name'), 160);
 $email = mb_strtolower(trim((string) post('email')));
-$phone = trim((string) post('phone'));
-$type = trim((string) post('partnership_type'));
-$proposal = trim((string) post('proposal'));
+$phone = mb_substr(trim((string) post('phone')), 0, 40);
+$type = mb_substr(trim((string) post('partnership_type')), 0, 120);
+$proposal = mb_substr(trim((string) post('proposal')), 0, 5000);
 
 if ($org === '' || $contact === '' || !validate_email($email) || $type === '' || $proposal === '') {
     flash('danger', t('common.error'));

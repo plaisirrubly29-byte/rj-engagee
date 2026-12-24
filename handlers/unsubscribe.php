@@ -7,7 +7,13 @@ $token = (string) ($_POST['t'] ?? $_GET['t'] ?? '');
 $oneClick = is_post() && ($_POST['List-Unsubscribe'] ?? '') === 'One-Click';
 if ($oneClick || (is_post() && verify_csrf($_POST['_csrf'] ?? null))) {
     try {
-        if (newsletter_find($token)) {
+        $subscriber = newsletter_find($token);
+        if ($subscriber && !$oneClick && post('again') === '1') {
+            newsletter_subscribe($subscriber['email'], $subscriber['lang']);
+            flash('success', t('footer.news_success'));
+            redirect('index.php?page=home');
+        }
+        if ($subscriber) {
             db()->prepare("UPDATE newsletter_subscribers SET status = 'unsubscribed', unsubscribed_at = NOW() WHERE token = ? AND status = 'active'")->execute([$token]);
         }
     } catch (Throwable $e) {

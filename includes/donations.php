@@ -122,6 +122,22 @@ function donation_send_mail(array $d): array
     return send_mail([$d['email']], $tx["subject_$kind"], mail_layout($tx["subject_$kind"], $html), "$text\n$label : $link");
 }
 
+/** Texte ou bloc de la page de don modifié : même risque qu'un moyen de paiement, donc même alerte (une par heure et par personne). */
+function donation_alert_page(string $what): void
+{
+    $me = admin_user();
+    if (!donations_open() || !throttle('donate_alert', (string) $me['id'], 1, 3600)) {
+        return;
+    }
+    $lines = [$me['name'] . ' a modifié la page de don : ' . $what . '.', 'Vérifiez qu’aucun autre numéro de compte n’y figure : ' . public_absolute_url('index.php?page=donate')];
+    foreach (db()->query("SELECT email FROM admins WHERE role = 'super_admin' AND is_active = 1")->fetchAll(PDO::FETCH_COLUMN) as $email) {
+        $sent = send_mail([$email], 'Page de don modifiée — RJE', mail_layout('Page de don modifiée', mail_paragraphs_html($lines)), implode("\n\n", $lines));
+        if (!$sent['ok']) {
+            error_log('[RJE] Alerte page de don : ' . $sent['error']);
+        }
+    }
+}
+
 /** Un numéro de compte remplacé en secret détournerait les dons : tous les super administrateurs sont prévenus. */
 function donation_alert_change(array $methods): void
 {

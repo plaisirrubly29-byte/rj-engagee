@@ -7,6 +7,9 @@ const MEMBER_STATUSES = ['active' => 'Actif', 'paused' => 'En pause', 'left' => 
 
 function member_install(): void
 {
+    if (db()->query("SHOW TABLES LIKE 'members'")->fetch()) {
+        return; // la reprise des anciennes demandes n'a lieu qu'une fois : sinon un membre supprimé reviendrait
+    }
     db()->exec("CREATE TABLE IF NOT EXISTS members (
         id INT UNSIGNED NOT NULL AUTO_INCREMENT,
         number VARCHAR(20) NOT NULL,

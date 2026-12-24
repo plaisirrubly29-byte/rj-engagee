@@ -11,15 +11,15 @@ if (!verify_csrf($_POST['_csrf'] ?? null)) {
     redirect('index.php?page=contact');
 }
 
-if (!honeypot_ok() || !rate_limit('contact', 5, 600)) {
+if (!form_allowed('contact')) {
     flash('danger', t('common.spam'));
     redirect('index.php?page=contact');
 }
 
-$name = trim((string) post('full_name'));
+$name = clean_name(post('full_name'), 160);
 $email = mb_strtolower(trim((string) post('email')));
-$subject = trim((string) post('subject'));
-$message = trim((string) post('message'));
+$subject = mb_substr(trim((string) post('subject')), 0, 190);
+$message = mb_substr(trim((string) post('message')), 0, 5000);
 $privacy = post('privacy_accepted') ? 1 : 0;
 
 if ($name === '' || !validate_email($email) || $subject === '' || $message === '' || !$privacy) {

@@ -70,13 +70,13 @@ $assetV = static fn (string $p): string => e(base_url('assets/' . $p)) . '?v=' .
   <meta name="robots" content="noindex">
   <title><?= e($adminTitle ?? 'Admin') ?> — RJE</title>
   <link rel="icon" href="<?= e(asset('img/logo-rje.png')) ?>" type="image/png">
-  <script>try{var t=localStorage.getItem('rje-theme');document.documentElement.dataset.bsTheme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script nonce="<?= csp_nonce() ?>">try{var t=localStorage.getItem('rje-theme');document.documentElement.dataset.bsTheme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+  <link href="<?= e(cms_font_url('outfit')) ?>" rel="stylesheet">
+  <link href="<?= e(asset('vendor/bootstrap.min.css')) ?>?v=5.3.3" rel="stylesheet">
   <link href="<?= $assetV('css/admin.css') ?>" rel="stylesheet">
 </head>
 <body class="adm<?= empty($adminBare) ? '' : ' adm-bare' ?>">
-<script>
+<script nonce="<?= csp_nonce() ?>">
 window.RJE_CFG = <?= json_encode([
     'api' => base_url('admin/api.php'),
     'base' => base_url(''),
@@ -125,7 +125,7 @@ window.RJE_CFG = <?= json_encode([
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item" href="<?= e(base_url('admin/profile.php')) ?>">Mon compte et sécurité</a></li>
           <li><a class="dropdown-item" href="<?= e(public_url('index.php')) ?>" target="_blank">Voir le site</a></li>
-          <li><a class="dropdown-item" href="<?= e(base_url('admin/logout.php')) ?>">Déconnexion</a></li>
+          <li><form method="post" action="<?= e(base_url('admin/logout.php')) ?>"><?= csrf_field() ?><button class="dropdown-item">Déconnexion</button></form></li>
         </ul>
       </div>
     </div>

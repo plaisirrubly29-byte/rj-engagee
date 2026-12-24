@@ -12,7 +12,8 @@ declare(strict_types=1);
   <meta name="robots" content="noindex">
   <meta name="referrer" content="same-origin">
   <title><?= e($loginTitle) ?> — RJE</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="<?= e(cms_font_url('outfit')) ?>" rel="stylesheet">
+  <link href="<?= e(asset('vendor/bootstrap.min.css')) ?>?v=5.3.3" rel="stylesheet">
   <link href="<?= e(asset('css/admin.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>" rel="stylesheet">
 </head>
 <body class="adm-login">

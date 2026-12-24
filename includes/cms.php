@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 10;
+const CMS_SCHEMA_VERSION = 11;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -150,6 +150,12 @@ function cms_migrate_from(int $from): void
     if ($from < 10) {
         require_once __DIR__ . '/cms_seed_noel_espoir.php';
         cms_seed_noel_espoir();
+    }
+    if ($from < 11) {
+        db()->exec('DROP TABLE IF EXISTS member_codes'); // codes temporaires, désormais gardés dans la session
+        foreach (glob(dirname(__DIR__) . '/uploads/*.{jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $file) {
+            cms_image_clean($file);
+        }
     }
     // Menu déjà personnalisé : on y ajoute le lien, qui reste caché tant qu'aucun moyen de paiement n'est saisi.
     $menus = cms_setting_json('menus');
@@ -700,7 +706,8 @@ function cms_image_optimize(string $path, string $mime, int $width, int $height)
     if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
         $angle = [3 => 180, 6 => -90, 8 => 90][(int) ((@exif_read_data($path))['Orientation'] ?? 0)] ?? 0;
     }
-    if ($angle === 0 && max($width, $height) <= 2000) {
+    // Réenregistrer une photo retire aussi ses données cachées, dont la position GPS du téléphone.
+    if ($angle === 0 && max($width, $height) <= 2000 && !cms_image_has_metadata($path)) {
         return [$width, $height];
     }
     $image = @imagecreatefromstring((string) file_get_contents($path));
@@ -718,11 +725,26 @@ function cms_image_optimize(string $path, string $mime, int $width, int $height)
     imagealphablending($image, false);
     imagesavealpha($image, true);
     match ($mime) {
-        'image/jpeg' => imagejpeg($image, $path, 84),
+        'image/jpeg' => imagejpeg($image, $path, 86),
         'image/webp' => imagewebp($image, $path, 84),
         default => imagepng($image, $path, 7),
     };
     return [imagesx($image), imagesy($image)];
+}
+
+/** Données cachées dans une photo : lieu, appareil, date. */
+function cms_image_has_metadata(string $path): bool
+{
+    return (bool) preg_match('/Exif\0\0|ns\.adobe\.com|EXIF|XMP |eXIf|Photoshop 3\.0/', (string) file_get_contents($path, false, null, 0, 262144));
+}
+
+/** Retire la position GPS et les autres données cachées d'une photo déjà publiée. */
+function cms_image_clean(string $path): void
+{
+    $info = @getimagesize($path);
+    if ($info && cms_image_has_metadata($path) && is_writable($path)) {
+        cms_image_optimize($path, $info['mime'], $info[0], $info[1]);
+    }
 }
 
 /** Endroits où un média est utilisé (pour éviter de casser le site en le supprimant). */
@@ -917,7 +939,7 @@ function cms_menu(string $menu): array
             $link = (string) ($item['link'] ?? '');
             $slug = str_starts_with($link, 'page:') ? substr($link, 5) : '';
             $children = $build($item['children'] ?? []);
-            if (empty($item['visible'] ?? true) || ($slug !== '' && !cms_page_visible($slug)) || ($slug === 'events' && !events_exist()) || ($slug === 'donate' && !donations_open()) || ($link === '' && !$children)) {
+            if (empty($item['visible'] ?? true) || ($slug !== '' && !cms_page_visible($slug)) || ($slug === 'events' && !events_exist()) || ($slug === 'donate' && !donations_open()) || ($slug === 'join' && member_welcome()) || ($link === '' && !$children)) {
                 continue;
             }
             $label = (string) (($item['label'][current_lang()] ?? '') ?: ($item['label']['fr'] ?? ''));
@@ -936,13 +958,14 @@ function cms_menu(string $menu): array
 /* Apparence                                                           */
 /* ------------------------------------------------------------------ */
 
+/** Clé = fichier assets/fonts/{clé}.css (polices hébergées sur le site) : [libellé, texte, titres]. */
 const CMS_FONTS = [
-    'outfit' => ['Outfit et Sora (origine)', 'Outfit:wght@400;500;600;700;800&family=Sora:wght@600;700;800', '"Outfit"', '"Sora"'],
-    'poppins' => ['Poppins', 'Poppins:wght@400;500;600;700;800', '"Poppins"', '"Poppins"'],
-    'inter' => ['Inter', 'Inter:wght@400;500;600;700;800', '"Inter"', '"Inter"'],
-    'montserrat' => ['Montserrat', 'Montserrat:wght@400;500;600;700;800', '"Montserrat"', '"Montserrat"'],
-    'nunito' => ['Nunito', 'Nunito:wght@400;500;600;700;800', '"Nunito"', '"Nunito"'],
-    'lora' => ['Source Sans et Lora', 'Source+Sans+3:wght@400;500;600;700&family=Lora:wght@600;700', '"Source Sans 3"', '"Lora"'],
+    'outfit' => ['Outfit et Sora (origine)', '"Outfit"', '"Sora"'],
+    'poppins' => ['Poppins', '"Poppins"', '"Poppins"'],
+    'inter' => ['Inter', '"Inter"', '"Inter"'],
+    'montserrat' => ['Montserrat', '"Montserrat"', '"Montserrat"'],
+    'nunito' => ['Nunito', '"Nunito"', '"Nunito"'],
+    'lora' => ['Source Sans et Lora', '"Source Sans 3"', '"Lora"'],
 ];
 const CMS_THEME_DEFAULTS = ['primary' => '#3c1168', 'gold' => '#fbb62d', 'accent' => '#f27042', 'canvas' => '#f6f4fb', 'font' => 'outfit'];
 
@@ -979,14 +1002,21 @@ function cms_theme_css(array $theme): string
         $vars['--canvas'] = $theme['canvas'];
     }
     if ($theme['font'] !== 'outfit' && isset(CMS_FONTS[$theme['font']])) {
-        $vars['--font'] = CMS_FONTS[$theme['font']][2] . ', system-ui, sans-serif';
-        $vars['--display'] = CMS_FONTS[$theme['font']][3] . ', system-ui, sans-serif';
+        $vars['--font'] = CMS_FONTS[$theme['font']][1] . ', system-ui, sans-serif';
+        $vars['--display'] = CMS_FONTS[$theme['font']][2] . ', system-ui, sans-serif';
     }
     $css = '';
     foreach ($vars as $k => $v) {
         $css .= "$k:$v;";
     }
     return $css === '' ? '' : ':root{' . $css . '}';
+}
+
+/** Feuille de style de la police choisie dans Admin → Apparence. */
+function cms_font_url(string $font): string
+{
+    $font = isset(CMS_FONTS[$font]) ? $font : 'outfit';
+    return asset("fonts/$font.css") . '?v=' . filemtime(__DIR__ . "/../assets/fonts/$font.css");
 }
 
 /** Contraste WCAG entre une couleur et le blanc. */

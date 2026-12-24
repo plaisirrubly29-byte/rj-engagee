@@ -70,7 +70,8 @@ $blocks = array_values(array_filter($blocks, static function (array $block) use 
     return true;
 }));
 
-$dateLabel = $f['start_date'] ? date('d/m/Y', strtotime((string) $f['start_date'])) : '';
+$dateLabel = news_date($f['start_date']) . ($f['end_date'] && $f['end_date'] !== $f['start_date'] ? ' – ' . news_date($f['end_date']) : '');
+$ended = $f['end_date'] && $f['end_date'] < date('Y-m-d');
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -125,7 +126,7 @@ require __DIR__ . '/../includes/header.php';
         </ul>
 
         <div class="fd-hero-actions">
-          <a class="btn btn-cta btn-lg" href="#demande"><?= e(t('formations.participate')) ?></a>
+          <?php if (!$ended): ?><a class="btn btn-cta btn-lg" href="#demande"><?= e(t('formations.participate')) ?></a><?php endif; ?>
           <a class="btn btn-soft" href="#programme"><?= e(t('formations.see_programme')) ?></a>
         </div>
       </div>
@@ -150,7 +151,7 @@ require __DIR__ . '/../includes/header.php';
 
 <section data-cms-section="content" class="section fd-body" id="programme">
   <div class="container">
-    <div class="fd-layout<?= $coverUrl === '' ? ' fd-layout--solo' : '' ?>">
+    <div class="fd-layout">
       <div class="fd-main">
         <?php if ($modules): ?>
         <article class="fd-panel">
@@ -190,6 +191,12 @@ require __DIR__ . '/../includes/header.php';
       </div>
 
       <aside class="fd-side">
+        <?php if ($ended): ?>
+        <div id="demande" class="hm-note">
+          <h2><?= e(t('formations.ended_note')) ?></h2>
+          <a class="btn btn-cta" href="<?= e(page_url('formations')) ?>"><?= e(t('formations.others')) ?></a>
+        </div>
+        <?php else: ?>
         <div id="demande" class="fd-form-card">
           <div class="fd-form-head">
             <p class="fd-form-kicker"><?= e(t('brand.short')) ?></p>
@@ -234,6 +241,7 @@ require __DIR__ . '/../includes/header.php';
             <p class="fd-form-note"><?= e(t('formations.disclaimer')) ?></p>
           </form>
         </div>
+        <?php endif; ?>
       </aside>
     </div>
   </div>

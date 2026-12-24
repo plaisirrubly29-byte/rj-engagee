@@ -14,16 +14,16 @@ if (!verify_csrf($_POST['_csrf'] ?? null)) {
     redirect($back);
 }
 
-if (!honeypot_ok() || !rate_limit('formation_req', 5, 600)) {
+if (!form_allowed('formation_req')) {
     flash('danger', t('common.spam'));
     redirect($back);
 }
 
-$name = trim((string) post('full_name'));
+$name = clean_name(post('full_name'), 160);
 $email = mb_strtolower(trim((string) post('email')));
-$phone = trim((string) post('phone'));
+$phone = mb_substr(trim((string) post('phone')), 0, 40);
 $type = post('request_type') === 'info' ? 'info' : 'interest';
-$message = trim((string) post('message'));
+$message = mb_substr(trim((string) post('message')), 0, 4000);
 
 if ($name === '' || !validate_email($email) || $message === '' || $formationId < 1) {
     flash('danger', t('common.error'));
@@ -31,8 +31,8 @@ if ($name === '' || !validate_email($email) || $message === '' || $formationId <
 }
 
 try {
-    $stmt = db()->prepare('SELECT id, title_fr FROM formations WHERE id = ? AND status = \'published\' LIMIT 1');
-    $stmt->execute([$formationId]);
+    $stmt = db()->prepare('SELECT id, title_fr FROM formations WHERE id = ? AND status = \'published\' AND (end_date IS NULL OR end_date >= ?) LIMIT 1');
+    $stmt->execute([$formationId, date('Y-m-d')]);
     $formation = $stmt->fetch();
     if (!$formation) {
         flash('danger', t('common.error'));

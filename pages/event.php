@@ -26,7 +26,7 @@ require __DIR__ . '/../includes/header.php';
     <h1><?= e(localized($ev, 'title')) ?></h1>
     <p class="lead"><?= e(localized($ev, 'summary')) ?></p>
     <div class="meta-row">
-      <?php if ($when = event_when($ev)): ?><span class="meta-pill"><?= e($when) ?></span><?php endif; ?>
+      <?php if ($when = event_when($ev, true)): ?><span class="meta-pill"><?= e($when) ?></span><?php endif; ?>
       <?php if ($ev['location']): ?><span class="meta-pill"><?= e($ev['location']) ?></span><?php endif; ?>
     </div>
   </div>

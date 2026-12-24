@@ -113,7 +113,7 @@ require __DIR__ . '/_layout_top.php';
   <div><label class="form-label" for="r-from">Du</label><input class="form-control" id="r-from" type="date" name="from" value="<?= $from->format('Y-m-d') ?>"></div>
   <div><label class="form-label" for="r-to">Au</label><input class="form-control" id="r-to" type="date" name="to" value="<?= $to->format('Y-m-d') ?>"></div>
   <button class="btn btn-primary align-self-end">Afficher</button>
-  <button class="btn btn-outline-secondary align-self-end" type="button" onclick="print()">Imprimer ou PDF</button>
+  <button class="btn btn-outline-secondary align-self-end" type="button" data-print>Imprimer ou PDF</button>
   <a class="btn btn-outline-secondary align-self-end" href="?<?= e(http_build_query(['from' => $from->format('Y-m-d'), 'to' => $to->format('Y-m-d'), 'export' => 1])) ?>"><?= icon('download', 18) ?> CSV</a>
 </form>
 <nav class="adm-tabs adm-noprint" aria-label="Périodes">

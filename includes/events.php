@@ -65,10 +65,10 @@ function event_places_left(array $event): ?int
     return max(0, (int) $event['capacity'] - (int) $stmt->fetchColumn());
 }
 
-/** « 24/12/2026 – 26/12/2026, 14:00 » */
-function event_when(array $event): string
+/** « 24/12/2026 – 26/12/2026, 14:00 », ou « 24 décembre 2026 » sur les pages du site. */
+function event_when(array $event, bool $long = false): string
 {
-    $day = static fn (?string $d): string => $d ? date('d/m/Y', (int) strtotime($d)) : '';
+    $day = static fn (?string $d): string => !$d ? '' : ($long ? news_date($d) : date('d/m/Y', (int) strtotime($d)));
     $end = $event['end_date'] && $event['end_date'] !== $event['event_date'] ? ' – ' . $day($event['end_date']) : '';
     return implode(', ', array_filter([$day($event['event_date']) . $end, (string) $event['start_time']]));
 }

@@ -76,6 +76,7 @@
       if (valueEl) valueEl.textContent = numberFormat.format(count);
       if (labelEl) labelEl.textContent = count === 1 ? labelOne : labelMany;
       shown = count;
+      memberCounter.hidden = count === 0;
     };
 
     const animateTo = (target) => {
@@ -251,3 +252,9 @@ document.querySelectorAll('[data-zoom]').forEach((box) => {
     img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   });
 });
+
+// Boutons « Imprimer » ; data-print peut nommer des blocs à déplier avant.
+document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.print) document.querySelectorAll(b.dataset.print).forEach((d) => { d.open = true; });
+  print();
+}));

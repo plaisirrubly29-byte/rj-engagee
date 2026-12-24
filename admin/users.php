@@ -27,6 +27,15 @@ if (is_post()) {
         $stmt->execute([$email, $id]);
         $error = (int) $stmt->fetchColumn() > 0 ? 'Un compte utilise déjà ce courriel.' : null;
     }
+    if (!$error && ($id === 0 || $password !== '' || post('reset_2fa') || $role === 'super_admin')) {
+        $stmt = db()->prepare('SELECT password_hash FROM admins WHERE id = ?');
+        $stmt->execute([(int) admin_user()['id']]);
+        $error = match (true) {
+            !rate_limit('users_password', 8, 900) => 'Trop de tentatives. Réessayez plus tard.',
+            !password_verify((string) post('my_password'), (string) $stmt->fetchColumn()) => 'Votre mot de passe est incorrect : rien n’a été modifié.',
+            default => null,
+        };
+    }
     if ($error) {
         flash('danger', $error);
         redirect('admin/users.php' . ($id ? "?edit=$id" : '?edit=0'));
@@ -75,6 +84,8 @@ if ($edit): ?>
   <?php if (!empty($edit['totp_secret'])): ?>
   <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="u-2fa" name="reset_2fa" value="1"><label class="form-check-label" for="u-2fa">Désactiver la double authentification (téléphone perdu)</label></div>
   <?php endif; ?>
+  <div class="mb-3"><label class="form-label" for="u-mine">Votre mot de passe</label><input id="u-mine" type="password" name="my_password" class="form-control" autocomplete="current-password" aria-describedby="u-mine-help"<?= $edit['id'] && $edit['role'] !== 'super_admin' ? '' : ' required' ?>>
+    <div class="form-text" id="u-mine-help">Le vôtre, pour confirmer. Demandé pour créer un compte, changer un mot de passe, retirer la double authentification ou enregistrer un super administrateur.</div></div>
   <button class="btn btn-primary">Enregistrer</button>
 </form>
 <?php else: ?>

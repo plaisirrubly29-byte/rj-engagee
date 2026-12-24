@@ -36,8 +36,8 @@
       let tag = document.getElementById('cms-theme');
       if (!tag) { tag = document.createElement('style'); tag.id = 'cms-theme'; document.head.append(tag); }
       tag.textContent = m.css;
-      const href = `https://fonts.googleapis.com/css2?family=${m.font}&display=swap`;
-      if (!document.querySelector(`link[href="${href}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
+      const href = m.font;
+      if (!document.querySelector(`link[href="${CSS.escape(href)}"]`)) document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href }));
     }
     if (m.rje === 'set') texts(m.key).forEach((el) => { if (el !== document.activeElement) setText(el, m.value); });
     if (m.rje === 'select') select(m.key);

@@ -20,6 +20,8 @@ if (is_post()) {
     }
     if (post('delete') === '1') {
         member_revoke($id);
+        // Sa demande d'adhésion contient les mêmes données personnelles : elle part avec la fiche.
+        db()->prepare('DELETE FROM membership_requests WHERE id = (SELECT request_id FROM members WHERE id = ?)')->execute([$id]);
         $stmt = db()->prepare('DELETE FROM members WHERE id = ?');
         $stmt->execute([$id]);
         if ($stmt->rowCount()) {
@@ -103,7 +105,7 @@ if (isset($_GET['edit'])) {
   <?php if ($m['email'] && $m['status'] !== 'left'): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $m['id'] ?>"><input type="hidden" name="invite" value="1"><button class="btn btn-outline-secondary"><?= icon('mail', 18) ?> <?= $m['invited_at'] ? 'Renvoyer l’invitation' : 'Inviter' ?></button></form>
   <?php else: ?><p class="text-secondary mb-0">Ajoutez un courriel pour ouvrir l’accès.</p><?php endif; ?>
 </section>
-<form method="post" class="adm-narrow mt-3" data-ask="Supprimer définitivement cette fiche du registre ? Pour un départ, choisissez plutôt le statut « A quitté ».">
+<form method="post" class="adm-narrow mt-3" data-ask="Supprimer définitivement cette fiche et la demande d’adhésion de la personne ? Pour un départ, choisissez plutôt le statut « A quitté ».">
   <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $m['id'] ?>"><input type="hidden" name="delete" value="1">
   <button class="btn btn-link text-danger px-0"><?= icon('trash', 16) ?> Supprimer définitivement</button>
 </form>
@@ -154,7 +156,7 @@ $link = static fn (array $more): string => '?' . e(http_build_query(array_filter
 </div>
 <?php if ($uninvited): ?>
 <div class="adm-alert"><?= icon('mail', 20) ?><span class="flex-grow-1" role="status" id="inv-state"><?= $uninvited ?> membre(s) n’ont pas encore été invités dans l’espace membre.</span><button class="btn btn-sm btn-primary" type="button" id="inv">Inviter</button></div>
-<script>
+<script nonce="<?= csp_nonce() ?>">
 addEventListener('DOMContentLoaded', () => document.getElementById('inv').addEventListener('click', async (e) => {
   if (!await RJE.confirmAsk('Envoyer une invitation par courriel à <?= $uninvited ?> membre(s) ?', 'Envoyer')) return;
   const state = document.getElementById('inv-state'); e.target.disabled = true;

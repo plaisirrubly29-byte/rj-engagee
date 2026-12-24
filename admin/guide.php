@@ -93,7 +93,7 @@ $adminActive = 'guide';
 require __DIR__ . '/_layout_top.php';
 ?>
 <div class="adm-narrow">
-  <p class="adm-noprint">Les gestes utiles pour votre rôle. <button class="btn btn-link p-0 align-baseline" type="button" onclick="document.querySelectorAll('.adm-guide').forEach((d) => { d.open = true; }); print()">Imprimer le guide</button></p>
+  <p class="adm-noprint">Les gestes utiles pour votre rôle. <button class="btn btn-link p-0 align-baseline" type="button" data-print=".adm-guide">Imprimer le guide</button></p>
   <?php foreach ($guide as $i => [, $title, $steps, $href, $label]): ?>
   <details class="adm-card adm-guide"<?= $i === 0 ? ' open' : '' ?>>
     <summary><h2><?= e($title) ?></h2></summary>

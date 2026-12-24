@@ -20,13 +20,18 @@ if (on_admin_host()) {
     exit;
 }
 
+security_headers();
+ini_set('display_errors', '0'); // une erreur va au journal, jamais à l'écran du visiteur
+ini_set('log_errors', '1');
+
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.use_strict_mode', '1');
     session_name($config['session_name']);
     session_set_cookie_params([
         'path' => '/',
         'httponly' => true,
         'samesite' => 'Lax',
-        'secure' => ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https',
+        'secure' => is_https(),
     ]);
     session_start();
 }
@@ -95,6 +100,55 @@ function app_config(?string $key = null, mixed $default = null): mixed
     return $value;
 }
 
+/**
+ * Domaine du site. L'en-tête Host vient du visiteur : seul un domaine connu est repris,
+ * sinon un lien envoyé par courriel pourrait mener ailleurs.
+ */
+function trusted_host(): string
+{
+    global $config;
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $known = array_filter([parse_url($config['mail']['site_url'], PHP_URL_HOST), parse_url($config['admin_url'], PHP_URL_HOST)]);
+    $name = (string) preg_replace('/:\d+$/', '', $host);
+    if (in_array($name, $known, true) || preg_match('/^((www|bo)\.)?rj-engagee\.com$|^(.+\.)?localhost$|^127\.0\.0\.1$|^192\.168\.\d+\.\d+$/', $name)) {
+        return $host;
+    }
+    return $known ? reset($known) : 'rj-engagee.com';
+}
+
+function is_https(): bool
+{
+    return ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
+
+/** Jeton à usage unique des scripts écrits dans la page : tout autre script en ligne est refusé par le navigateur. */
+function csp_nonce(): string
+{
+    static $nonce = null;
+    return $nonce ??= bin2hex(random_bytes(16));
+}
+
+/** En plus des en-têtes de .htaccess. Le navigateur n'exécute que les scripts du site, même si du code étranger se glissait dans un texte. */
+function security_headers(): void
+{
+    global $config;
+    header('Content-Security-Policy: ' . implode('; ', [
+        "default-src 'self'",
+        "script-src 'self' 'nonce-" . csp_nonce() . "'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob: https:",
+        "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com",
+        trim("form-action 'self' " . rtrim((string) $config['admin_url'], '/')),
+        "base-uri 'none'",
+        "object-src 'none'",
+        "frame-ancestors 'self'",
+    ]));
+    header_remove('X-Powered-By');
+    if (is_https()) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+}
+
 /** Vrai quand la page est demandée sur le sous-domaine du back-office. */
 function on_admin_host(): bool
 {
@@ -112,8 +166,7 @@ function public_url(string $path = ''): string
     }
     $site = rtrim((string) app_config('mail.site_url', ''), '/');
     if ($site === '') {
-        $https = ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-        $site = ($https ? 'https://' : 'http://') . preg_replace(['/[^A-Za-z0-9.\-:]/', '/^bo\./i'], '', (string) $_SERVER['HTTP_HOST']);
+        $site = (is_https() ? 'https://' : 'http://') . preg_replace('/^bo\./i', '', trusted_host());
     }
     return $site . '/' . ltrim($path, '/');
 }
@@ -150,8 +203,7 @@ function base_url(string $path = ''): string
 /** Adresse complète (avec domaine), pour les aperçus et boutons de partage. */
 function share_url(string $url): string
 {
-    $https = ($_SERVER['HTTPS'] ?? 'off') !== 'off' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-    return ($https ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/' . ltrim($url, '/');
+    return (is_https() ? 'https://' : 'http://') . trusted_host() . '/' . ltrim($url, '/');
 }
 
 function asset(string $path): string
@@ -253,7 +305,7 @@ function csrf_field(): string
     return '<input type="hidden" name="_csrf" value="' . e(csrf_token()) . '">';
 }
 
-function verify_csrf(?string $token): bool
+function verify_csrf(mixed $token): bool
 {
     $key = app_config('csrf_key', 'rje_csrf_token');
     $session = $_SESSION[$key] ?? '';

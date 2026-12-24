@@ -441,3 +441,9 @@
 
   window.RJE = { h, ico, iconBtn, api, toast, ask, confirmAsk, pickMedia, mediaUrl, Form, LANGS };
 })();
+
+// Boutons « Imprimer » ; data-print peut nommer des blocs à déplier avant.
+document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.print) document.querySelectorAll(b.dataset.print).forEach((d) => { d.open = true; });
+  print();
+}));

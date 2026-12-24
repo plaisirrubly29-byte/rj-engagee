@@ -23,7 +23,7 @@ if (!verify_csrf($_POST['_csrf'] ?? null)) {
     redirect($back);
 }
 
-if (!honeypot_ok() || !rate_limit('newsletter', 5, 600)) {
+if (!form_allowed('newsletter')) {
     flash('danger', t('common.spam'));
     redirect($back);
 }
@@ -35,8 +35,8 @@ if (!validate_email($email)) {
 }
 
 try {
-    $subscriber = newsletter_subscribe($email, current_lang());
-    if ($subscriber) {
+    $subscriber = newsletter_subscribe($email, current_lang(), false);
+    if ($subscriber && stranger_mail_allowed($email)) {
         $mail = newsletter_welcome_mail($subscriber);
         $sent = send_mail([$email], $mail['subject'], $mail['html'], $mail['text']);
         if (!$sent['ok']) {

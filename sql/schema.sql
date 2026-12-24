@@ -234,8 +234,9 @@ CREATE TABLE settings (
   PRIMARY KEY (setting_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Mot de passe inutilisable : install.php ou « Mot de passe oublié » le définit.
 INSERT INTO admins (name, email, password_hash, role) VALUES
-('Super Administrateur', 'admin@rje.local', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'super_admin');
+('Super Administrateur', 'admin@rje.local', '!', 'super_admin');
 
 INSERT INTO settings (setting_key, setting_value) VALUES
 ('notify_email', 'admin@rje.local'),

@@ -10,7 +10,7 @@
 </nav>
 <?php endif; ?>
 <div class="adm-toasts" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="<?= e(asset('vendor/bootstrap.bundle.min.js')) ?>?v=5.3.3"></script>
 <script src="<?= e(base_url('assets/vendor/sortable.min.js')) ?>"></script>
 <script src="<?= $assetV('js/admin.js') ?>"></script>
 <?php foreach ($adminScripts ?? [] as $script): ?>

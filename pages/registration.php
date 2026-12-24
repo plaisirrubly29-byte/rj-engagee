@@ -23,7 +23,7 @@ require __DIR__ . '/../includes/header.php';
     <?php else: ?>
     <p class="lead"><?= e(localized($ev, 'title')) ?></p>
     <div class="meta-row mb-3">
-      <?php foreach (array_filter([event_when($ev), (string) $ev['location'], $r['full_name']]) as $fact): ?><span class="meta-pill"><?= e($fact) ?></span><?php endforeach; ?>
+      <?php foreach (array_filter([event_when($ev, true), (string) $ev['location'], $r['full_name']]) as $fact): ?><span class="meta-pill"><?= e($fact) ?></span><?php endforeach; ?>
     </div>
     <p><strong><?= e(t('events.state_' . $r['status'])) ?></strong></p>
     <?php if ($r['status'] !== 'cancelled' && !event_is_past($ev)): ?>

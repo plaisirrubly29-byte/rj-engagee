@@ -29,7 +29,7 @@ require __DIR__ . '/../includes/header.php';
       </ul>
       <?php endif; ?>
       <div class="about-hero-actions">
-        <a class="btn btn-cta" href="<?= e(page_url('join')) ?>"><?= e(t('about.cta_join')) ?></a>
+        <a class="btn btn-cta" href="<?= e(join_href()) ?>"><?= e(join_label(t('about.cta_join'))) ?></a>
         <a class="btn btn-soft" href="<?= e(page_url('charter')) ?>"><?= e(t('about.cta_charter')) ?></a>
       </div>
     </div>
@@ -149,10 +149,10 @@ require __DIR__ . '/../includes/header.php';
 <section data-cms-section="cta" class="cta-band about-cta">
   <div class="container cta-inner">
     <div>
-      <h2><?= e(t('about.cta_title')) ?></h2>
-      <p><?= e(t('about.cta_text')) ?></p>
+      <h2><?= e(member_welcome()['title'] ?? t('about.cta_title')) ?></h2>
+      <p><?= e(member_welcome()['text'] ?? t('about.cta_text')) ?></p>
     </div>
-    <a class="btn btn-cta btn-lg" href="<?= e(page_url('join')) ?>"><?= e(t('about.cta_join')) ?></a>
+    <a class="btn btn-cta btn-lg" href="<?= e(join_href()) ?>"><?= e(join_label(t('about.cta_join'))) ?></a>
   </div>
 </section>
 

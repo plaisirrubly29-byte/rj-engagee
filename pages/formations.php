@@ -5,6 +5,13 @@ $items = [];
 try {
     $items = db()->query("SELECT * FROM formations WHERE status = 'published' ORDER BY start_date IS NULL, start_date ASC")->fetchAll();
 } catch (Throwable $e) {}
+// Une formation commencée sans date de fin reste ouverte aux demandes ; seule une date de fin passée la termine.
+$today = date('Y-m-d');
+$groups = ['upcoming' => [], 'started' => [], 'ended' => []];
+foreach ($items as $f) {
+    $groups[$f['end_date'] && $f['end_date'] < $today ? 'ended' : ($f['start_date'] && $f['start_date'] < $today ? 'started' : 'upcoming')][] = $f;
+}
+$groups = array_filter($groups);
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -21,36 +28,30 @@ require __DIR__ . '/../includes/header.php';
     <?php if (!$items): ?>
       <p class="text-muted"><?= e(t('formations.empty')) ?></p>
     <?php else: ?>
-    <div class="row g-4">
-      <?php foreach ($items as $i => $f):
-        $cover = trim((string) ($f['cover_image'] ?? ''));
-        $coverUrl = $cover !== '' ? media_url($cover) : '';
-      ?>
-      <div class="col-md-6">
-        <article class="premium-card accent-<?= $i % 3 === 0 ? 'violet' : ($i % 3 === 1 ? 'gold' : 'apricot') ?> h-100">
-          <?php if ($coverUrl !== ''): ?>
-          <a class="premium-card-media" href="<?= e(page_url('formation', ['id' => $f['id']])) ?>" tabindex="-1" aria-hidden="true">
-            <img src="<?= e($coverUrl) ?>" alt="" loading="lazy" width="640" height="400">
-          </a>
-          <?php endif; ?>
-          <div class="premium-card-top">
-            <span class="listing-tag"><?= e(t('nav.formations')) ?></span>
-            <span class="card-index"><?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
-          </div>
-          <h2><a href="<?= e(page_url('formation', ['id' => $f['id']])) ?>"><?= e(localized($f, 'title')) ?></a></h2>
+    <?php foreach ($groups as $state => $rows): ?>
+    <?php if (count($groups) > 1 || $state !== 'upcoming'): ?><h2 class="hm-group"><?= e(t("formations.$state")) ?></h2><?php endif; ?>
+    <div class="hm-courses">
+      <?php foreach ($rows as $f): $url = page_url('formation', ['id' => $f['id']]); $cover = trim((string) $f['cover_image']); ?>
+      <article class="hm-card">
+        <a class="hm-card-media" href="<?= e($url) ?>" tabindex="-1" aria-hidden="true">
+          <?php if ($cover !== ''): ?><img src="<?= e(media_url($cover)) ?>" alt="" loading="lazy" width="640" height="400"><?php else: ?><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V17c3.5 2.5 8.5 2.5 12 0v-5.5M22 9v6"/></svg><?php endif; ?>
+        </a>
+        <div class="hm-card-body">
+          <h3><a href="<?= e($url) ?>"><?= e(localized($f, 'title')) ?></a></h3>
           <p><?= e(localized($f, 'summary')) ?></p>
           <div class="meta-row">
+            <?php if ($f['start_date']): ?><span class="meta-pill"><?= e($state === 'started' ? t('formations.since', ['date' => news_date($f['start_date'])]) : news_date($f['start_date'])) ?></span><?php endif; ?>
             <?php if ($f['location']): ?><span class="meta-pill"><?= e($f['location']) ?></span><?php endif; ?>
-            <?php if ($f['start_date']): ?><span class="meta-pill"><?= e(date('d/m/Y', strtotime($f['start_date']))) ?></span><?php endif; ?>
           </div>
-          <div class="premium-card-actions">
-            <a class="btn btn-outline-brand btn-sm" href="<?= e(page_url('formation', ['id' => $f['id']])) ?>"><?= e(t('common.read_more')) ?></a>
-            <a class="btn btn-cta btn-sm" href="<?= e(page_url('formation', ['id' => $f['id']])) ?>#demande"><?= e(t('formations.participate')) ?></a>
+          <div class="hm-card-actions">
+            <?php if ($state !== 'ended'): ?><a class="btn btn-cta btn-sm" href="<?= e($url) ?>#demande"><?= e(t('formations.participate')) ?></a><?php endif; ?>
+            <a class="btn btn-soft btn-sm" href="<?= e($url) ?>"><?= e(t('common.read_more')) ?></a>
           </div>
-        </article>
-      </div>
+        </div>
+      </article>
       <?php endforeach; ?>
     </div>
+    <?php endforeach; ?>
     <?php endif; ?>
   </div>
 </section>

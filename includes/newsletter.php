@@ -34,8 +34,11 @@ function newsletter_install(): void
     cms_setting_write('newsletter_ready', '1');
 }
 
-/** Abonne (ou réabonne) une adresse. Renvoie null si elle était déjà active. */
-function newsletter_subscribe(string $email, string $lang): ?array
+/**
+ * Abonne une adresse. Renvoie null si elle était déjà active.
+ * $owner = false (formulaire public) : une personne désabonnée n'est pas réabonnée, elle reçoit un lien pour le faire elle-même.
+ */
+function newsletter_subscribe(string $email, string $lang, bool $owner = true): ?array
 {
     newsletter_install();
     $find = db()->prepare('SELECT * FROM newsletter_subscribers WHERE email = ?');
@@ -43,6 +46,9 @@ function newsletter_subscribe(string $email, string $lang): ?array
     $row = $find->fetch();
     if ($row && $row['status'] === 'active') {
         return null;
+    }
+    if ($row && !$owner) {
+        return ['email' => $email, 'lang' => $lang, 'token' => $row['token'], 'confirm' => true];
     }
     $token = bin2hex(random_bytes(20));
     db()->prepare("INSERT INTO newsletter_subscribers (email, lang, token) VALUES (?, ?, ?)
@@ -72,7 +78,8 @@ function newsletter_welcome_mail(array $subscriber): array
 {
     $link = newsletter_unsubscribe_url($subscriber['token']) . '&lang=' . $subscriber['lang'];
     $tx = static fn (string $key): string => t('unsubscribe.' . $key);
-    $html = mail_paragraphs_html([$tx('mail_hello'), $tx('mail_text')])
-        . '<p style="margin:24px 0 0;font-size:12px;"><a style="color:#3C1168;" href="' . e($link) . '">' . e($tx('mail_link')) . '</a></p>';
-    return ['subject' => $tx('mail_subject'), 'html' => mail_layout($tx('mail_subject'), $html), 'text' => $tx('mail_hello') . "\n\n" . $tx('mail_text') . "\n\n" . $tx('mail_link') . ' : ' . $link];
+    $again = empty($subscriber['confirm']) ? '' : 'again_';
+    $html = mail_paragraphs_html([$tx('mail_hello'), $tx("mail_{$again}text")])
+        . '<p style="margin:24px 0 0;font-size:12px;"><a style="color:#3C1168;" href="' . e($link) . '">' . e($tx("mail_{$again}link")) . '</a></p>';
+    return ['subject' => $tx('mail_subject'), 'html' => mail_layout($tx('mail_subject'), $html), 'text' => $tx('mail_hello') . "\n\n" . $tx("mail_{$again}text") . "\n\n" . $tx("mail_{$again}link") . ' : ' . $link];
 }

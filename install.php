@@ -10,7 +10,9 @@ declare(strict_types=1);
 $dbConfig = require __DIR__ . '/config/database.php';
 $messages = [];
 $ok = false;
-$defaultPassword = 'RJE-Admin-2026!';
+
+header('X-Frame-Options: DENY');
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'");
 
 /**
  * Découpe un fichier SQL en instructions exécutables.
@@ -55,8 +57,15 @@ if (rje_env('ALLOW_REINSTALL', '0') !== '1') {
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         );
         $locked = $probe->query("SELECT setting_value FROM settings WHERE setting_key = 'site_installed'")->fetchColumn() === '1';
-    } catch (Throwable $e) {
-        // Base vide ou absente : première installation.
+    } catch (PDOException $e) {
+        // Seules une base absente (1049) ou vide (42S02) sont une première installation.
+        // Toute autre panne ferme la porte : une base saturée ne doit pas permettre de tout effacer.
+        if (!in_array((string) $e->getCode(), ['1049', '42S02'], true)) {
+            error_log('[RJE] install.php : ' . $e->getMessage());
+            http_response_code(503);
+            header('Content-Type: text/plain; charset=utf-8');
+            exit("Connexion à la base impossible. Vérifiez DB_HOST, DB_NAME, DB_USER et DB_PASS dans .env.\nLe détail est dans le journal d’erreurs du serveur.");
+        }
     }
 }
 if ($locked) {
@@ -67,6 +76,10 @@ if ($locked) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
+        $password = trim((string) ($_POST['password'] ?? ''));
+        if (mb_strlen($password) < 12) {
+            throw new RuntimeException('Choisissez un mot de passe d’au moins 12 caractères.');
+        }
         $sqlFile = __DIR__ . '/sql/schema.sql';
         if (!is_file($sqlFile)) {
             throw new RuntimeException('Fichier sql/schema.sql introuvable.');
@@ -113,14 +126,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->exec($statement);
         }
 
-        $password = trim((string) ($_POST['password'] ?? '')) ?: $defaultPassword;
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $pdo->prepare('UPDATE admins SET password_hash = ? WHERE email = ?');
         $stmt->execute([$hash, 'admin@rje.local']);
 
         $messages[] = 'Base de données installée avec succès.';
         $messages[] = 'Compte admin : admin@rje.local';
-        $messages[] = 'Mot de passe : ' . $password;
+        $messages[] = 'Mot de passe : celui que vous venez de choisir.';
         $messages[] = 'Supprimez install.php après validation.';
         $ok = true;
     } catch (Throwable $e) {
@@ -134,15 +146,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Installation — RJE</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
   <div class="container py-5" style="max-width:640px">
     <h1 class="h3 mb-3">Installation du site RJE</h1>
     <p class="text-muted">
-      Connexion : <code><?= htmlspecialchars($dbConfig['user'], ENT_QUOTES, 'UTF-8') ?></code>
-      sur <code><?= htmlspecialchars($dbConfig['host'], ENT_QUOTES, 'UTF-8') ?></code>
-      / <code><?= htmlspecialchars($dbConfig['dbname'], ENT_QUOTES, 'UTF-8') ?></code>.
       Sur Hostinger, créez d’abord cette base dans hPanel : ce script n’a pas le droit de la créer.
       Les tables existantes de cette base seront remplacées.
     </p>
@@ -157,11 +166,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php else: ?>
       <form method="post" class="card card-body shadow-sm">
         <div class="mb-3">
-          <label class="form-label">Mot de passe administrateur</label>
-          <input type="text" name="password" class="form-control" value="<?= htmlspecialchars($defaultPassword, ENT_QUOTES, 'UTF-8') ?>">
-          <div class="form-text">Changez-le immédiatement après la première connexion.</div>
+          <label class="form-label" for="i-pass">Mot de passe administrateur</label>
+          <input id="i-pass" type="password" name="password" class="form-control" required minlength="12" autocomplete="new-password">
+          <div class="form-text">12 caractères minimum. Notez-le : il ne sera pas affiché.</div>
         </div>
-        <button class="btn btn-primary" type="submit">Réinstaller la base de données</button>
+        <button class="btn btn-primary" type="submit">Installer la base de données</button>
       </form>
     <?php endif; ?>
   </div>
