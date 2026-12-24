@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 7;
+const CMS_SCHEMA_VERSION = 8;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -127,6 +127,10 @@ function cms_migrate(): void
     campaigns_install();
     member_space_install();
     donations_install();
+    if ($from < 8) {
+        require_once __DIR__ . '/cms_seed_news.php';
+        cms_seed_news();
+    }
     // Menu déjà personnalisé : on y ajoute le lien, qui reste caché tant qu'aucun moyen de paiement n'est saisi.
     $menus = cms_setting_json('menus');
     if ($from < 7 && isset($menus['header']) && !str_contains(cms_json($menus['header']), 'page:donate')) {

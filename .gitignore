@@ -18,3 +18,4 @@ storage/members/
 uploads/*
 !uploads/.htaccess
 !uploads/noel-2026-*.jpg
+!uploads/actu-*.jpg

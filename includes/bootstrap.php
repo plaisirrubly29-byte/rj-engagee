@@ -44,6 +44,7 @@ require_once __DIR__ . '/events.php';
 require_once __DIR__ . '/campaigns.php';
 require_once __DIR__ . '/member_space.php';
 require_once __DIR__ . '/donations.php';
+require_once __DIR__ . '/news.php';
 
 /**
  * Connexion PDO (lazy)

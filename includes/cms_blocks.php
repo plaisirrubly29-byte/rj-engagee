@@ -259,8 +259,11 @@ function cms_latest_cards(string $source, int $count): string
     }
     $html = '';
     foreach (db()->query($sql . ' LIMIT ' . $count)->fetchAll() as $row) {
+        if ($source === 'news') {
+            $html .= news_card($row, 'h3');
+            continue;
+        }
         $href = match ($source) {
-            'news' => page_url('article', ['id' => $row['id']]),
             'formations' => page_url('formation', ['id' => $row['id']]),
             'events' => page_url('event', ['id' => $row['id']]),
             default => page_url('projects'),
@@ -269,5 +272,5 @@ function cms_latest_cards(string $source, int $count): string
         $html .= '<article class="cb-card">' . ($cover !== '' ? '<img class="cb-card-img" src="' . e(media_url($cover)) . '" alt="" loading="lazy">' : '')
             . '<h3><a href="' . e($href) . '">' . e(localized($row, 'title')) . '</a></h3><p>' . e(localized($row, CMS_CONTENT[$source]['summary'])) . '</p></article>';
     }
-    return $html !== '' ? '<div class="cb-grid cb-grid--3">' . $html . '</div>' : '<p class="text-muted">' . e(t($source . '.empty')) . '</p>';
+    return $html !== '' ? '<div class="' . ($source === 'news' ? 'nw-grid' : 'cb-grid cb-grid--3') . '">' . $html . '</div>' : '<p class="text-muted">' . e(t($source . '.empty')) . '</p>';
 }

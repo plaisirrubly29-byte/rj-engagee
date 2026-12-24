@@ -200,3 +200,54 @@
     });
   }
 })();
+
+// Photos d'un article en grand : clic, clavier (flèches, Échap) ou glissement du doigt.
+document.querySelectorAll('[data-zoom]').forEach((box) => {
+  const photos = [...box.querySelectorAll('img')].filter((img) => !img.closest('a'));
+  if (!photos.length || !window.HTMLDialogElement) return;
+  const label = JSON.parse(box.dataset.zoom);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'nw-zoom';
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const figure = make('figure', {});
+  const big = make('img', { alt: '' });
+  const caption = make('p', {});
+  const button = (text, name, act, cls = '') => {
+    const b = make('button', { type: 'button', textContent: text, className: cls });
+    b.setAttribute('aria-label', name);
+    b.addEventListener('click', act);
+    return b;
+  };
+  let at = 0;
+  const show = (i) => {
+    at = (i + photos.length) % photos.length;
+    big.src = photos[at].currentSrc || photos[at].src;
+    big.alt = photos[at].alt;
+    caption.textContent = [photos[at].alt, photos.length > 1 ? `${at + 1} / ${photos.length}` : ''].filter(Boolean).join(' — ');
+  };
+  const bar = make('div', { className: 'nw-zoom-bar' });
+  caption.setAttribute('aria-live', 'polite');
+  figure.append(big);
+  bar.append(caption);
+  if (photos.length > 1) {
+    bar.prepend(button('‹', label.prev, () => show(at - 1)));
+    bar.append(button('›', label.next, () => show(at + 1)));
+  }
+  dialog.append(figure, bar, button('×', label.close, () => dialog.close(), 'nw-zoom-x'));
+  dialog.setAttribute('aria-label', label.close);
+  document.body.append(dialog);
+  dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target === figure) dialog.close(); });
+  dialog.addEventListener('close', () => { document.documentElement.style.overflow = ''; photos[at].focus({ preventScroll: true }); });
+  dialog.addEventListener('keydown', (e) => { if (photos.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) show(at + (e.key === 'ArrowLeft' ? -1 : 1)); });
+  let x = 0;
+  dialog.addEventListener('touchstart', (e) => { x = e.touches.length === 1 ? e.touches[0].clientX : NaN; }, { passive: true });
+  dialog.addEventListener('touchend', (e) => { const d = e.changedTouches[0].clientX - x; if (photos.length > 1 && Math.abs(d) > 50) show(at + (d > 0 ? -1 : 1)); });
+  photos.forEach((img, i) => {
+    const open = () => { show(i); dialog.showModal(); document.documentElement.style.overflow = 'hidden'; };
+    img.setAttribute('role', 'button');
+    img.tabIndex = 0;
+    if (!img.alt) img.setAttribute('aria-label', `Photo ${i + 1}`);
+    img.addEventListener('click', open);
+    img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  });
+});

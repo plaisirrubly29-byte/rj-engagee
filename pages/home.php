@@ -404,13 +404,11 @@ $teamFallback = page_url('contact');
     ?>
     <div class="news-editorial<?= $rest ? '' : ' news-editorial--solo' ?>">
       <article class="news-feature">
-        <?php if (!empty($featured['cover_image'])): ?>
-        <a class="news-cover" href="<?= e(page_url('article', ['id' => $featured['id']])) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e(media_url((string) $featured['cover_image'])) ?>" alt="" loading="lazy"></a>
-        <?php endif; ?>
+        <a class="news-cover" href="<?= e(page_url('article', ['id' => $featured['id']])) ?>" tabindex="-1" aria-hidden="true"><?= news_cover($featured) ?></a>
         <div class="news-feature-meta">
           <span class="news-feature-label"><?= e(t('home.news_featured')) ?></span>
           <?php if ($featuredTs): ?>
-          <time datetime="<?= e(date('Y-m-d', $featuredTs)) ?>"><?= e(date('d/m/Y', $featuredTs)) ?></time>
+          <time datetime="<?= e(date('Y-m-d', $featuredTs)) ?>"><?= e(news_date($featured['published_at'])) ?></time>
           <?php endif; ?>
         </div>
         <h3>
@@ -426,18 +424,9 @@ $teamFallback = page_url('contact');
           $ts = !empty($n['published_at']) ? strtotime((string) $n['published_at']) : false;
         ?>
         <article class="news-rail-item">
-          <?php if ($ts): ?>
-          <time class="news-rail-date" datetime="<?= e(date('Y-m-d', $ts)) ?>">
-            <strong><?= e(date('d', $ts)) ?></strong>
-            <span><?= e(date('M', $ts)) ?></span>
-          </time>
-          <?php else: ?>
-          <span class="news-rail-date" aria-hidden="true">
-            <strong>·</strong>
-            <span>—</span>
-          </span>
-          <?php endif; ?>
+          <a class="news-cover news-rail-cover" href="<?= e(page_url('article', ['id' => $n['id']])) ?>" tabindex="-1" aria-hidden="true"><?= news_cover($n) ?></a>
           <div class="news-rail-copy">
+            <?php if ($ts): ?><time class="news-rail-day" datetime="<?= e(date('Y-m-d', $ts)) ?>"><?= e(news_date($n['published_at'])) ?></time><?php endif; ?>
             <h3>
               <a href="<?= e(page_url('article', ['id' => $n['id']])) ?>"><?= e(localized($n, 'title')) ?></a>
             </h3>
@@ -457,15 +446,13 @@ $teamFallback = page_url('contact');
           $ts = !empty($n['published_at']) ? strtotime((string) $n['published_at']) : false;
         ?>
         <article class="news-slide<?= $i === 0 ? ' news-slide--feature' : '' ?><?= $clone ? ' news-slide--clone' : '' ?>"<?= $clone ? ' aria-hidden="true" inert' : '' ?>>
-          <?php if (!empty($n['cover_image'])): ?>
-          <a class="news-cover" href="<?= e(page_url('article', ['id' => $n['id']])) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e(media_url((string) $n['cover_image'])) ?>" alt="" loading="lazy"></a>
-          <?php endif; ?>
+          <a class="news-cover" href="<?= e(page_url('article', ['id' => $n['id']])) ?>" tabindex="-1" aria-hidden="true"><?= news_cover($n) ?></a>
           <div class="news-slide-meta">
             <?php if ($i === 0): ?>
             <span class="news-slide-label"><?= e(t('home.news_featured')) ?></span>
             <?php endif; ?>
             <?php if ($ts): ?>
-            <time datetime="<?= e(date('Y-m-d', $ts)) ?>"><?= e(date('d/m/Y', $ts)) ?></time>
+            <time datetime="<?= e(date('Y-m-d', $ts)) ?>"><?= e(news_date($n['published_at'])) ?></time>
             <?php endif; ?>
           </div>
           <h3>
