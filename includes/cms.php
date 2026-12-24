@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 8;
+const CMS_SCHEMA_VERSION = 9;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.

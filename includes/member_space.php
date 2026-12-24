@@ -17,7 +17,7 @@ const MEMBER_FILE_TYPES = [
 function member_space_install(): void
 {
     $engine = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
-    foreach (['lang' => "CHAR(2) NOT NULL DEFAULT 'fr'", 'invited_at' => 'DATETIME NULL', 'last_seen_at' => 'DATETIME NULL'] as $column => $type) {
+    foreach (['lang' => "CHAR(2) NOT NULL DEFAULT 'fr'", 'invited_at' => 'DATETIME NULL', 'last_seen_at' => 'DATETIME NULL', 'posts_seen_at' => 'DATETIME NULL'] as $column => $type) {
         if (!db()->query("SHOW COLUMNS FROM members LIKE '$column'")->fetch()) {
             db()->exec("ALTER TABLE members ADD $column $type");
         }
@@ -180,6 +180,22 @@ function member_posts(array $member, ?int $id = null): array
     $stmt = db()->prepare("SELECT * FROM member_posts WHERE status = 'published' AND (pole IS NULL OR pole = ?)" . ($id !== null ? ' AND id = ?' : '') . ' ORDER BY published_at DESC, id DESC LIMIT 50');
     $stmt->execute($id !== null ? [(string) $member['pole'], $id] : [(string) $member['pole']]);
     return $stmt->fetchAll();
+}
+
+/** Annonce publiée depuis la dernière visite de la page Annonces. */
+function member_post_is_new(array $member, array $post): bool
+{
+    return array_key_exists('posts_seen_at', $member) && ($member['posts_seen_at'] === null || $post['published_at'] > $member['posts_seen_at']);
+}
+
+/** « Aujourd'hui », « Demain », « Dans 9 jours ». */
+function member_countdown(?string $date): string
+{
+    if (!$date) {
+        return '';
+    }
+    $days = (int) (new DateTime('today'))->diff(new DateTime($date))->format('%r%a');
+    return $days <= 0 ? t('member.today') : ($days === 1 ? t('member.tomorrow') : str_replace(':n', (string) $days, t('member.in_days')));
 }
 
 function member_registrations(array $member): array

@@ -64,7 +64,7 @@ $isHome = $currentPage === 'home';
       </a>
       <div class="nav-tools">
         <div class="dropdown">
-          <button class="btn btn-lang dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<?= e(t('lang.switch')) ?>">
+          <button class="btn btn-lang dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<?= e(strtoupper($lang)) ?> — <?= e(t('lang.switch')) ?>">
             <?= e(strtoupper($lang)) ?>
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
@@ -74,7 +74,7 @@ $isHome = $currentPage === 'home';
           </ul>
         </div>
         <a class="btn btn-lang nav-member<?= $currentPage === 'member' ? ' active' : '' ?>" href="<?= e(page_url('member')) ?>" title="<?= e(t('member.title')) ?>" aria-label="<?= e(t('member.title')) ?>"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4-6.5 8-6.5s7 2 8 6.5"/></svg></a>
-        <a class="btn btn-cta nav-join-desktop" href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a>
+        <?php if (!member_user()): ?><a class="btn btn-cta nav-join-desktop" href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a><?php endif; ?>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="<?= e(t('nav.menu')) ?>">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -105,7 +105,7 @@ $isHome = $currentPage === 'home';
           <?php endforeach; ?>
         </ul>
         <div class="nav-actions">
-          <a class="btn btn-cta" href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a>
+          <?php if (!member_user()): ?><a class="btn btn-cta" href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a><?php endif; ?>
         </div>
       </div>
     </nav>

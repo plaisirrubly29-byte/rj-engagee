@@ -92,6 +92,7 @@ try {
                 db()->prepare("UPDATE newsletter_subscribers SET status = 'unsubscribed', unsubscribed_at = NOW() WHERE email = ? AND status = 'active'")->execute([$m['email']]);
             }
             flash('success', t('member.saved'));
+            $back .= '&v=profile';
             break;
 
         case 'register':
@@ -105,7 +106,7 @@ try {
                 create_notification('event_registration', 'Inscription à un événement', "{$m['first_name']} {$m['last_name']} ({$m['number']}) — {$result['event']['title_fr']} (" . EVENT_STATUSES[$result['registration']['status']] . ')', 'event_registrations', (int) $result['registration']['id']);
             }
             flash('success', t('events.success_' . $result['registration']['status']));
-            $back .= '#evenements';
+            $back .= '&v=events';
             break;
 
         case 'cancel':
@@ -115,7 +116,7 @@ try {
                 event_cancel($id);
                 flash('success', t('events.state_cancelled'));
             }
-            $back .= '#evenements';
+            $back .= '&v=events';
             break;
 
         case 'export':

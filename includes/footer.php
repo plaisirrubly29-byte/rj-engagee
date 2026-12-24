@@ -13,15 +13,16 @@ $footerMenus = ['footer_org' => 'footer.col_org', 'footer_resources' => 'footer.
 ?>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer<?= empty($footerSlim) ? '' : ' site-footer--slim' ?>">
   <div class="container">
+    <?php if (empty($footerSlim)): // version courte : espace membre ?>
     <div class="footer-top">
       <div class="footer-cta">
         <h2><?= e(t('footer.cta_title')) ?></h2>
         <p><?= e(t('footer.cta_lead')) ?></p>
         <div class="footer-actions">
           <?php if ($currentPage !== 'join' && cms_page_visible('join')): ?><a class="footer-btn footer-btn--gold" href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a><?php endif; ?>
-          <?php if ($currentPage !== 'donate' && cms_page_visible('donate')): ?><a class="footer-btn" href="<?= e(page_url('donate')) ?>"><?= e(t('nav.donate')) ?></a><?php endif; ?>
+          <?php if ($currentPage !== 'donate' && cms_page_visible('donate') && donations_open()): ?><a class="footer-btn" href="<?= e(page_url('donate')) ?>"><?= e(t('nav.donate')) ?></a><?php endif; ?>
         </div>
       </div>
       <div class="footer-newsletter">
@@ -79,6 +80,7 @@ $footerMenus = ['footer_org' => 'footer.col_org', 'footer_resources' => 'footer.
     </ul>
 
     <p class="footer-slogan"><?= e(str_replace(' ·', "\u{00A0}·", t('brand.slogan'))) ?></p>
+    <?php endif; ?>
 
     <div class="footer-bottom">
       <span>&copy; <?= date('Y') ?> <?= e(t('brand.name')) ?>. <?= e(t('footer.rights')) ?></span>
