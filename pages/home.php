@@ -27,6 +27,8 @@ $welcome = member_welcome();
 $people = load_lang(current_lang())['home']['team']['members'] ?? [];
 $poles = load_lang(current_lang())['about']['poles'];
 
+$words = array_values(array_filter(load_lang(current_lang())['home']['tw_words'] ?? [], static fn (string $w): bool => trim(cms_plain($w)) !== ''));
+
 // Photos du haut de page : ordre tiré au hasard à chaque visite, puis main.js les fait défiler.
 $slides = [];
 foreach (load_lang('fr')['home']['slides'] ?? [] as $row) {
@@ -92,7 +94,15 @@ require __DIR__ . '/../includes/header.php';
   <div class="container">
     <div class="hx-hero-text">
       <p class="hx-brand"><?= e(t('brand.name')) ?></p>
+      <?php if (cms_edit_mode() || !$words): // titre fixe, puis les textes de l'animation à modifier ?>
       <h1><?= e(t('home.title')) ?></h1>
+      <?php if ($words): ?><p class="hx-brand mt-3"><?= e(t('home.tw_prefix')) ?> <?= implode(' / ', array_map('e', $words)) ?></p><?php endif; ?>
+      <?php else: ?>
+      <h1>
+        <span class="tw-full"><?= e(t('home.title')) ?></span>
+        <span class="tw" aria-hidden="true"><?= e(t('home.tw_prefix')) ?><span class="tw-line" data-typewriter="<?= e(cms_json($words)) ?>"><span><?= e($words[0]) ?></span></span></span>
+      </h1>
+      <?php endif; ?>
       <p class="hx-lead"><?= e(t('home.lead')) ?></p>
       <div class="hx-actions">
         <a class="btn btn-cta btn-lg" href="<?= e(join_href()) ?>"><?= e(join_label(t('home.cta_join'))) ?></a>

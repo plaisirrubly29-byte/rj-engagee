@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 /** Listes de textes modifiables : clé lang/ => libellé. */
 const CMS_LISTS = [
+    'home.tw_words' => 'Mots animés du titre d’accueil',
     'home.slides' => 'Photos en haut de l’accueil',
     'home.team.members' => 'Membres de l’équipe',
     'about.focus' => 'Axes d’identité',

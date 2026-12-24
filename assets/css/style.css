@@ -2190,6 +2190,21 @@ select.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
 .hx-hero-text { max-width: 41rem; padding-top: max(7rem, min(60vw, 27rem, 38svh)); }
 .hx-brand { margin: 0 0 .8rem; font-weight: 600; font-size: 1.05rem; color: var(--gold); }
 .hx-hero h1 { margin: 0; font: 800 clamp(2.2rem, 4.5vw, 4rem)/1.06 var(--display); letter-spacing: -.045em; text-wrap: balance; }
+/* Titre animé : un mot de la devise à la fois, chacun sa couleur */
+.tw-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tw, .tw-line { display: block; }
+.tw-line { white-space: nowrap; color: var(--gold); }
+.tw-line::before { content: "\200b"; }
+.tw-line::after { content: ""; display: inline-block; width: .07em; height: .82em; margin-left: .08em; vertical-align: -.08em; background: currentColor; animation: tw-blink 1s steps(1) infinite; }
+.tw-line[data-tone="1"] { color: #ff9a62; }
+.tw-line[data-tone="2"] { color: #e4c6ff; }
+.tw-line[data-tone="3"] { color: #9fd6ff; }
+.is-still .tw-line::after { animation: none; }
+@keyframes tw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tw { display: none; }
+  .tw-full { position: static; width: auto; height: auto; clip-path: none; }
+}
 .hx-lead { margin: 1.3rem 0 1.7rem; max-width: 35rem; font-size: 1.1rem; color: rgba(255, 255, 255, .9); }
 .hx-hero .btn-cta { background: var(--gold); border-color: var(--gold); color: var(--violet-deep); }
 .hx-hero .btn-cta:hover { background: #fff; border-color: #fff; }

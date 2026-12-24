@@ -236,10 +236,40 @@ document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('cli
   const paint = () => {
     toggle.classList.toggle('is-paused', paused);
     toggle.setAttribute('aria-label', paused ? toggle.dataset.play : toggle.dataset.pause);
+    toggle.closest('.hx-hero').classList.toggle('is-still', paused); // arrête aussi le titre
   };
   toggle.hidden = false;
   toggle.addEventListener('click', () => { paused = !paused; paint(); if (paused) plan(); else next(); });
   document.addEventListener('visibilitychange', plan);
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; plan(); }).observe(box);
   paint();
+})();
+
+// Accueil : les mots de la devise s'écrivent l'un après l'autre, chacun dans sa couleur.
+(async () => {
+  const line = document.querySelector('[data-typewriter]');
+  if (!line || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const words = JSON.parse(line.dataset.typewriter);
+  if (words.length < 2) return;
+  const word = line.firstElementChild;
+  const hero = line.closest('.hx-hero');
+  const wait = async (ms) => {
+    do { await new Promise((resolve) => setTimeout(resolve, ms)); } while (document.hidden || hero.classList.contains('is-still'));
+  };
+  const write = async (text) => {
+    const letters = [...text];
+    for (let n = 1; n <= letters.length; n += 1) {
+      word.textContent = letters.slice(0, n).join('');
+      await wait(75);
+    }
+  };
+  for (let i = 0; ; i = (i + 1) % words.length) {
+    line.dataset.tone = i % 4;
+    await write(words[i]);
+    await wait(2000);
+    while (word.textContent) {
+      word.textContent = [...word.textContent].slice(0, -1).join('');
+      await wait(40);
+    }
+  }
 })();
