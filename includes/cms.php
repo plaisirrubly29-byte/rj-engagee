@@ -264,9 +264,7 @@ function cms_filter_output(string $html): string
     ) ?? $html;
     $html = preg_replace_callback('~<[^>]+>~', static fn (array $m): string => cms_plain($m[0]), $html) ?? $html;
     $html = preg_replace('/\x{E000}([^\x{E001}]*)\x{E001}/u', '<span class="cms-t" data-cms="$1">', $html) ?? $html;
-    $html = str_replace(CMS_M_CLOSE, '</span>', $html);
-    // Le titre animé réécrit son contenu en boucle : on le fige pour pouvoir l'éditer.
-    return str_replace('data-typewriter', 'data-typewriter-off', $html);
+    return str_replace(CMS_M_CLOSE, '</span>', $html);
 }
 
 /* ------------------------------------------------------------------ */
