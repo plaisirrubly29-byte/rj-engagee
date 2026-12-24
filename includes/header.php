@@ -42,7 +42,7 @@ $isHome = $currentPage === 'home';
   <meta property="og:description" content="<?= e($pageDescription) ?>">
   <meta property="og:site_name" content="<?= e(t('brand.name')) ?>">
   <meta property="og:type" content="<?= empty($pageImage) ? 'website' : 'article' ?>">
-  <meta property="og:image" content="<?= e(share_url(!empty($pageImage) ? $pageImage : asset('img/youth-hero.jpg'))) ?>">
+  <meta property="og:image" content="<?= e(share_url(!empty($pageImage) ? $pageImage : asset('img/partage-rje.jpg'))) ?>">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="<?= e(asset('img/logo-rje.png')) ?>" type="image/png">
   <link href="<?= e(cms_font_url($theme['font'])) ?>" rel="stylesheet">
