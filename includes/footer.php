@@ -21,7 +21,7 @@ $footerMenus = ['footer_org' => 'footer.col_org', 'footer_resources' => 'footer.
         <h2><?= e(t('footer.cta_title')) ?></h2>
         <p><?= e(t('footer.cta_lead')) ?></p>
         <div class="footer-actions">
-          <?php if ($currentPage !== 'join' && cms_page_visible('join')): ?><a class="footer-btn footer-btn--gold" href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a><?php endif; ?>
+          <?php if ($currentPage !== 'join' && !member_user() && cms_page_visible('join')): ?><a class="footer-btn footer-btn--gold" href="<?= e(page_url('join')) ?>"><?= e(t('nav.join')) ?></a><?php endif; ?>
           <?php if ($currentPage !== 'donate' && cms_page_visible('donate') && donations_open()): ?><a class="footer-btn" href="<?= e(page_url('donate')) ?>"><?= e(t('nav.donate')) ?></a><?php endif; ?>
         </div>
       </div>
