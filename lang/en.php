@@ -53,6 +53,9 @@ return [
         'status_done' => 'Done',
     ],
     'footer' => [
+        'cta_title' => 'Your place is in the network.',
+        'cta_lead' => 'Learn, share ideas and act with other engaged young people.',
+        'top' => 'Back to top',
         'tagline' => 'A civic, social, educational, cultural and community structure serving youth.',
         'explore' => 'Explore',
         'legal' => 'Information',

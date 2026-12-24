@@ -54,6 +54,22 @@ function cms_migrate(): void
     if ($from >= CMS_SCHEMA_VERSION) {
         return;
     }
+    // Deux pages ouvertes en même temps après une mise à jour : la seconde attend, puis n'a plus rien à faire.
+    $lock = "CONCAT('rje_migrate_', DATABASE())";
+    db()->query("SELECT GET_LOCK($lock, 30)")->fetchColumn();
+    try {
+        $stmt = db()->query("SELECT setting_value FROM settings WHERE setting_key = 'cms_schema'");
+        $from = (int) $stmt->fetchColumn();
+        if ($from < CMS_SCHEMA_VERSION) {
+            cms_migrate_from($from);
+        }
+    } finally {
+        db()->query("SELECT RELEASE_LOCK($lock)")->fetchColumn();
+    }
+}
+
+function cms_migrate_from(int $from): void
+{
     $engine = ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
     db()->exec("CREATE TABLE IF NOT EXISTS cms_texts (
         lang CHAR(2) NOT NULL,

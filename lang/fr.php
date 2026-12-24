@@ -53,6 +53,9 @@ return [
         'status_done' => 'Terminé',
     ],
     'footer' => [
+        'cta_title' => 'Votre place est dans le réseau.',
+        'cta_lead' => 'Apprenez, proposez, agissez avec d’autres jeunes engagés.',
+        'top' => 'Retour en haut',
         'tagline' => 'Une structure citoyenne, sociale, éducative, culturelle et communautaire au service de la jeunesse.',
         'explore' => 'Explorer',
         'legal' => 'Informations',

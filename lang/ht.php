@@ -53,6 +53,9 @@ return [
         'status_done' => 'Fini',
     ],
     'footer' => [
+        'cta_title' => 'Plas ou nan rezo a.',
+        'cta_lead' => 'Aprann, pwopoze, aji ansanm ak lòt jèn angaje.',
+        'top' => 'Tounen anlè',
         'tagline' => 'Yon estrikti sitwayen, sosyal, edikatif, kiltirèl ak kominotè nan sèvis jènès la.',
         'explore' => 'Eksplore',
         'legal' => 'Enfòmasyon',
