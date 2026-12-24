@@ -7,7 +7,6 @@ require_permission('pages');
 $key = isset(CMS_LISTS[$_GET['key'] ?? '']) ? $_GET['key'] : 'home.team.members';
 $adminTitle = 'Équipe et listes';
 $adminActive = 'lists';
-$people = $key === 'home.team.members';
 require __DIR__ . '/_layout_top.php';
 ?>
 <div class="adm-toolbar">
@@ -16,6 +15,6 @@ require __DIR__ . '/_layout_top.php';
   </label>
 </div>
 <div class="adm-narrow" data-form="list.save" data-extra='<?= e(cms_json(['key' => $key])) ?>'
-     data-fields='<?= e(cms_json([cms_field('items', CMS_LISTS[$key], 'repeater', false, ['item' => $people ? 'Membre' : 'Élément', 'fields' => cms_list_fields($key)])])) ?>'
+     data-fields='<?= e(cms_json([cms_field('items', CMS_LISTS[$key], 'repeater', false, ['item' => match ($key) { 'home.team.members' => 'Membre', 'home.slides' => 'Photo', default => 'Élément' }, 'fields' => cms_list_fields($key)])])) ?>'
      data-value='<?= e(cms_json(['items' => cms_list_items($key)])) ?>'></div>
 <?php require __DIR__ . '/_layout_bottom.php'; ?>

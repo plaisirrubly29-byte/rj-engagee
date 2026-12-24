@@ -185,7 +185,12 @@
       else if (m.rje === 'section') await sectionAction(m);
       else if (m.rje === 'add') await chooseBlock(m.after);
       else if (m.rje === 'images') await editImages(m.paths);
-      else if (m.rje === 'list' && await leave()) show('Équipe', {}, h('p', {}, 'Photos, noms et fonctions se modifient ensemble dans la fiche de l’équipe.'), h('a', { class: 'btn btn-primary', href: `lists.php?key=${encodeURIComponent(m.key)}` }, 'Modifier l’équipe'));
+      else if (m.rje === 'list' && await leave()) {
+        const [title, text, label] = m.key === 'home.slides'
+          ? ['Photos de l’accueil', 'Ces photos défilent au hasard en haut de la page. Vous pouvez en ajouter, en retirer ou les remplacer.', 'Gérer les photos']
+          : ['Équipe', 'Photos, noms et fonctions se modifient ensemble dans la fiche de l’équipe.', 'Modifier l’équipe'];
+        show(title, {}, h('p', {}, text), h('a', { class: 'btn btn-primary', href: `lists.php?key=${encodeURIComponent(m.key)}` }, label));
+      }
     } catch (err) { toast(err.message, 'error'); }
   });
 

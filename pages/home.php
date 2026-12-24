@@ -26,6 +26,27 @@ $welcome = member_welcome();
 
 $people = load_lang(current_lang())['home']['team']['members'] ?? [];
 $poles = load_lang(current_lang())['about']['poles'];
+
+// Photos du haut de page : ordre tiré au hasard à chaque visite, puis main.js les fait défiler.
+$slides = [];
+foreach (load_lang('fr')['home']['slides'] ?? [] as $row) {
+    $path = (string) ($row['photo'] ?? '');
+    $file = dirname(__DIR__) . '/' . (str_starts_with($path, 'uploads/') ? '' : 'assets/') . $path;
+    if ($path === '' || !($size = @getimagesize($file))) {
+        continue; // photo retirée de la médiathèque
+    }
+    $small = (string) preg_replace('/\.webp$/', '-m.webp', $path);
+    $slides[] = [
+        'src' => media_url($path),
+        'small' => media_url($small !== $path && str_starts_with($path, 'img/accueil/') ? $small : $path),
+        'x' => ['left' => 20, 'mid-left' => 35, 'mid-right' => 65, 'right' => 80][$row['focus'] ?? ''] ?? 50,
+        'tall' => $size[1] > $size[0],
+    ];
+}
+shuffle($slides);
+if (cms_edit_mode()) {
+    $slides = array_slice($slides, 0, 1); // pas de défilement pendant qu'on modifie la page
+}
 // Les domaines qui n'ont pas déjà leur carte.
 $otherDomains = array_values(array_filter($domains, static fn (string $d): bool => !in_array(cms_plain($d), array_map(static fn (array $i): string => cms_plain($i['t']), $timeline), true)));
 
@@ -63,23 +84,20 @@ require __DIR__ . '/../includes/header.php';
 ?>
 
 <section data-cms-section="hero" class="hx-hero">
+  <?php if ($slides): ?>
+  <div class="hx-slides" aria-hidden="true" data-slides="<?= e(cms_json($slides)) ?>">
+    <picture<?= $slides[0]['tall'] ? ' class="is-tall"' : '' ?> style="--x: <?= $slides[0]['x'] ?>%"><source media="(max-width: 991.98px)" srcset="<?= e($slides[0]['small']) ?>"><img src="<?= e($slides[0]['src']) ?>" alt="" fetchpriority="high"></picture>
+  </div>
+  <?php endif; ?>
   <div class="container">
-    <div class="hx-hero-top">
-      <div>
-        <p class="hx-brand"><?= e(t('brand.name')) ?></p>
-        <h1><?= e(t('home.title')) ?></h1>
+    <div class="hx-hero-text">
+      <p class="hx-brand"><?= e(t('brand.name')) ?></p>
+      <h1><?= e(t('home.title')) ?></h1>
+      <p class="hx-lead"><?= e(t('home.lead')) ?></p>
+      <div class="hx-actions">
+        <a class="btn btn-cta btn-lg" href="<?= e(join_href()) ?>"><?= e(join_label(t('home.cta_join'))) ?></a>
+        <a class="btn btn-soft btn-lg" href="<?= e(page_url('about')) ?>"><?= e(t('home.cta_about')) ?></a>
       </div>
-      <div class="hx-hero-side">
-        <p><?= e(t('home.lead')) ?></p>
-        <div class="hx-actions">
-          <a class="btn btn-cta btn-lg" href="<?= e(join_href()) ?>"><?= e(join_label(t('home.cta_join'))) ?></a>
-          <a class="btn btn-soft btn-lg" href="<?= e(page_url('about')) ?>"><?= e(t('home.cta_about')) ?></a>
-        </div>
-      </div>
-    </div>
-    <figure class="hx-photo">
-      <img src="<?= e(asset('img/equipe-rje.jpg')) ?>" alt="<?= e(t('home.photo_alt')) ?>" width="1400" height="560" fetchpriority="high">
-      <figcaption><?= e(t('home.photo_caption')) ?></figcaption>
       <div class="hx-members"<?= $memberCount ? '' : ' hidden' ?>
            data-member-counter
            data-member-url="<?= e(base_url('handlers/member_count.php')) ?>"
@@ -88,17 +106,25 @@ require __DIR__ . '/../includes/header.php';
         <span class="hx-faces" aria-hidden="true"><?php foreach (array_slice(array_filter($people, static fn (array $m): bool => ($m['photo'] ?? '') !== ''), 0, 4) as $m): ?><img src="<?= e(media_url($m['photo'])) ?>" alt="" width="44" height="44"><?php endforeach; ?></span>
         <span><strong data-member-value><?= (int) $memberCount ?></strong> <span data-member-label><?= e($memberLabel) ?></span></span>
       </div>
-    </figure>
-    <dl class="hx-stats">
-      <?php foreach ([
-          [count($domains), t('about.domains_t')],
-          [(int) $totals['f'], t('nav.formations')],
-          [(int) $totals['p'], t('nav.projects')],
-          [count(CMS_LANGS), t('home.stat_langs')],
-      ] as [$n, $label]): if (!$n) { continue; } ?>
-      <div><dt><?= e($label) ?></dt><dd><?= $n ?></dd></div>
-      <?php endforeach; ?>
-    </dl>
+    </div>
+    <div class="hx-hero-foot">
+      <dl class="hx-stats">
+        <?php foreach ([
+            [count($domains), t('about.domains_t')],
+            [(int) $totals['f'], t('nav.formations')],
+            [(int) $totals['p'], t('nav.projects')],
+            [count(CMS_LANGS), t('home.stat_langs')],
+        ] as [$n, $label]): if (!$n) { continue; } ?>
+        <div><dt><?= e($label) ?></dt><dd><?= $n ?></dd></div>
+        <?php endforeach; ?>
+      </dl>
+      <?php if ($slides): ?>
+      <p class="hx-credit">
+        <?= e(t('home.photo_caption')) ?>
+        <button type="button" hidden data-slides-toggle aria-label="<?= e(cms_plain(t('home.photo_pause'))) ?>" data-play="<?= e(cms_plain(t('home.photo_play'))) ?>" data-pause="<?= e(cms_plain(t('home.photo_pause'))) ?>"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path class="on" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="off" d="M8 5l11 7-11 7z"/></svg></button>
+      </p>
+      <?php endif; ?>
+    </div>
   </div>
 </section>
 

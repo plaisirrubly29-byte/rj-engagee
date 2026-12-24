@@ -101,7 +101,7 @@
     const block = s.dataset.cmsKind === 'block';
     name.textContent = s.dataset.cmsLabel + ('cmsHidden' in s.dataset ? ' (masqué)' : '');
     tEdit.hidden = tDel.hidden = !block;
-    tImage.hidden = block || !siteImages(s).length;
+    tImage.hidden = block || !(siteImages(s).length || s.querySelector('.hx-slides'));
     [tEdit, tDel, tImage].forEach((b) => { b.style.display = b.hidden ? 'none' : ''; });
     const i = sections.indexOf(s);
     tUp.disabled = i <= 0;
@@ -133,7 +133,8 @@
     const action = e.target.closest('button')?.dataset.action;
     if (!action || !active) return;
     const id = Number(active.dataset.cmsBlock);
-    if (action === 'image') send('images', { paths: siteImages(active) });
+    if (action === 'image' && active.querySelector('.hx-slides')) send('list', { key: 'home.slides' });
+    else if (action === 'image') send('images', { paths: siteImages(active) });
     else send('section', { action, id, label: active.dataset.cmsLabel });
   });
   add.addEventListener('click', () => send('add', { after: active ? Number(active.dataset.cmsBlock) : 0 }));

@@ -186,3 +186,60 @@ document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('cli
   if (b.dataset.print) document.querySelectorAll(b.dataset.print).forEach((d) => { d.open = true; });
   print();
 }));
+
+// Accueil : les photos du haut de page défilent au hasard. À l'arrêt si l'on préfère moins d'animations ou économiser ses données.
+(() => {
+  const box = document.querySelector('[data-slides]');
+  const toggle = document.querySelector('[data-slides-toggle]');
+  if (!box || !toggle) return;
+  const slides = JSON.parse(box.dataset.slides);
+  if (slides.length < 2) return;
+  const narrow = matchMedia('(max-width: 991.98px)');
+  const shuffle = (list) => {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  };
+  let current = slides[0];
+  let queue = slides.slice(1);
+  let timer = 0;
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(navigator.connection?.saveData);
+  let seen = true;
+
+  const next = async () => {
+    if (!queue.length) queue = shuffle(slides.filter((s) => s !== current));
+    const slide = queue.shift();
+    const img = new Image();
+    img.alt = '';
+    img.src = narrow.matches ? slide.small : slide.src;
+    try { await img.decode(); } catch (err) { plan(); return; } // photo illisible : on passe à la suivante
+    if (paused) { queue.unshift(slide); return; }
+    const old = [...box.querySelectorAll('picture')];
+    const layer = document.createElement('picture');
+    layer.className = slide.tall ? 'is-tall is-out' : 'is-out';
+    layer.style.setProperty('--x', `${slide.x}%`);
+    layer.append(img);
+    box.append(layer);
+    layer.getBoundingClientRect(); // le fondu part bien de zéro
+    layer.classList.remove('is-out');
+    old.forEach((el) => el.classList.add('is-out'));
+    setTimeout(() => old.forEach((el) => el.remove()), 1800);
+    current = slide;
+    plan();
+  };
+  const plan = () => {
+    clearTimeout(timer);
+    if (!paused && seen && !document.hidden) timer = setTimeout(next, 6000);
+  };
+  const paint = () => {
+    toggle.classList.toggle('is-paused', paused);
+    toggle.setAttribute('aria-label', paused ? toggle.dataset.play : toggle.dataset.pause);
+  };
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => { paused = !paused; paint(); if (paused) plan(); else next(); });
+  document.addEventListener('visibilitychange', plan);
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; plan(); }).observe(box);
+  paint();
+})();

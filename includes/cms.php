@@ -351,14 +351,14 @@ function cms_fill_from(mixed $value, mixed $fallback): mixed
     return $value === '' && is_string($fallback) ? $fallback : $value;
 }
 
-/** Pose les marqueurs d'édition sur toutes les feuilles (sauf chemins d'images). */
+/** Pose les marqueurs d'édition sur toutes les feuilles (sauf chemins et réglages d'images). */
 function cms_mark_dict(array $dict, string $prefix = ''): array
 {
     foreach ($dict as $k => $v) {
         $key = $prefix === '' ? (string) $k : $prefix . '.' . $k;
         if (is_array($v)) {
             $dict[$k] = cms_mark_dict($v, $key);
-        } elseif (is_string($v) && $k !== 'photo') {
+        } elseif (is_string($v) && !in_array($k, ['photo', 'focus'], true)) {
             $dict[$k] = cms_mark($key, $v);
         }
     }
@@ -418,6 +418,9 @@ function cms_text_write(string $key, array $values): void
     $cache = [];
 }
 
+/** Partie d'une photo à garder quand l'écran est étroit. */
+const PHOTO_FOCUS = ['center' => 'Le centre', 'left' => 'La gauche', 'mid-left' => 'Un peu à gauche', 'mid-right' => 'Un peu à droite', 'right' => 'La droite'];
+
 /** Description des champs d'un élément de liste (équipe, valeurs, articles de la Charte…). */
 function cms_list_fields(string $key): array
 {
@@ -425,11 +428,11 @@ function cms_list_fields(string $key): array
     if (!is_array($sample)) {
         return [cms_field('value', 'Texte', 'text', true)];
     }
-    $labels = ['t' => ['Titre', 'text'], 'd' => ['Texte', 'textarea'], 'name' => ['Nom', 'text'], 'role' => ['Fonction', 'text'], 'photo' => ['Photo', 'image']];
+    $labels = ['t' => ['Titre', 'text'], 'd' => ['Texte', 'textarea'], 'name' => ['Nom', 'text'], 'role' => ['Fonction', 'text'], 'photo' => ['Photo', 'image'], 'focus' => ['Partie à garder sur téléphone', 'select']];
     $fields = [];
     foreach (array_keys($sample) as $name) {
         [$label, $type] = $labels[$name] ?? [ucfirst((string) $name), 'text'];
-        $fields[] = cms_field((string) $name, $label, $type, $type !== 'image');
+        $fields[] = cms_field((string) $name, $label, $type, !in_array($type, ['image', 'select'], true), $type === 'select' ? ['options' => PHOTO_FOCUS] : []);
     }
     return $fields;
 }
