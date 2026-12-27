@@ -145,7 +145,9 @@ return [
         'press_read' => 'Read on :media',
         'press' => [
             ['t' => 'Noël Espoir in Delmas 89', 'd' => "On December 20, 2026, Réseau Jeunesse Engagée held a Christmas celebration in Delmas 89, bringing together children from Delmas and Carrefour.\n\nThe initiative received media coverage, notably from the Haitian outlets Juno7 and Vant Bèf Info.\n\nThrough this activity, RJE continues its commitment to solidarity, children’s well-being and community mobilization.", 'photo' => 'uploads/noel-2026-animation.jpg',
-                'm1' => 'Juno7', 'u1' => '', 'm2' => 'Vant Bèf Info', 'u2' => '', 'm3' => '', 'u3' => ''],
+                'm1' => 'Juno7', 'u1' => 'https://www.juno7.ht/noel-delmas-reseau-jeunesse-engagee/',
+                'm2' => 'Vant Bèf Info', 'u2' => 'https://vantbefinfo.com/delmas-89-le-reseau-jeunesse-engagee-organise-une-fete-de-noel-pour-les-enfants/',
+                'm3' => 'Nago TV', 'u3' => 'https://news.nago.tv/des-fetes-de-noel-pour-enfants-a-delmas-89-et-a-pointe-a-pitre'],
         ],
         'join_title' => 'The network is built with its members.',
         'join_text' => 'Submit a membership request. Each application is reviewed manually.',
