@@ -84,7 +84,7 @@ return [
         'tw_prefix' => 'Yon jènès k ap',
         'tw_words' => ['angaje', 'aprann', 'inove', 'aji'],
         'partner_cta' => 'Vin patnè',
-        'photo_caption' => 'Nwèl Espwa, Dèlma 89. Foto : Jeev Promo Haïti',
+        'photo_caption' => 'Noël Espoir, Dèlma 89. Foto : Jeev Promo Haïti',
         'photo_pause' => 'Kanpe animasyon an',
         'photo_play' => 'Relanse animasyon an',
         'slides' => [
@@ -406,13 +406,14 @@ return [
     'privacy' => [
         'kicker' => 'Konfidansyalite',
         'title' => 'Politik konfidansyalite',
-        'lead' => 'Vèsyon inisyal pou Direksyon an valide.',
+        'lead' => 'Ki enfòmasyon nou ranmase, poukisa, epi kijan pou fè korije yo oswa efase yo.',
         'sections' => [
             ['t' => 'Responsab', 'd' => 'Rezo Jèn Angaje (RJE) responsab enfòmasyon yo kolekte sou sit sa a.'],
             ['t' => 'Done kolekte', 'd' => 'Adhesion, fòmasyon, patenarya ak kontak: idantite, imèl, ak enfòmasyon nesesè. Pou enfòlèt la: imèl ou ak lang ou. Pou espas manm lan: fich ou, patisipasyon ou nan aktivite yo ak yon cookie koneksyon. Pou yon don: non ou, kowòdone ou, montan an ak nimewo tranzaksyon an, jamè kat ou ni kòd ou. Nou anrejistre adrès IP a ak demann yo pou limite abi. Nou pa mande done sansib.'],
             ['t' => 'Objektif', 'd' => 'Trete demann, reponn mesaj, amelyore sit la. Pa vann done ni fè pwofilaj piblisite.'],
             ['t' => 'Konsèvasyon', 'd' => 'Dire egzak yo ap fikse nan yon politik valide. Prensip: kenbe sèlman tan ki nesesè.'],
             ['t' => 'Dwa', 'd' => 'Ou ka mande korije oswa efase enfòmasyon ou lè w kontakte nou. Chak enfòlèt gen yon lyen pou dezabòne.'],
+            ['t' => 'Foto', 'd' => 'Nou pibliye foto aktivite nou yo. Si ou parèt sou yon foto, oswa si pitit ou parèt sou li, ou ka mande nou retire l lè w ekri nou nan paj Kontak la.'],
             ['t' => 'Sekirite', 'd' => 'Aksè administratè kontwole, mo de pas hache, validasyon sèvè ak pwoteksyon anti-spam.'],
         ],
     ],

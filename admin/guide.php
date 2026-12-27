@@ -26,6 +26,12 @@ $guide = [
         'Ouvrez une personne pour changer son nom, sa fonction ou sa photo. Faites glisser pour changer l’ordre.',
         'La fonction se traduit dans les trois langues.',
     ], 'lists.php', 'Équipe et listes'],
+    ['pages', 'Changer les photos en haut de l’accueil', [
+        'Dans « Équipe et listes », choisissez « Photos en haut de l’accueil ».',
+        'Ajoutez, remplacez ou supprimez une photo, puis enregistrez. Elles défilent au hasard.',
+        '« Partie à garder sur téléphone » indique où se trouve la personne : l’écran étroit coupe les côtés.',
+        'Un parent demande le retrait de la photo de son enfant ? Supprimez-la de cette liste tout de suite.',
+    ], 'lists.php?key=home.slides', 'Photos de l’accueil'],
     ['news', 'Publier une actualité', [
         'Écrivez le titre, l’extrait et le contenu en français, puis en kreyòl et en anglais.',
         'Ajoutez une image de couverture : elle apparaît aussi dans les partages WhatsApp et Facebook.',

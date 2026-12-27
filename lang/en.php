@@ -406,13 +406,14 @@ return [
     'privacy' => [
         'kicker' => 'Privacy',
         'title' => 'Privacy policy',
-        'lead' => 'Initial version to be validated by leadership.',
+        'lead' => 'What information we collect, why, and how to have it corrected or deleted.',
         'sections' => [
             ['t' => 'Controller', 'd' => 'Réseau Jeunesse Engagée (RJE) is responsible for information collected via this site.'],
             ['t' => 'Data collected', 'd' => 'Membership, trainings, partnerships and contact: identity, email and information needed for processing. For the newsletter: your email and language. For the member area: your record, your participation in activities and a sign-in cookie. For a donation: your name, contact details, the amount and the transaction number, never your card or PIN. The IP address is stored with requests to limit abuse. No sensitive data is requested.'],
             ['t' => 'Purposes', 'd' => 'Process requests, reply to messages and improve the site. No data sale or advertising profiling.'],
             ['t' => 'Retention', 'd' => 'Exact durations will be set in an approved policy. Principle: keep only as long as necessary.'],
             ['t' => 'Rights', 'd' => 'You may request correction or deletion of your information by contacting us. Every newsletter contains an unsubscribe link.'],
+            ['t' => 'Photos', 'd' => 'We publish photos of our activities. If you or your child appears in a photo, you can ask us to remove it by writing to us from the Contact page.'],
             ['t' => 'Security', 'd' => 'Controlled admin access, hashed passwords, server-side validation and anti-spam protection.'],
         ],
     ],

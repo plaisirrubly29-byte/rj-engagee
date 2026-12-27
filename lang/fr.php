@@ -406,13 +406,14 @@ return [
     'privacy' => [
         'kicker' => 'Confidentialité',
         'title' => 'Politique de confidentialité',
-        'lead' => 'Version initiale à valider par la Direction.',
+        'lead' => 'Quelles informations nous recueillons, pourquoi, et comment les faire corriger ou supprimer.',
         'sections' => [
             ['t' => 'Responsable', 'd' => 'Le Réseau Jeunesse Engagée (RJE) est responsable des informations collectées via ce site.'],
             ['t' => 'Données collectées', 'd' => 'Adhésion, formations, partenariats et contact : identité, courriel, et informations nécessaires au traitement. Pour l’infolettre : votre courriel et votre langue. Pour l’espace membre : votre fiche, votre participation aux activités et un cookie de connexion. Pour un don : votre nom, vos coordonnées, le montant et le numéro de transaction, jamais votre carte ni votre code. L’adresse IP est enregistrée avec les demandes pour limiter les abus. Aucune donnée sensible n’est demandée.'],
             ['t' => 'Finalités', 'd' => 'Traiter les demandes, répondre aux messages et améliorer le site. Pas de vente de données ni de profilage publicitaire.'],
             ['t' => 'Conservation', 'd' => 'Les durées exactes seront fixées par une politique validée. Principe : conserver seulement le temps nécessaire.'],
             ['t' => 'Droits', 'd' => 'Vous pouvez demander la correction ou la suppression de vos informations en nous contactant. Chaque infolettre contient un lien de désabonnement.'],
+            ['t' => 'Photos', 'd' => 'Nous publions des photos de nos activités. Si vous apparaissez sur une photo, ou si votre enfant y apparaît, vous pouvez demander son retrait en nous écrivant depuis la page Contact.'],
             ['t' => 'Sécurité', 'd' => 'Accès administrateur contrôlés, mots de passe hachés, validation serveur et protection anti-spam.'],
         ],
     ],

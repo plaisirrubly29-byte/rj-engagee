@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 11;
+const CMS_SCHEMA_VERSION = 12;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -156,6 +156,10 @@ function cms_migrate_from(int $from): void
         foreach (glob(dirname(__DIR__) . '/uploads/*.{jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $file) {
             cms_image_clean($file);
         }
+    }
+    if ($from < 12) {
+        require_once __DIR__ . '/cms_seed_noel.php';
+        cms_noel_espoir_article();
     }
     // Menu déjà personnalisé : on y ajoute le lien, qui reste caché tant qu'aucun moyen de paiement n'est saisi.
     $menus = cms_setting_json('menus');

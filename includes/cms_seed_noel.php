@@ -62,3 +62,31 @@ function cms_seed_noel(): void
         . '<p><em>Photo credits: Christina Juliana Vilmé and jeeV Promo Haïti.</em></p>',
     ]);
 }
+
+/** Donne à l'article le nom et la date de l'activité. Une phrase déjà modifiée par l'équipe reste telle quelle. */
+function cms_noel_espoir_article(): void
+{
+    $n = db()->query("SELECT * FROM news WHERE slug = 'noel-2026'")->fetch();
+    if (!$n) {
+        return;
+    }
+    $changes = [
+        'title_fr' => ['Noël avec le RJE : une fête pleine de sourires', 'Noël Espoir : une fête pleine de sourires'],
+        'title_ht' => ['Nwèl ak RJE: yon fèt plen souri', 'Noël Espoir: yon fèt plen souri'],
+        'title_en' => ['Christmas with RJE: a celebration full of smiles', 'Noël Espoir: a celebration full of smiles'],
+        'content_fr' => ['vient de réaliser son activité de Noël à Delmas 89, et ce fut', 'a réalisé « Noël Espoir », son activité de Noël, le 20 décembre 2026 à Delmas 89, et ce fut'],
+        'content_ht' => ['fèk reyalize aktivite Nwèl li nan Dèlma 89, e', 'te reyalize « Noël Espoir », aktivite Nwèl li, jou 20 desanm 2026 nan Dèlma 89, e'],
+        'content_en' => ['has just held its Christmas event in Delmas 89, and', 'held “Noël Espoir”, its Christmas event, on December 20, 2026 in Delmas 89, and'],
+    ];
+    $set = [];
+    foreach ($changes as $column => [$old, $new]) {
+        $value = str_replace($old, $new, (string) $n[$column]);
+        if ($value !== (string) $n[$column]) {
+            $set[$column] = $value;
+        }
+    }
+    if ($set) {
+        cms_revision('content', 'news:' . $n['id'], 'Avant ajout du nom Noël Espoir : ' . $n['title_fr']);
+        db()->prepare('UPDATE news SET ' . implode(' = ?, ', array_keys($set)) . ' = ? WHERE id = ?')->execute([...array_values($set), $n['id']]);
+    }
+}
