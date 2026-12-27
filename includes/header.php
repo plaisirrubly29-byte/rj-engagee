@@ -4,7 +4,7 @@
 $lang = current_lang();
 $pageTitle = $pageTitle ?? t('meta.title');
 if (($pageDescription ?? '') === '') {
-    $lead = in_array($cmsRoute ?? '', ['about', 'charter', 'formations', 'events', 'projects', 'news', 'join', 'partnerships', 'contact', 'privacy', 'member'], true) ? t($cmsRoute . '.lead') : '';
+    $lead = in_array($cmsRoute ?? '', ['about', 'charter', 'formations', 'events', 'projects', 'news', 'join', 'partnerships', 'contact', 'privacy', 'member', 'press'], true) ? t($cmsRoute . '.lead') : '';
     $pageDescription = $lead !== '' && $lead !== $cmsRoute . '.lead' ? $lead : t('meta.description');
 }
 // Titre et description personnalisés (Admin → Pages).
@@ -32,7 +32,7 @@ $isHome = $currentPage === 'home';
   <?php if (!empty($pageNoindex) || http_response_code() === 404): ?>
   <meta name="robots" content="noindex">
   <?php else:
-    $seoQuery = ['page' => $cmsRoute ?? $currentPage] + (isset($_GET['id']) ? ['id' => (int) $_GET['id']] : []);
+    $seoQuery = ['page' => $cmsRoute ?? $currentPage] + (isset($_GET['id']) ? ['id' => (int) $_GET['id']] : []) + ($seoParams ?? []);
     $seoUrl = static fn (string $l): string => share_url(page_url($seoQuery['page'], array_diff_key($seoQuery, ['page' => 1]) + ['lang' => $l]));
   ?>
   <link rel="canonical" href="<?= e($seoUrl($lang)) ?>">

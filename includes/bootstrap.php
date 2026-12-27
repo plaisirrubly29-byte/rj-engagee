@@ -50,6 +50,7 @@ require_once __DIR__ . '/campaigns.php';
 require_once __DIR__ . '/member_space.php';
 require_once __DIR__ . '/donations.php';
 require_once __DIR__ . '/news.php';
+require_once __DIR__ . '/people.php';
 
 /**
  * Connexion PDO (lazy)

@@ -20,7 +20,7 @@ if (on_admin_host() && !(admin_can('pages') && (isset($_GET['cms_edit']) || isse
 $page = preg_replace('/[^a-z0-9_-]/i', '', (string) ($_GET['page'] ?? 'home')) ?: 'home';
 $allowed = [
     'home', 'about', 'charter', 'formations', 'formation', 'events', 'event',
-    'projects', 'news', 'article',
+    'projects', 'news', 'article', 'press', 'person',
     'join', 'partnerships', 'contact', 'privacy', 'unsubscribe', 'registration', 'member', 'donate', 'receipt',
 ];
 
@@ -30,7 +30,7 @@ $canPreview = (cms_edit_mode() || isset($_GET['preview'])) && admin_can('pages')
 $isCustom = $cmsPage && !$cmsPage['is_system'] && !in_array($page, $allowed, true);
 $known = $isCustom || in_array($page, $allowed, true);
 
-if (!$known || (!cms_page_visible($page) && !$canPreview && !in_array($page, ['home', 'unsubscribe', 'registration', 'member', 'receipt'], true))) {
+if (!$known || (!cms_page_visible($page) && !$canPreview && !in_array($page, ['home', 'unsubscribe', 'registration', 'member', 'receipt', 'person'], true))) {
     http_response_code(404);
     $page = '404';
     $isCustom = false;

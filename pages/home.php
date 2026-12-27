@@ -259,6 +259,7 @@ $teamMembers = $team['members'] ?? [];
         <div class="team-photo"><img src="<?= e(media_url($photo)) ?>" alt="<?= e($member['name'] ?? '') ?>" loading="lazy"></div>
         <h3><?= e($member['name'] ?? '') ?></h3>
         <p><?= e($member['role'] ?? '') ?></p>
+        <?= person_links($member) ?>
       </li>
       <?php endforeach; ?>
     </ul>
@@ -343,31 +344,8 @@ $teamMembers = $team['members'] ?? [];
   <div class="container">
     <p class="section-kicker"><?= e(t('home.press_kicker')) ?></p>
     <h2 class="section-title"><?= e(t('home.press_title')) ?></h2>
-    <?php foreach ($press as $item):
-        $links = [];
-        foreach ([1, 2, 3] as $n) {
-            if (($item["m$n"] ?? '') !== '') {
-                $links[] = [$item["m$n"], cms_is_external($item["u$n"] ?? '') ? $item["u$n"] : ''];
-            }
-        }
-        $photo = (string) ($item['photo'] ?? '');
-    ?>
-    <article class="hx-press-item<?= $photo === '' ? ' is-text' : '' ?>">
-      <?php if ($photo !== ''): ?><div class="hx-press-photo" data-cms-list="home.press"><img src="<?= e(media_url($photo)) ?>" alt="" loading="lazy"></div><?php endif; ?>
-      <div>
-        <h3><?= e($item['t'] ?? '') ?></h3>
-        <p class="hx-press-text"><?= e($item['d'] ?? '') ?></p>
-        <?php if (array_filter(array_column($links, 1))): ?><p class="hx-press-label"><?= e(t('home.press_links')) ?></p><?php endif; ?>
-        <?php if ($links): ?>
-        <ul class="hx-press-links" data-cms-list="home.press">
-          <?php foreach ($links as [$media, $url]): ?>
-          <li><?php if ($url !== ''): ?><a class="btn btn-cta" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer"><?= e(t('home.press_read', ['media' => $media])) ?></a><?php else: ?><span><?= e($media) ?></span><?php endif; ?></li>
-          <?php endforeach; ?>
-        </ul>
-        <?php endif; ?>
-      </div>
-    </article>
-    <?php endforeach; ?>
+    <?= press_items(array_slice($press, 0, 2)) ?>
+    <?php if (count($press) > 2 && cms_page_visible('press')): ?><p class="hx-press-all"><a class="btn btn-soft" href="<?= e(page_url('press')) ?>"><?= e(t('home.press_all')) ?></a></p><?php endif; ?>
   </div>
 </section>
 <?php endif; ?>

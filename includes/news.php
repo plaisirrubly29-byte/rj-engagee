@@ -51,3 +51,36 @@ function news_card(array $n, string $heading = 'h2', bool $feature = false): str
         . "<$heading><a href=\"$href\">" . e(localized($n, 'title')) . "</a></$heading><p>" . e(localized($n, 'excerpt')) . '</p>'
         . '<span class="nw-more" aria-hidden="true">' . e(t('common.read_more')) . ' →</span></div></article>';
 }
+
+/** Reportages de presse (liste « RJE dans les médias »). */
+function press_items(array $items, string $tag = 'h3'): string
+{
+    ob_start();
+    foreach ($items as $item) {
+        $links = [];
+        foreach ([1, 2, 3] as $n) {
+            if (($item["m$n"] ?? '') !== '') {
+                $links[] = [$item["m$n"], cms_is_external($item["u$n"] ?? '') ? $item["u$n"] : ''];
+            }
+        }
+        $photo = (string) ($item['photo'] ?? '');
+        ?>
+    <article class="hx-press-item<?= $photo === '' ? ' is-text' : '' ?>">
+      <?php if ($photo !== ''): ?><div class="hx-press-photo" data-cms-list="home.press"><img src="<?= e(media_url($photo)) ?>" alt="" loading="lazy"></div><?php endif; ?>
+      <div>
+        <<?= $tag ?>><?= e($item['t'] ?? '') ?></<?= $tag ?>>
+        <p class="hx-press-text"><?= e($item['d'] ?? '') ?></p>
+        <?php if (array_filter(array_column($links, 1))): ?><p class="hx-press-label"><?= e(t('home.press_links')) ?></p><?php endif; ?>
+        <?php if ($links): ?>
+        <ul class="hx-press-links" data-cms-list="home.press">
+          <?php foreach ($links as [$media, $url]): ?>
+          <li><?php if ($url !== ''): ?><a class="btn btn-cta" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer"><?= e(t('home.press_read', ['media' => $media])) ?></a><?php else: ?><span><?= e($media) ?></span><?php endif; ?></li>
+          <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+      </div>
+    </article>
+        <?php
+    }
+    return (string) ob_get_clean();
+}

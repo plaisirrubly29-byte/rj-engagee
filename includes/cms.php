@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-const CMS_SCHEMA_VERSION = 12;
+const CMS_SCHEMA_VERSION = 13;
 const CMS_LANGS = ['fr', 'ht', 'en'];
 
 // Marqueurs invisibles (zone à usage privé) posés autour des textes en mode édition.
@@ -36,6 +36,7 @@ const CMS_PAGES = [
     'projects' => ['Projets', ['hero' => 'Bannière', 'list' => 'Liste des projets', 'cta' => 'Appel à l’action']],
     'news' => ['Actualités', ['hero' => 'Bannière', 'list' => 'Liste des actualités']],
     'article' => ['Article (modèle)', ['hero' => 'Bannière', 'content' => 'Contenu de l’article']],
+    'press' => ['RJE dans les médias', ['hero' => 'Bannière', 'list' => 'Liste des reportages']],
     'join' => ['Devenir membre', ['hero' => 'Bannière', 'form' => 'Processus et formulaire']],
     'partnerships' => ['Partenariats', ['hero' => 'Bannière', 'form' => 'Formulaire']],
     'donate' => ['Faire un don', ['hero' => 'Bannière', 'form' => 'Moyens de paiement et formulaire']],
@@ -166,6 +167,28 @@ function cms_migrate_from(int $from): void
     if ($from < 7 && isset($menus['header']) && !str_contains(cms_json($menus['header']), 'page:donate')) {
         $menus['header'][] = ['label' => ['fr' => '', 'ht' => '', 'en' => ''], 'link' => 'page:donate', 'visible' => true, 'children' => []];
         cms_setting_write('menus', cms_json($menus));
+    }
+    if ($from < 13) {
+        // Menus déjà personnalisés : « RJE dans les médias » après les actualités.
+        foreach (['header', 'footer_resources'] as $menu) {
+            if (isset($menus[$menu]) && !str_contains(cms_json($menus[$menu]), 'page:press')) {
+                $at = array_search('page:news', array_column($menus[$menu], 'link'), true);
+                array_splice($menus[$menu], $at === false ? count($menus[$menu]) : $at + 1, 0, [['label' => ['fr' => '', 'ht' => '', 'en' => ''], 'link' => 'page:press', 'visible' => true, 'children' => []]]);
+                cms_setting_write('menus', cms_json($menus));
+            }
+        }
+        // Équipe déjà modifiée dans l'administration : on complète seulement la fiche de Kerline Jean-Paul.
+        $team = db()->query("SELECT lang, value FROM cms_texts WHERE text_key = 'home.team.members' AND is_list = 1")->fetchAll();
+        $update = db()->prepare("UPDATE cms_texts SET value = ? WHERE lang = ? AND text_key = 'home.team.members'");
+        foreach ($team as $row) {
+            $people = json_decode((string) $row['value'], true) ?: [];
+            foreach ($people as $i => $person) {
+                if (str_starts_with(cms_slug((string) ($person['name'] ?? '')), 'kerline-jean-paul')) {
+                    $people[$i] = array_filter($person) + ['facebook' => 'https://www.facebook.com/share/1XzdhgVi7y/', 'linkedin' => 'https://www.linkedin.com/in/kerline-jean-paul-152160221', 'instagram' => 'https://www.instagram.com/jeanpaulstania'] + $person;
+                    $update->execute([cms_json($people), $row['lang']]);
+                }
+            }
+        }
     }
     cms_setting_write('cms_schema', (string) CMS_SCHEMA_VERSION);
 }
@@ -423,7 +446,7 @@ function cms_text_write(string $key, array $values): void
 }
 
 /** Champs de liste identiques dans les trois langues, modifiés seulement dans la fiche. */
-const CMS_RAW_FIELDS = ['photo', 'focus', 'm1', 'u1', 'm2', 'u2', 'm3', 'u3'];
+const CMS_RAW_FIELDS = ['photo', 'focus', 'm1', 'u1', 'm2', 'u2', 'm3', 'u3', 'facebook', 'linkedin', 'instagram'];
 
 /** Partie d'une photo à garder quand l'écran est étroit. */
 const PHOTO_FOCUS = ['center' => 'Le centre', 'left' => 'La gauche', 'mid-left' => 'Un peu à gauche', 'mid-right' => 'Un peu à droite', 'right' => 'La droite'];
@@ -436,6 +459,7 @@ function cms_list_fields(string $key): array
         return [cms_field('value', 'Texte', 'text', true)];
     }
     $labels = ['t' => ['Titre', 'text'], 'd' => ['Texte', 'textarea'], 'name' => ['Nom', 'text'], 'role' => ['Fonction', 'text'], 'photo' => ['Photo', 'image'], 'focus' => ['Partie à garder sur téléphone', 'select'],
+        'bio' => ['Présentation (page « En savoir plus »)', 'textarea'], 'facebook' => ['Lien Facebook', 'url'], 'linkedin' => ['Lien LinkedIn', 'url'], 'instagram' => ['Lien Instagram', 'url'],
         'm1' => ['Média 1', 'text'], 'u1' => ['Lien de l’article 1', 'url'], 'm2' => ['Média 2', 'text'], 'u2' => ['Lien de l’article 2', 'url'], 'm3' => ['Média 3', 'text'], 'u3' => ['Lien de l’article 3', 'url']];
     $fields = [];
     foreach (array_keys($sample) as $name) {
@@ -937,9 +961,9 @@ function cms_row_label(string $slug, array $row): string
 /* ------------------------------------------------------------------ */
 
 const CMS_MENUS = [
-    'header' => ['Menu principal', ['home', 'about', 'formations', 'events', 'projects', 'news', 'contact', 'donate']],
+    'header' => ['Menu principal', ['home', 'about', 'formations', 'events', 'projects', 'news', 'press', 'contact', 'donate']],
     'footer_org' => ['Pied de page — Organisation', ['about', 'charter', 'join', 'donate', 'contact']],
-    'footer_resources' => ['Pied de page — Ressources', ['formations', 'events', 'projects', 'news', 'partnerships']],
+    'footer_resources' => ['Pied de page — Ressources', ['formations', 'events', 'projects', 'news', 'press', 'partnerships']],
     'footer_links' => ['Pied de page — Liens', ['home', 'privacy', 'charter', 'join']],
 ];
 
