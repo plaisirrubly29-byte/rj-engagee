@@ -260,8 +260,9 @@ $teamMembers = $team['members'] ?? [];
         <div class="hm-person">
           <h3><?= e($member['name'] ?? '') ?></h3>
           <p><?= e($member['role'] ?? '') ?></p>
-          <?= person_links($member) ?>
+          <?php if (person_slug($member) !== ''): ?><?= person_more($member) ?><?php endif; ?>
         </div>
+        <?= person_social_links($member) ?>
       </li>
       <?php endforeach; ?>
     </ul>

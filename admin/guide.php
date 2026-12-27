@@ -25,7 +25,7 @@ $guide = [
         'Dans « Équipe et listes », choisissez « Membres de l’équipe ».',
         'Ouvrez une personne pour changer son nom, sa fonction ou sa photo. Faites glisser pour changer l’ordre.',
         'La fonction se traduit dans les trois langues.',
-        'Ajoutez les liens Facebook, LinkedIn ou Instagram : des icônes et « En savoir plus » apparaissent sous la personne.',
+        'Ajoutez les liens Facebook, LinkedIn ou Instagram : l’icône s’allume et ouvre le profil. Sans lien, elle reste éteinte et ne fait rien.',
         'La « Présentation » remplit sa page « En savoir plus ». Vide, la page indique qu’elle est en cours de développement.',
     ], 'lists.php', 'Équipe et listes'],
     ['pages', 'Changer les photos en haut de l’accueil', [

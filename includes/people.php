@@ -36,24 +36,24 @@ function person_social(array $person): array
     return array_filter(array_intersect_key($person, ['facebook' => 1, 'linkedin' => 1, 'instagram' => 1]), static fn ($url): bool => cms_is_external((string) $url));
 }
 
+/** Les trois icônes sont toujours là ; sans adresse, l'icône est éteinte et ne fait rien. */
 function person_social_links(array $person): string
 {
     $name = cms_plain((string) $person['name']);
+    $links = person_social($person);
     $html = '';
-    foreach (person_social($person) as $network => $url) {
-        $html .= '<a href="' . e($url) . '" target="_blank" rel="noopener noreferrer" aria-label="' . e($name . ' : ' . SOCIAL_ICONS[$network][0]) . '" title="' . SOCIAL_ICONS[$network][0] . '">' . social_icon($network) . '</a>';
+    foreach (['facebook', 'linkedin', 'instagram'] as $network) {
+        $label = SOCIAL_ICONS[$network][0];
+        $html .= isset($links[$network])
+            ? '<a href="' . e($links[$network]) . '" target="_blank" rel="noopener noreferrer" aria-label="' . e($name . ' : ' . $label) . '" title="' . $label . '">' . social_icon($network) . '</a>'
+            : '<span aria-hidden="true">' . social_icon($network) . '</span>';
     }
-    return $html === '' ? '' : '<div class="person-social">' . $html . '</div>';
+    return '<div class="person-social">' . $html . '</div>';
 }
 
-/** Sous la fonction, sur l'accueil : rien tant que la fiche n'a ni réseau ni présentation. */
-function person_links(array $person): string
+function person_more(array $person): string
 {
-    if (!person_social($person) && trim(cms_plain((string) ($person['bio'] ?? ''))) === '') {
-        return '';
-    }
-    return '<div class="person-links">' . person_social_links($person)
-        . '<a class="person-more" href="' . e(page_url('person', ['nom' => person_slug($person)])) . '">' . e(t('team.more'))
+    return '<a class="person-more" href="' . e(page_url('person', ['nom' => person_slug($person)])) . '">' . e(t('team.more'))
         . '<span class="visually-hidden"> : ' . e(cms_plain((string) $person['name'])) . '</span>'
-        . '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></a></div>';
+        . '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></a>';
 }

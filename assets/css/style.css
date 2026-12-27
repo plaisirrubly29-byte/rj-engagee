@@ -2103,13 +2103,13 @@ select.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
 .hm-people > li { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 5; border-radius: 1.6rem; overflow: hidden; isolation: isolate; background: var(--violet-soft); }
 .hm-people .team-photo { position: absolute; inset: 0; z-index: -1; }
 .hm-people .team-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
-.hm-person { padding: 4.2rem 1.2rem 1.25rem; min-width: 0; background: linear-gradient(to top, var(--violet-deep), color-mix(in srgb, var(--violet-deep) 88%, transparent) calc(100% - 5.2rem), transparent); }
+.hm-person { padding: 2.9rem 1.2rem 1.2rem; min-width: 0; background: linear-gradient(to top, var(--violet-deep), color-mix(in srgb, var(--violet-deep) 88%, transparent) calc(100% - 3.7rem), transparent); }
 .hm-people h3 { font: 700 1.2rem/1.2 var(--display); letter-spacing: -.03em; color: #fff; margin: 0; }
 .hm-people p { margin: .3rem 0 0; color: #e9e2f3; font-size: .95rem; line-height: 1.35; }
-.hm-people .person-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.hm-people .person-social a { width: 2.6rem; height: 2.6rem; background: rgba(255, 255, 255, .18); color: #fff; }
+.hm-people .person-social { position: absolute; top: .9rem; right: .9rem; flex-direction: column; gap: .45rem; }
+.hm-people .person-social > * { width: 2.6rem; height: 2.6rem; background: color-mix(in srgb, var(--violet-deep) 78%, transparent); color: #fff; }
 .hm-people .person-social a:hover { background: #fff; color: var(--violet); }
-.hm-people .person-more { min-height: 2.6rem; background: var(--gold); color: var(--violet-deep); }
+.hm-people .person-more { margin-top: .85rem; min-height: 2.6rem; background: var(--gold); color: var(--violet-deep); }
 .hm-people .person-more:hover { background: #fff; color: var(--violet-deep); }
 @media (min-width: 992px) {
   .hm-people { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.1rem; }
@@ -2128,10 +2128,12 @@ select.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
 @media (max-width: 767.98px) { .hm-people > li { flex-basis: min(80%, 19rem); aspect-ratio: 3 / 4; } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .hm-people > li:hover .team-photo img { transform: scale(1.045); } }
 
-.person-links { display: grid; gap: .7rem; justify-items: start; margin-top: .8rem; }
 .person-social { display: flex; flex-wrap: wrap; gap: .5rem; }
-.person-social a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--violet-soft); color: var(--violet); transition: background .2s ease, color .2s ease; }
+.person-social > * { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--violet-soft); color: var(--violet); transition: background .2s ease, color .2s ease; }
 .person-social a:hover { background: var(--violet); color: #fff; }
+.person-social span { opacity: .6; }
+.hm-people .person-social span { opacity: .85; }
+.hm-people .person-social span svg { opacity: .75; }
 .person-more { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding: .35rem .8rem .35rem 1rem; border-radius: 999px; background: var(--violet); color: #fff; font-size: .92rem; font-weight: 600; text-decoration: none; }
 .person-more:hover { background: var(--violet-deep); color: #fff; }
 
