@@ -144,7 +144,7 @@ return [
         'press_links' => 'Retrouvez les publications :',
         'press_read' => 'Lire sur :media',
         'press' => [
-            ['t' => 'Noël Espoir à Delmas 89', 'd' => "Le 20 décembre 2026, le Réseau Jeunesse Engagée a organisé à Delmas 89 une fête de Noël réunissant des enfants de Delmas et de Carrefour.\n\nCette initiative a bénéficié d’une couverture médiatique, notamment dans les médias haïtiens Juno7 et Vant Bèf Info.\n\nÀ travers cette activité, le RJE poursuit son engagement en faveur de la solidarité, de l’épanouissement des enfants et de la mobilisation communautaire.", 'photo' => 'uploads/noel-2026-animation.jpg',
+            ['t' => 'Noël Espoir à Delmas 89', 'd' => "Le 20 décembre 2026, le Réseau Jeunesse Engagée a organisé à Delmas 89 une fête de Noël réunissant des enfants de Delmas et de Carrefour.\n\nCette initiative a bénéficié d’une couverture médiatique, notamment dans les médias haïtiens Juno7, Vant Bèf Info et Nago TV.\n\nÀ travers cette activité, le RJE poursuit son engagement en faveur de la solidarité, de l’épanouissement des enfants et de la mobilisation communautaire.", 'photo' => 'uploads/noel-2026-animation.jpg',
                 'm1' => 'Juno7', 'u1' => 'https://www.juno7.ht/noel-delmas-reseau-jeunesse-engagee/',
                 'm2' => 'Vant Bèf Info', 'u2' => 'https://vantbefinfo.com/delmas-89-le-reseau-jeunesse-engagee-organise-une-fete-de-noel-pour-les-enfants/',
                 'm3' => 'Nago TV', 'u3' => 'https://news.nago.tv/des-fetes-de-noel-pour-enfants-a-delmas-89-et-a-pointe-a-pitre'],

@@ -144,7 +144,7 @@ return [
         'press_links' => 'Jwenn piblikasyon yo:',
         'press_read' => 'Li sou :media',
         'press' => [
-            ['t' => 'Noël Espoir nan Dèlma 89', 'd' => "Jou 20 desanm 2026, Rezo Jènès Angaje te òganize nan Dèlma 89 yon fèt Nwèl ki te rasanble timoun Dèlma ak timoun Kafou.\n\nMedya yo te pale de inisyativ sa a, espesyalman medya ayisyen Juno7 ak Vant Bèf Info.\n\nAtravè aktivite sa a, RJE kontinye angajman li pou solidarite, devlopman timoun yo ak mobilizasyon kominotè.", 'photo' => 'uploads/noel-2026-animation.jpg',
+            ['t' => 'Noël Espoir nan Dèlma 89', 'd' => "Jou 20 desanm 2026, Rezo Jènès Angaje te òganize nan Dèlma 89 yon fèt Nwèl ki te rasanble timoun Dèlma ak timoun Kafou.\n\nMedya yo te pale de inisyativ sa a, espesyalman medya ayisyen Juno7, Vant Bèf Info ak Nago TV.\n\nAtravè aktivite sa a, RJE kontinye angajman li pou solidarite, devlopman timoun yo ak mobilizasyon kominotè.", 'photo' => 'uploads/noel-2026-animation.jpg',
                 'm1' => 'Juno7', 'u1' => 'https://www.juno7.ht/noel-delmas-reseau-jeunesse-engagee/',
                 'm2' => 'Vant Bèf Info', 'u2' => 'https://vantbefinfo.com/delmas-89-le-reseau-jeunesse-engagee-organise-une-fete-de-noel-pour-les-enfants/',
                 'm3' => 'Nago TV', 'u3' => 'https://news.nago.tv/des-fetes-de-noel-pour-enfants-a-delmas-89-et-a-pointe-a-pitre'],
