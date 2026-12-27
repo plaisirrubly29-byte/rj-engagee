@@ -7,6 +7,7 @@ declare(strict_types=1);
 const CMS_LISTS = [
     'home.tw_words' => 'Mots animés du titre d’accueil',
     'home.slides' => 'Photos en haut de l’accueil',
+    'home.press' => 'RJE dans les médias',
     'home.team.members' => 'Membres de l’équipe',
     'about.focus' => 'Axes d’identité',
     'about.values' => 'Valeurs',

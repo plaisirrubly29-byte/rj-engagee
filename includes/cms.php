@@ -22,7 +22,7 @@ const CMS_PAGES = [
     'home' => ['Accueil', [
         'hero' => 'Bannière principale', 'intro' => 'Adhésion et mission', 'stages' => 'Comment nous agissons',
         'pillars' => 'Piliers', 'domains' => 'Domaines d’action', 'team' => 'Équipe',
-        'formations' => 'Formations à venir', 'news' => 'Actualités', 'cta' => 'Appel à l’action',
+        'formations' => 'Formations à venir', 'news' => 'Actualités', 'press' => 'RJE dans les médias', 'cta' => 'Appel à l’action',
     ]],
     'about' => ['À propos', [
         'hero' => 'Bannière', 'compass' => 'Vision et mission', 'values' => 'Valeurs',
@@ -362,7 +362,7 @@ function cms_mark_dict(array $dict, string $prefix = ''): array
         $key = $prefix === '' ? (string) $k : $prefix . '.' . $k;
         if (is_array($v)) {
             $dict[$k] = cms_mark_dict($v, $key);
-        } elseif (is_string($v) && !in_array($k, ['photo', 'focus'], true)) {
+        } elseif (is_string($v) && !in_array($k, CMS_RAW_FIELDS, true)) {
             $dict[$k] = cms_mark($key, $v);
         }
     }
@@ -422,6 +422,9 @@ function cms_text_write(string $key, array $values): void
     $cache = [];
 }
 
+/** Champs de liste identiques dans les trois langues, modifiés seulement dans la fiche. */
+const CMS_RAW_FIELDS = ['photo', 'focus', 'm1', 'u1', 'm2', 'u2', 'm3', 'u3'];
+
 /** Partie d'une photo à garder quand l'écran est étroit. */
 const PHOTO_FOCUS = ['center' => 'Le centre', 'left' => 'La gauche', 'mid-left' => 'Un peu à gauche', 'mid-right' => 'Un peu à droite', 'right' => 'La droite'];
 
@@ -432,11 +435,12 @@ function cms_list_fields(string $key): array
     if (!is_array($sample)) {
         return [cms_field('value', 'Texte', 'text', true)];
     }
-    $labels = ['t' => ['Titre', 'text'], 'd' => ['Texte', 'textarea'], 'name' => ['Nom', 'text'], 'role' => ['Fonction', 'text'], 'photo' => ['Photo', 'image'], 'focus' => ['Partie à garder sur téléphone', 'select']];
+    $labels = ['t' => ['Titre', 'text'], 'd' => ['Texte', 'textarea'], 'name' => ['Nom', 'text'], 'role' => ['Fonction', 'text'], 'photo' => ['Photo', 'image'], 'focus' => ['Partie à garder sur téléphone', 'select'],
+        'm1' => ['Média 1', 'text'], 'u1' => ['Lien de l’article 1', 'url'], 'm2' => ['Média 2', 'text'], 'u2' => ['Lien de l’article 2', 'url'], 'm3' => ['Média 3', 'text'], 'u3' => ['Lien de l’article 3', 'url']];
     $fields = [];
     foreach (array_keys($sample) as $name) {
         [$label, $type] = $labels[$name] ?? [ucfirst((string) $name), 'text'];
-        $fields[] = cms_field((string) $name, $label, $type, !in_array($type, ['image', 'select'], true), $type === 'select' ? ['options' => PHOTO_FOCUS] : []);
+        $fields[] = cms_field((string) $name, $label, $type, !in_array($name, CMS_RAW_FIELDS, true), $type === 'select' ? ['options' => PHOTO_FOCUS] : []);
     }
     return $fields;
 }
@@ -520,7 +524,7 @@ function cms_clean_value(array $field, mixed $value): string|bool
     return match ($field['type']) {
         'rich' => cms_sanitize_html($value),
         'image' => cms_clean_media_path($value),
-        'link' => cms_clean_link($value),
+        'link', 'url' => cms_clean_link($value),
         'select' => array_key_exists($value, $field['options']) ? $value : (string) array_key_first($field['options']),
         'color' => preg_match('/^#[0-9a-f]{6}$/i', $value) ? strtolower($value) : '',
         'date' => preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? $value : '',
@@ -846,17 +850,38 @@ function cms_layout(string $slug): array
 function cms_layout_init(string $slug): array
 {
     $rows = cms_layout($slug);
-    $known = array_column(array_filter($rows, static fn (array $r): bool => $r['kind'] === 'section'), 'ref');
-    $missing = array_diff(array_keys(CMS_PAGES[$slug][1] ?? []), $known);
-    if (!$missing) {
+    $all = cms_layout_complete($rows, array_keys(CMS_PAGES[$slug][1] ?? []));
+    if (count($all) === count($rows)) {
         return $rows;
     }
-    $position = $rows ? (int) max(array_column($rows, 'position')) + 1 : 0;
-    $stmt = db()->prepare("INSERT INTO cms_blocks (page_slug, kind, ref, position) VALUES (?, 'section', ?, ?)");
-    foreach ($missing as $ref) {
-        $stmt->execute([$slug, $ref, $position++]);
+    $add = db()->prepare("INSERT INTO cms_blocks (page_slug, kind, ref, position) VALUES (?, 'section', ?, ?)");
+    $move = db()->prepare('UPDATE cms_blocks SET position = ? WHERE id = ?');
+    foreach ($all as $position => $row) {
+        $row['id'] ? $move->execute([$position, $row['id']]) : $add->execute([$slug, $row['ref'], $position]);
     }
     return cms_layout($slug);
+}
+
+/** Section ajoutée au code après la personnalisation d'une page : placée après celle qui la précède dans le code. */
+function cms_layout_complete(array $rows, array $refs): array
+{
+    $previous = null;
+    foreach ($refs as $ref) {
+        $at = null;
+        $after = $previous === null ? 0 : count($rows);
+        foreach ($rows as $i => $row) {
+            if ($row['kind'] === 'section' && $row['ref'] === $ref) {
+                $at = $i;
+            } elseif ($row['kind'] === 'section' && $row['ref'] === $previous) {
+                $after = $i + 1;
+            }
+        }
+        if ($at === null) {
+            array_splice($rows, $after, 0, [['id' => null, 'kind' => 'section', 'ref' => $ref, 'is_visible' => 1]]);
+        }
+        $previous = $ref;
+    }
+    return $rows;
 }
 
 /** Applique ordre, visibilité et blocs ajoutés au HTML d'une page. */
@@ -872,11 +897,7 @@ function cms_compose(string $slug, string $html): string
 
     if ($rows) {
         $out = '';
-        $placed = [];
-        foreach ($rows as $row) {
-            if ($row['kind'] === 'section') {
-                $placed[$row['ref']] = true;
-            }
+        foreach (cms_layout_complete($rows, array_keys($sections)) as $row) {
             if (!$row['is_visible'] && !$edit) {
                 continue;
             }
@@ -885,14 +906,12 @@ function cms_compose(string $slug, string $html): string
             } else {
                 $part = cms_block_render($row);
             }
-            if ($edit && $part !== '') {
+            if ($edit && $part !== '' && $row['id']) {
                 $attrs = ' data-cms-block="' . (int) $row['id'] . '" data-cms-kind="' . e($row['kind']) . '" data-cms-label="' . e(cms_row_label($slug, $row)) . '"' . ($row['is_visible'] ? '' : ' data-cms-hidden');
                 $part = preg_replace('/<section\b/', '<section' . $attrs, $part, 1) ?? $part;
             }
             $out .= $part . "\n";
         }
-        // Section ajoutée au code après la personnalisation : affichée à la fin plutôt que perdue.
-        $out .= implode("\n", array_diff_key($sections, $placed));
 
         if ($found) {
             $start = $found[0][0][1];

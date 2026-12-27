@@ -32,6 +32,12 @@ $guide = [
         '« Partie à garder sur téléphone » indique où se trouve la personne : l’écran étroit coupe les côtés.',
         'Un parent demande le retrait de la photo de son enfant ? Supprimez-la de cette liste tout de suite.',
     ], 'lists.php?key=home.slides', 'Photos de l’accueil'],
+    ['pages', 'Ajouter un article de presse sur le RJE', [
+        'Dans « Équipe et listes », choisissez « RJE dans les médias », puis ajoutez un reportage.',
+        'Écrivez le titre et le texte, puis le nom de chaque média et le lien de son article.',
+        'Sans lien, seul le nom du média s’affiche. Avec le lien, il devient un bouton « Lire sur… ».',
+        'Placez le reportage le plus récent en premier.',
+    ], 'lists.php?key=home.press', 'RJE dans les médias'],
     ['news', 'Publier une actualité', [
         'Écrivez le titre, l’extrait et le contenu en français, puis en kreyòl et en anglais.',
         'Ajoutez une image de couverture : elle apparaît aussi dans les partages WhatsApp et Facebook.',

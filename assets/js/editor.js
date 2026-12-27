@@ -188,6 +188,7 @@
       else if (m.rje === 'list' && await leave()) {
         const [title, text, label] = m.key === 'home.slides'
           ? ['Photos de l’accueil', 'Ces photos défilent au hasard en haut de la page. Vous pouvez en ajouter, en retirer ou les remplacer.', 'Gérer les photos']
+          : m.key === 'home.press' ? ['RJE dans les médias', 'La photo, les médias et les liens des articles se modifient dans la fiche du reportage.', 'Modifier les reportages']
           : ['Équipe', 'Photos, noms et fonctions se modifient ensemble dans la fiche de l’équipe.', 'Modifier l’équipe'];
         show(title, {}, h('p', {}, text), h('a', { class: 'btn btn-primary', href: `lists.php?key=${encodeURIComponent(m.key)}` }, label));
       }

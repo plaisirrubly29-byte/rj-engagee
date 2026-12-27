@@ -81,7 +81,7 @@
   const tDel = tool('delete', 'Supprimer', '<path d="M3 6h18M8 6V4h8v2M19 6l-1 15H6L5 6"/>');
 
   const sections = [...document.querySelectorAll('[data-cms-block]')];
-  const siteImages = (s) => [...new Set([...s.querySelectorAll('img.cms-img')].filter((i) => !i.closest('.team-photo')).map(imagePath))];
+  const siteImages = (s) => [...new Set([...s.querySelectorAll('img.cms-img')].filter((i) => !i.closest('.team-photo, [data-cms-list]')).map(imagePath))];
   let active = null;
   const place = () => {
     if (!active) return;
@@ -101,7 +101,7 @@
     const block = s.dataset.cmsKind === 'block';
     name.textContent = s.dataset.cmsLabel + ('cmsHidden' in s.dataset ? ' (masqué)' : '');
     tEdit.hidden = tDel.hidden = !block;
-    tImage.hidden = block || !(siteImages(s).length || s.querySelector('.hx-slides'));
+    tImage.hidden = block || !(siteImages(s).length || s.querySelector('.hx-slides, [data-cms-list]'));
     [tEdit, tDel, tImage].forEach((b) => { b.style.display = b.hidden ? 'none' : ''; });
     const i = sections.indexOf(s);
     tUp.disabled = i <= 0;
@@ -134,6 +134,7 @@
     if (!action || !active) return;
     const id = Number(active.dataset.cmsBlock);
     if (action === 'image' && active.querySelector('.hx-slides')) send('list', { key: 'home.slides' });
+    else if (action === 'image' && active.querySelector('[data-cms-list]')) send('list', { key: active.querySelector('[data-cms-list]').dataset.cmsList });
     else if (action === 'image') send('images', { paths: siteImages(active) });
     else send('section', { action, id, label: active.dataset.cmsLabel });
   });
@@ -159,7 +160,9 @@
     }
     const img = e.target.closest('img.cms-img');
     const section = e.target.closest('[data-cms-block]');
-    if (img?.closest('.team-photo')) send('list', { key: 'home.team.members' });
+    const list = e.target.closest('[data-cms-list]');
+    if (list) send('list', { key: list.dataset.cmsList });
+    else if (img?.closest('.team-photo')) send('list', { key: 'home.team.members' });
     else if (section?.dataset.cmsKind === 'block') send('section', { action: 'edit', id: Number(section.dataset.cmsBlock) });
     else if (img) send('images', { paths: [imagePath(img)] });
     else if (section) activate(section);

@@ -336,6 +336,41 @@ $teamMembers = $team['members'] ?? [];
   </div>
 </section>
 
+<?php $press = load_lang(current_lang())['home']['press'] ?? []; ?>
+<?php if ($press || cms_edit_mode()): ?>
+<section data-cms-section="press" class="section hx-press">
+  <div class="container">
+    <p class="section-kicker"><?= e(t('home.press_kicker')) ?></p>
+    <h2 class="section-title"><?= e(t('home.press_title')) ?></h2>
+    <?php foreach ($press as $item):
+        $links = [];
+        foreach ([1, 2, 3] as $n) {
+            if (($item["m$n"] ?? '') !== '') {
+                $links[] = [$item["m$n"], cms_is_external($item["u$n"] ?? '') ? $item["u$n"] : ''];
+            }
+        }
+        $photo = (string) ($item['photo'] ?? '');
+    ?>
+    <article class="hx-press-item<?= $photo === '' ? ' is-text' : '' ?>">
+      <?php if ($photo !== ''): ?><div class="hx-press-photo" data-cms-list="home.press"><img src="<?= e(media_url($photo)) ?>" alt="" loading="lazy"></div><?php endif; ?>
+      <div>
+        <h3><?= e($item['t'] ?? '') ?></h3>
+        <p class="hx-press-text"><?= e($item['d'] ?? '') ?></p>
+        <?php if (array_filter(array_column($links, 1))): ?><p class="hx-press-label"><?= e(t('home.press_links')) ?></p><?php endif; ?>
+        <?php if ($links): ?>
+        <ul class="hx-press-links" data-cms-list="home.press">
+          <?php foreach ($links as [$media, $url]): ?>
+          <li><?php if ($url !== ''): ?><a class="btn btn-cta" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer"><?= e(t('home.press_read', ['media' => $media])) ?></a><?php else: ?><span><?= e($media) ?></span><?php endif; ?></li>
+          <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+      </div>
+    </article>
+    <?php endforeach; ?>
+  </div>
+</section>
+<?php endif; ?>
+
 <?php $partners = cms_page_visible('partnerships'); // page masquée : on invite à adhérer ?>
 <section data-cms-section="cta" class="cta-band hx-cta">
   <div class="container cta-inner">
