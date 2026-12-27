@@ -206,6 +206,21 @@ function share_url(string $url): string
     return (is_https() ? 'https://' : 'http://') . trusted_host() . '/' . ltrim($url, '/');
 }
 
+/** Le RJE décrit pour les moteurs de recherche (schema.org). */
+function schema_organization(): array
+{
+    $social = array_filter(array_map(static fn (string $n): string => (string) app_config("social.$n", ''), ['facebook', 'x', 'instagram', 'linkedin']), static fn (string $u): bool => (bool) preg_match('~^https?://~i', $u));
+    return array_filter([
+        '@type' => 'NGO',
+        'name' => 'Réseau Jeunesse Engagée',
+        'alternateName' => 'RJE',
+        'url' => share_url(base_url()),
+        'logo' => share_url(asset('img/logo-rje.png')),
+        'areaServed' => 'HT',
+        'sameAs' => array_values($social),
+    ]);
+}
+
 function asset(string $path): string
 {
     $path = ltrim($path, '/');
@@ -281,9 +296,23 @@ function localized(array $row, string $field): string
         return $mark((string) $row[$key]);
     }
     if (!empty($row[$field . '_fr'])) {
-        return $mark((string) $row[$field . '_fr']) . (current_lang() !== 'fr' ? ' [' . t('common.translation_missing') . ']' : '');
+        // Le public lit le français ; seule la personne qui modifie la page voit qu'il manque une traduction.
+        return $mark((string) $row[$field . '_fr']) . ($lang !== 'fr' && cms_edit_mode() ? ' [' . t('common.translation_missing') . ']' : '');
     }
     return '';
+}
+
+/** Le contenu n'existe qu'en français dans la langue affichée. */
+function only_french(array $row): bool
+{
+    return current_lang() !== 'fr' && empty($row['title_' . current_lang()]) && !empty($row['title_fr']);
+}
+
+/** Texte court pour Google et les partages : balises retirées, coupé entre deux mots. */
+function meta_text(string $html): string
+{
+    $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $html)), ENT_QUOTES, 'UTF-8')));
+    return mb_strlen($text) <= 160 ? $text : preg_replace('/\s+\S*$/u', '', mb_substr($text, 0, 157)) . '…';
 }
 
 function e(?string $value): string

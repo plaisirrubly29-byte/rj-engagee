@@ -2318,6 +2318,8 @@ select.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
 .hx-story--main h3 { font-weight: 800; font-size: clamp(1.45rem, 2.6vw, 2.15rem); line-height: 1.2; letter-spacing: -.04em; margin-bottom: .8rem; }
 .hx-story--main .btn { margin-top: 1.4rem; }
 
+.only-fr { display: inline-block; margin: .9rem 0 0; padding: .35rem .9rem; border-radius: 999px; background: var(--violet-soft); color: var(--violet-deep); font-size: .95rem; font-weight: 600; }
+
 .hx-press { background: #fff; }
 .hx-press .section-title { margin-bottom: 1.8rem; }
 .hx-press-item { display: grid; border-radius: 1.6rem; overflow: hidden; background: var(--canvas); }

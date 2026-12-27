@@ -1,4 +1,4 @@
-# Réseau Jeunesse Engagée (RJE) — Site institutionnel MVP
+# Réseau Jeunesse Engagée (RJE) — Site institutionnel
 
 Site web PHP / HTML / Bootstrap / JavaScript conforme au **Cahier des charges fonctionnel v1.1**.
 
@@ -128,11 +128,12 @@ REJ/
   index.php       Front controller
 ```
 
-## Hors périmètre MVP (§4.2)
+## Administration
 
-Espace membre, LMS, réseau social, app mobile, paiement en ligne — non inclus.
+Toute la gestion passe par `bo.rj-engagee.com` : pages et textes (éditeur visuel), listes, actualités, événements, formations, projets, membres, adhésions, dons, infolettre, sauvegardes. Le mode d’emploi est dans **Guide**.
 
-## Notes
+La base se met à niveau toute seule à la première page d’administration ouverte après une mise en ligne (`CMS_SCHEMA_VERSION` dans `includes/cms.php`).
 
-- Le dossier `website/` (Vite) est un prototype antérieur ; le MVP actif est ce site PHP.
-- Coordonnées et identité visuelle définitives restent à valider par la Direction (cahier §16).
+## Hors périmètre
+
+Plateforme de cours en ligne (LMS), réseau social, application mobile, paiement par carte sur le site.

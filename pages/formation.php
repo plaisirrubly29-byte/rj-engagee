@@ -14,6 +14,7 @@ if (!$f) {
 }
 
 $pageTitle = localized($f, 'title') . ' — ' . t('brand.short');
+$pageDescription = meta_text(localized($f, 'summary'));
 $cover = trim((string) ($f['cover_image'] ?? ''));
 $coverUrl = $cover !== '' ? media_url($cover) : '';
 $rawContent = trim((string) localized($f, 'content'));

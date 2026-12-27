@@ -13,10 +13,23 @@ if (!$ev) {
 }
 
 $pageTitle = localized($ev, 'title') . ' — ' . t('brand.short');
-$pageDescription = localized($ev, 'summary') ?: null;
+$pageDescription = meta_text(localized($ev, 'summary') ?: localized($ev, 'content'));
 $pageImage = $ev['cover_image'] ? media_url((string) $ev['cover_image']) : '';
 $open = event_is_open($ev);
 $left = $open ? event_places_left($ev) : null;
+if ($ev['event_date'] && $ev['location']) { // date et lieu exigés par Google
+    $pageSchema = array_filter([
+        '@type' => 'Event',
+        'name' => localized($ev, 'title'),
+        'description' => $pageDescription,
+        'startDate' => $ev['event_date'] . ($ev['start_time'] ? 'T' . substr((string) $ev['start_time'], 0, 5) : ''),
+        'endDate' => $ev['end_date'] ?: null,
+        'location' => ['@type' => 'Place', 'name' => $ev['location'], 'address' => ['@type' => 'PostalAddress', 'streetAddress' => $ev['location'], 'addressCountry' => 'HT']],
+        'image' => share_url($pageImage !== '' ? $pageImage : asset('img/partage-rje.jpg')),
+        'url' => share_url(page_url('event', ['id' => $ev['id'], 'lang' => current_lang()])),
+        'organizer' => schema_organization(),
+    ]);
+}
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -25,6 +38,7 @@ require __DIR__ . '/../includes/header.php';
     <p class="eyebrow"><a href="<?= e(page_url('events')) ?>"><?= e(t('nav.events')) ?></a></p>
     <h1><?= e(localized($ev, 'title')) ?></h1>
     <p class="lead"><?= e(localized($ev, 'summary')) ?></p>
+    <?php if (only_french($ev)): ?><p class="only-fr"><?= e(t('common.only_french')) ?></p><?php endif; ?>
     <div class="meta-row">
       <?php if ($when = event_when($ev, true)): ?><span class="meta-pill"><?= e($when) ?></span><?php endif; ?>
       <?php if ($ev['location']): ?><span class="meta-pill"><?= e($ev['location']) ?></span><?php endif; ?>

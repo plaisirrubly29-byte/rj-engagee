@@ -40,6 +40,7 @@ return [
         'required' => 'obligatwa',
         'optional' => 'opsyonèl',
         'translation_missing' => 'tradiksyon manke',
+        'only_french' => 'Tèks sa a disponib an franse sèlman pou kounye a.',
         'back' => 'Retounen',
         'loading' => 'Ap voye…',
         'success' => 'Demann anrejistre',

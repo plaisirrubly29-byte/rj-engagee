@@ -14,7 +14,7 @@ if (!$n) {
 }
 
 $pageTitle = localized($n, 'title') . ' — ' . t('brand.short');
-$pageDescription = localized($n, 'excerpt') ?: null;
+$pageDescription = meta_text(localized($n, 'excerpt') ?: localized($n, 'content'));
 $pageImage = !empty($n['cover_image']) ? media_url((string) $n['cover_image']) : '';
 $others = [];
 try {
@@ -23,6 +23,17 @@ try {
     $others = $stmt->fetchAll();
 } catch (Throwable $e) {}
 $shareUrl = share_url(page_url('article', ['id' => $n['id'], 'lang' => current_lang()]));
+$pageSchema = array_filter([
+    '@type' => 'NewsArticle',
+    'headline' => mb_substr(localized($n, 'title'), 0, 110),
+    'description' => $pageDescription,
+    'inLanguage' => only_french($n) ? 'fr' : current_lang(),
+    'image' => share_url($pageImage !== '' ? $pageImage : asset('img/partage-rje.jpg')),
+    'datePublished' => $n['published_at'] ? date('Y-m-d', (int) strtotime((string) $n['published_at'])) : null,
+    'mainEntityOfPage' => $shareUrl,
+    'author' => schema_organization(),
+    'publisher' => schema_organization(),
+]);
 require __DIR__ . '/../includes/header.php';
 ?>
 
@@ -32,6 +43,7 @@ require __DIR__ . '/../includes/header.php';
     <h1><?= e(localized($n, 'title')) ?></h1>
     <p class="lead"><?= e(localized($n, 'excerpt')) ?></p>
     <?= news_meta($n) ?>
+    <?php if (only_french($n)): ?><p class="only-fr"><?= e(t('common.only_french')) ?></p><?php endif; ?>
     <div class="nw-hero-cover"><?= news_cover($n, false) ?></div>
   </div>
 </section>

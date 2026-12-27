@@ -3,7 +3,10 @@
 /** @var string $pageDescription */
 $lang = current_lang();
 $pageTitle = $pageTitle ?? t('meta.title');
-$pageDescription = $pageDescription ?? t('meta.description');
+if (($pageDescription ?? '') === '') {
+    $lead = in_array($cmsRoute ?? '', ['about', 'charter', 'formations', 'events', 'projects', 'news', 'join', 'partnerships', 'contact', 'privacy', 'member'], true) ? t($cmsRoute . '.lead') : '';
+    $pageDescription = $lead !== '' && $lead !== $cmsRoute . '.lead' ? $lead : t('meta.description');
+}
 // Titre et description personnalisés (Admin → Pages).
 $cmsMeta = cms_page($cmsRoute ?? '');
 if ($cmsMeta && $cmsMeta['is_system'] && !in_array($cmsMeta['slug'], ['article', 'formation', 'event'], true) && cms_row_text($cmsMeta, 'title') !== '') {
@@ -49,6 +52,9 @@ $isHome = $currentPage === 'home';
   <link href="<?= e(asset('vendor/bootstrap.min.css')) ?>?v=5.3.3" rel="stylesheet">
   <link href="<?= e(asset('css/style.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>" rel="stylesheet">
   <link href="<?= e(asset('css/blocks.css')) ?>?v=<?= filemtime(__DIR__ . '/../assets/css/blocks.css') ?>" rel="stylesheet">
+  <?php if (!empty($pageSchema) && !cms_edit_mode()): ?>
+  <script type="application/ld+json" nonce="<?= e(csp_nonce()) ?>"><?= json_encode(['@context' => 'https://schema.org'] + $pageSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
+  <?php endif; ?>
   <?php if ($themeCss !== ''): ?><style id="cms-theme"><?= $themeCss ?></style><?php endif; ?>
 </head>
 <body class="<?= $isHome ? 'page-home' : 'page-inner' ?>">

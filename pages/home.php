@@ -2,6 +2,7 @@
 $currentPage = 'home';
 $pageTitle = t('brand.name') . ' — ' . t('brand.slogan');
 $pageDescription = t('meta.description');
+$pageSchema = schema_organization();
 
 $formations = [];
 $totals = ['f' => 0, 'p' => 0];

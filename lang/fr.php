@@ -40,6 +40,7 @@ return [
         'required' => 'obligatoire',
         'optional' => 'facultatif',
         'translation_missing' => 'traduction manquante',
+        'only_french' => 'Disponible en français.',
         'back' => 'Retour',
         'loading' => 'Envoi…',
         'success' => 'Demande enregistrée',

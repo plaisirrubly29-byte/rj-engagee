@@ -40,6 +40,7 @@ return [
         'required' => 'required',
         'optional' => 'optional',
         'translation_missing' => 'missing translation',
+        'only_french' => 'This text is only available in French for now.',
         'back' => 'Back',
         'loading' => 'Sending…',
         'success' => 'Request saved',
