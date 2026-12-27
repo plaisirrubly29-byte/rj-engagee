@@ -251,15 +251,17 @@ $teamMembers = $team['members'] ?? [];
         <?php endforeach; ?>
       </div>
     </div>
-    <ul class="hm-swipe hm-people" tabindex="0" aria-labelledby="team-title">
+    <ul class="hm-swipe hm-people<?= count($teamMembers) === 5 ? ' hm-people--lead' : '' ?>" tabindex="0" aria-labelledby="team-title">
       <?php foreach ($teamMembers as $member):
         $photo = trim((string) ($member['photo'] ?? '')) ?: 'img/team-placeholder.jpg';
       ?>
-      <li>
+      <li data-cms-list="home.team.members">
         <div class="team-photo"><img src="<?= e(media_url($photo)) ?>" alt="<?= e($member['name'] ?? '') ?>" loading="lazy"></div>
-        <h3><?= e($member['name'] ?? '') ?></h3>
-        <p><?= e($member['role'] ?? '') ?></p>
-        <?= person_links($member) ?>
+        <div class="hm-person">
+          <h3><?= e($member['name'] ?? '') ?></h3>
+          <p><?= e($member['role'] ?? '') ?></p>
+          <?= person_links($member) ?>
+        </div>
       </li>
       <?php endforeach; ?>
     </ul>

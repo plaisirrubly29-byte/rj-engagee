@@ -2099,13 +2099,34 @@ select.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='htt
 .hm-team-notes { display: grid; gap: 1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .hm-team-notes h3 { font: 700 1rem/1.3 var(--display); color: var(--violet-deep); margin: 0 0 .2rem; }
 .hm-team-notes p { margin: 0; color: var(--muted); font-size: .95rem; }
-.hm-people .team-photo { aspect-ratio: 4 / 5; border-radius: 1.4rem; overflow: hidden; background: var(--violet-soft); margin-bottom: .9rem; }
-.hm-people .team-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; transition: transform .5s ease; }
-.hm-people li:hover .team-photo img { transform: scale(1.04); }
-.hm-people h3 { font: 700 1.05rem/1.3 var(--display); letter-spacing: -.02em; color: var(--violet-deep); margin: 0; }
-.hm-people p { margin: .15rem 0 0; color: var(--muted); font-size: .95rem; }
-@media (min-width: 768px) { .hm-people { grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); } .hm-people li { max-width: 20rem; } }
-@media (max-width: 767.98px) { .hm-people > li { flex-basis: min(64%, 15rem); } }
+/* Équipe : la photo remplit la carte, le nom se lit dessus. À cinq, la première personne est en grand. */
+.hm-people > li { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 5; border-radius: 1.6rem; overflow: hidden; isolation: isolate; background: var(--violet-soft); }
+.hm-people .team-photo { position: absolute; inset: 0; z-index: -1; }
+.hm-people .team-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
+.hm-person { padding: 4.2rem 1.2rem 1.25rem; min-width: 0; background: linear-gradient(to top, var(--violet-deep), color-mix(in srgb, var(--violet-deep) 88%, transparent) calc(100% - 5.2rem), transparent); }
+.hm-people h3 { font: 700 1.2rem/1.2 var(--display); letter-spacing: -.03em; color: #fff; margin: 0; }
+.hm-people p { margin: .3rem 0 0; color: #e9e2f3; font-size: .95rem; line-height: 1.35; }
+.hm-people .person-links { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.hm-people .person-social a { width: 2.6rem; height: 2.6rem; background: rgba(255, 255, 255, .18); color: #fff; }
+.hm-people .person-social a:hover { background: #fff; color: var(--violet); }
+.hm-people .person-more { min-height: 2.6rem; background: var(--gold); color: var(--violet-deep); }
+.hm-people .person-more:hover { background: #fff; color: var(--violet-deep); }
+@media (min-width: 992px) {
+  .hm-people { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.1rem; }
+  .hm-people:not(.hm-people--lead) > li { max-width: 24rem; }
+  .hm-people--lead { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .hm-people--lead > li:first-child { grid-row: span 2; aspect-ratio: auto; }
+  .hm-people--lead > li:first-child h3 { font-size: clamp(1.7rem, 2.6vw, 2.3rem); letter-spacing: -.045em; }
+  .hm-people--lead > li:first-child .hm-person { padding: 6rem 2rem 2rem; }
+  .hm-people--lead > li:first-child p { font-size: 1.1rem; }
+}
+@media (min-width: 768px) and (max-width: 991.98px) { /* tablette : à faire glisser, comme sur téléphone */
+  .hm-people { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 1rem; scrollbar-width: none; margin-right: calc((100% - 100vw) / 2); padding: .4rem 1.5rem 1rem 0; }
+  .hm-people::-webkit-scrollbar { display: none; }
+  .hm-people > li { flex: 0 0 18.5rem; scroll-snap-align: start; }
+}
+@media (max-width: 767.98px) { .hm-people > li { flex-basis: min(80%, 19rem); aspect-ratio: 3 / 4; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .hm-people > li:hover .team-photo img { transform: scale(1.045); } }
 
 .person-links { display: grid; gap: .7rem; justify-items: start; margin-top: .8rem; }
 .person-social { display: flex; flex-wrap: wrap; gap: .5rem; }

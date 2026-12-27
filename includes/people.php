@@ -52,7 +52,7 @@ function person_links(array $person): string
     if (!person_social($person) && trim(cms_plain((string) ($person['bio'] ?? ''))) === '') {
         return '';
     }
-    return '<div class="person-links" data-cms-list="home.team.members">' . person_social_links($person)
+    return '<div class="person-links">' . person_social_links($person)
         . '<a class="person-more" href="' . e(page_url('person', ['nom' => person_slug($person)])) . '">' . e(t('team.more'))
         . '<span class="visually-hidden"> : ' . e(cms_plain((string) $person['name'])) . '</span>'
         . '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></a></div>';
