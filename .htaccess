@@ -20,6 +20,12 @@ Options -Indexes
   RewriteRule ^[^/]+\.(md|docx|sql|log|zip|bak)$ - [F,L,NC]
   RewriteRule ^(LICENSE|CTO_.*\.pdf)$ - [F,L,NC]
 
+  # Une seule adresse publique : www.rj-engagee.com renvoie vers rj-engagee.com.
+  RewriteCond %{HTTP_HOST} ^www\.rj-engagee\.com$ [NC]
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://rj-engagee.com%{REQUEST_URI} [R=301,L,NE]
+
   # Back-office : bo.rj-engagee.com, si le sous-domaine pointe sur ce dossier.
   RewriteCond %{HTTP_HOST} ^bo\. [NC]
   RewriteRule !^(\.well-known/.*|bo/index\.php|assets/.*|uploads/.*)$ bo/index.php [L]
